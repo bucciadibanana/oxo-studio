@@ -11,7 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 function revealLetters(title, scrollTrigger) {
   gsap.fromTo(
     title.querySelectorAll("[data-oxo-letter]"),
-    { yPercent: 145, rotateX: -88, opacity: 0, transformOrigin: "50% 100%" },
+    { yPercent: -145, rotateX: 88, opacity: 0, transformOrigin: "50% 0%" },
     { yPercent: 0, rotateX: 0, opacity: 1, duration: 1.22, stagger: 0.018, ease: "power4.out", scrollTrigger }
   );
 }
@@ -113,7 +113,8 @@ function useOpeningMotion() {
       const intro = gsap.timeline({ defaults: { ease: "expo.out" } });
 
       intro.fromTo(curtains, { scaleY: 1 }, { scaleY: 0, duration: 0.85, stagger: 0.055 }, 0);
-      intro.from(slices, { xPercent: index => index % 2 ? -105 : 105, duration: 1.25, stagger: 0.09 }, 0.12);
+      gsap.set(slices, { yPercent: -105 });
+      intro.to(slices, { yPercent: 0, duration: 1.25, stagger: 0.09 }, 0.12);
       intro.from(depth, { rotateY: -24, rotateX: 9, scale: 0.86, opacity: 0, duration: 1.2 }, 0.22);
       intro.fromTo(opening, { "--ignition": 0 }, { "--ignition": 1, duration: 1.05, ease: "power3.out" }, 0.17);
 
@@ -129,7 +130,7 @@ function useOpeningMotion() {
           refreshPriority: pin ? 3 : 0,
           invalidateOnRefresh: true,
           onUpdate: self => {
-            if (self.progress > 0 && intro.progress() < 1) intro.progress(1).pause();
+            if (self.progress > 0.02 && intro.progress() < 1) intro.progress(1).pause();
           },
         },
       });

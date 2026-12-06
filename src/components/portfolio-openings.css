@@ -100,11 +100,11 @@
 }
 .portfolio-title-outline { color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--opening-tone) 63%, #f4f4f1); text-shadow: none; }
 .portfolio-title-slice { display: block; position: absolute; inset: 0; padding: inherit; color: var(--opening-ink); }
-.portfolio-title-slice:nth-child(2) { translate: calc(var(--travel) * -0.07em) 0; }
-.portfolio-title-slice:nth-child(3) { translate: calc(var(--travel) * 0.04em) 0; }
+.portfolio-title-slice:nth-child(2) { translate: 0 calc(var(--travel) * 0.03em); }
+.portfolio-title-slice:nth-child(3) { translate: 0 calc(var(--travel) * 0.07em); }
 .portfolio-title-slice:last-child {
   color: color-mix(in srgb, var(--opening-tone) 26%, var(--opening-ink));
-  translate: calc(var(--travel) * 0.13em) 0;
+  translate: 0 calc(var(--travel) * 0.13em);
 }
 .portfolio-title-subtitle {
   display: block;

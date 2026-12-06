@@ -142,23 +142,16 @@ export default function KairosArchive() {
         page.querySelectorAll("[data-cinematic-block]")
       );
 
-      cinematicBlocks.forEach((block, index) => {
-        const direction = index % 2 === 0 ? -1 : 1;
-
+      cinematicBlocks.forEach((block) => {
         gsap.fromTo(
           block,
           {
-            y: 70,
-            x: direction * 18,
+            y: -70,
             opacity: 0,
-            clipPath:
-              direction < 0
-                ? "inset(0 100% 0 0)"
-                : "inset(0 0 0 100%)",
+            clipPath: "inset(0 0 100% 0)",
           },
           {
             y: 0,
-            x: 0,
             opacity: 1,
             clipPath: "inset(0 0% 0 0)",
             duration: 1.15,
@@ -252,19 +245,17 @@ export default function KairosArchive() {
             users.querySelectorAll("[data-user-row]")
           );
 
-          userRows.forEach((row, index) => {
+          userRows.forEach((row) => {
             const line = row.querySelector("[data-user-line]");
 
             gsap.fromTo(
               row,
               {
-                y: 42,
+                y: -42,
                 opacity: 0,
-                x: index % 2 === 0 ? -24 : 24,
               },
               {
                 y: 0,
-                x: 0,
                 opacity: 1,
                 duration: 0.78,
                 ease: "power3.out",
@@ -313,10 +304,10 @@ export default function KairosArchive() {
           gsap.fromTo(
             interfaceLetters,
             {
-              yPercent: 125,
-              rotateX: -82,
+              yPercent: -125,
+              rotateX: 82,
               opacity: 0,
-              transformOrigin: "50% 100%",
+              transformOrigin: "50% 0%",
             },
             {
               yPercent: 0,
@@ -407,18 +398,16 @@ export default function KairosArchive() {
             tech.querySelectorAll("[data-stack-row]")
           );
 
-          stackRows.forEach((row, index) => {
+          stackRows.forEach((row) => {
             gsap.fromTo(
               row,
               {
-                yPercent: 55,
+                yPercent: -55,
                 opacity: 0,
-                skewX: index % 2 === 0 ? -3 : 3,
               },
               {
                 yPercent: 0,
                 opacity: 1,
-                skewX: 0,
                 duration: 0.78,
                 ease: "power3.out",
                 scrollTrigger: {
@@ -441,9 +430,10 @@ export default function KairosArchive() {
           gsap.fromTo(
             finalLetters,
             {
-              yPercent: 135,
-              rotateX: -84,
+              yPercent: -135,
+              rotateX: 84,
               opacity: 0,
+              transformOrigin: "50% 0%",
             },
             {
               yPercent: 0,
@@ -463,7 +453,7 @@ export default function KairosArchive() {
           gsap.fromTo(
             finalCopy,
             {
-              y: 36,
+              y: -36,
               opacity: 0,
               filter: "blur(8px)",
             },

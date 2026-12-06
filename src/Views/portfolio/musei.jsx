@@ -459,7 +459,7 @@ useLayoutEffect(() => {
       ) return;
 
       gsap.from(el,{
-        clipPath:'inset(100% 0% 0% 0%)',
+        clipPath:'inset(0% 0% 100% 0%)',
         duration:1,
         ease:'power3.inOut',
         scrollTrigger:{trigger:el,start:'top 88%',once:true}
@@ -468,8 +468,7 @@ useLayoutEffect(() => {
 
     q('[data-user-row]').forEach(row=>{
       gsap.from(row,{
-        scaleX:.88,
-        transformOrigin:'0% 50%',
+        y:-24,
         opacity:.15,
         duration:.7,
         scrollTrigger:{trigger:row,start:'top 88%',once:true}
@@ -486,7 +485,7 @@ useLayoutEffect(() => {
     });
 
     q('[data-stack-row]').forEach((row,i)=>gsap.from(row,{
-      clipPath:'inset(0% 100% 0% 0%)',
+      clipPath:'inset(0% 0% 100% 0%)',
       duration:.8,
       delay:i*.045,
       ease:'power3.inOut',
@@ -519,7 +518,7 @@ useLayoutEffect(() => {
 
     if(finalRef.current) {
       gsap.from(finalRef.current.querySelector('h2'),{
-        clipPath:'inset(0% 100% 0% 0%)',
+        clipPath:'inset(0% 0% 100% 0%)',
         duration:1.2,
         ease:'power3.inOut',
         scrollTrigger:{
@@ -530,7 +529,7 @@ useLayoutEffect(() => {
       gsap.from(
         finalRef.current.querySelectorAll('[data-final-kairos-copy]'),
         {
-          x:26,opacity:0,stagger:.1,duration:.8,
+          y:-26,opacity:0,stagger:.1,duration:.8,
           scrollTrigger:{
             trigger:finalRef.current,start:'top 65%',once:true
           }
