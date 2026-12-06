@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "./portfolio-openings.css";
@@ -47,6 +48,10 @@ function useOpeningMotion() {
   return ref;
 }
 
+function OpeningBrand() {
+  return <Link to="/" className="opening-brand" aria-label="OXO Studio, torna alla homepage">OXO STUDIO<sup>®</sup></Link>;
+}
+
 const catalogSteps = [
   {
     label: "Acquisizione",
@@ -72,6 +77,7 @@ export function CatalogOpening() {
 
   return (
     <section ref={ref} className="portfolio-opening catalog-opening" aria-labelledby="catalog-opening-title">
+      <OpeningBrand />
       <div className="catalog-opening-copy portfolio-opening-reveal">
         <p className="opening-label">Kairos Archive / Metadati bibliografici</p>
         <h1 id="catalog-opening-title">Catalogazione<span>.</span></h1>
@@ -129,6 +135,7 @@ export function MuseumOpening() {
 
   return (
     <section ref={ref} className="portfolio-opening museum-opening" aria-labelledby="museum-opening-title">
+      <OpeningBrand />
       <div className="museum-opening-copy portfolio-opening-reveal">
         <p className="opening-label">Collezioni ecclesiastiche e statali</p>
         <h1 id="museum-opening-title">Musei<span>.</span></h1>
@@ -182,6 +189,7 @@ export function LibraryOpening() {
 
   return (
     <section ref={ref} className="portfolio-opening library-opening" aria-labelledby="library-opening-title">
+      <OpeningBrand />
       <div className="library-opening-heading portfolio-opening-reveal">
         <p className="opening-label">Kairos Archive / Kairos Library</p>
         <h1 id="library-opening-title">Biblioteche</h1>
