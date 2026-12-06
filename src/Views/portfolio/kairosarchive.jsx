@@ -1,10 +1,11 @@
 // OXO_KAIROS_SCULTOREO_V8
-import OxoCatalogoHero from "../../components/OxoCatalogoHero.jsx";
+import { CatalogOpening, PortfolioSectionField, PortfolioSectionTitle } from "../../components/PortfolioOpenings.jsx";
 import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import usePortfolioDashboardMotion from "../../components/usePortfolioDashboardMotion.js";
 import SeoMetaTags from "../../components/SeoMetaTags";
 import "../../styles/avant-legato.css";
 
@@ -94,6 +95,8 @@ export default function KairosArchive() {
   const auraRef = useRef(null);
   const cursorHaloRef = useRef(null);
 
+  usePortfolioDashboardMotion(pageRef);
+
   useLayoutEffect(() => {
     const page = pageRef.current;
     const users = usersRef.current;
@@ -142,23 +145,16 @@ export default function KairosArchive() {
         page.querySelectorAll("[data-cinematic-block]")
       );
 
-      cinematicBlocks.forEach((block, index) => {
-        const direction = index % 2 === 0 ? -1 : 1;
-
+      cinematicBlocks.forEach((block) => {
         gsap.fromTo(
           block,
           {
-            y: 70,
-            x: direction * 18,
+            y: -70,
             opacity: 0,
-            clipPath:
-              direction < 0
-                ? "inset(0 100% 0 0)"
-                : "inset(0 0 0 100%)",
+            clipPath: "inset(0 0 100% 0)",
           },
           {
             y: 0,
-            x: 0,
             opacity: 1,
             clipPath: "inset(0 0% 0 0)",
             duration: 1.15,
@@ -223,58 +219,29 @@ export default function KairosArchive() {
         pointerMove = moveHalo;
       }
 
-      /*
-       * ============================================================
-       * KAIROS / PRODUCT OPENING SIGNAL
-       * Una frase -> compressione -> cerchio -> tre bande in movimento.
-       * È l'inverso concettuale del signal della Home.
-       * ============================================================
-       */
-      // Apertura gestita dal componente OxoCatalogoHero.
-
-
       mm.add(
         {
           desktop: "(min-width: 1024px)",
           tablet: "(min-width: 768px) and (max-width: 1023px)",
           mobile: "(max-width: 767px)",
         },
-        ({ conditions }) => {
-          const { desktop, tablet, mobile } = conditions;
-
-          /*
-           * KAIROS / RESPONSIVE 3D PROFILE
-           * Stesso effetto su tutti i device, ma più morbido.
-           */
-          const interfaceMotion = {
-            startScale: desktop ? 0.955 : tablet ? 0.975 : 0.993,
-            startRotateX: desktop ? 3.8 : tablet ? 2.4 : 0.9,
-            startRotateY: desktop ? -3.2 : tablet ? -1.7 : -0.55,
-            startBrightness: desktop ? 0.82 : tablet ? 0.88 : 0.94,
-            startSaturation: desktop ? 0.88 : tablet ? 0.92 : 0.96,
-            endScale: desktop ? 1 : tablet ? 0.995 : 1,
-            scrollDistance: desktop ? 1.15 : tablet ? 0.92 : 0.62,
-            scrub: desktop ? 0.55 : tablet ? 0.45 : 0.3,
-          };
-
+        () => {
           /* USERS */
           const userRows = gsap.utils.toArray(
             users.querySelectorAll("[data-user-row]")
           );
 
-          userRows.forEach((row, index) => {
+          userRows.forEach((row) => {
             const line = row.querySelector("[data-user-line]");
 
             gsap.fromTo(
               row,
               {
-                y: 42,
+                y: -42,
                 opacity: 0,
-                x: index % 2 === 0 ? -24 : 24,
               },
               {
                 y: 0,
-                x: 0,
                 opacity: 1,
                 duration: 0.78,
                 ease: "power3.out",
@@ -304,18 +271,7 @@ export default function KairosArchive() {
             }
           });
 
-          /* INTERFACE PINNED DEMO */
-          const interfaceStage = interfaceSection.querySelector(
-            "[data-interface-stage]"
-          );
-          const uiFrame = interfaceSection.querySelector("[data-ui-frame]");
-          const uiRows = gsap.utils.toArray(
-            interfaceSection.querySelectorAll("[data-ui-row]")
-          );
-
-          const uiPanels = gsap.utils.toArray(
-            interfaceSection.querySelectorAll("[data-ui-panel]")
-          );
+          /* INTERFACE TITLE */
           const interfaceLetters = gsap.utils.toArray(
             interfaceSection.querySelectorAll("[data-interface-letter]")
           );
@@ -323,10 +279,10 @@ export default function KairosArchive() {
           gsap.fromTo(
             interfaceLetters,
             {
-              yPercent: 125,
-              rotateX: -82,
+              yPercent: -125,
+              rotateX: 82,
               opacity: 0,
-              transformOrigin: "50% 100%",
+              transformOrigin: "50% 0%",
             },
             {
               yPercent: 0,
@@ -343,92 +299,21 @@ export default function KairosArchive() {
             }
           );
 
-          if (interfaceStage && uiFrame) {
-            const uiTl = gsap.timeline({
-              scrollTrigger: {
-                trigger: interfaceStage,
-                start: "top top",
-                end: () =>
-                  `+=${window.innerHeight * interfaceMotion.scrollDistance}`,
-                pin: true,
-                pinSpacing: true,
-                scrub: interfaceMotion.scrub,
-                anticipatePin: 1,
-                invalidateOnRefresh: true,
-              },
-            });
-
-            uiTl.fromTo(
-              uiFrame,
-              {
-                scale: interfaceMotion.startScale,
-                rotateX: interfaceMotion.startRotateX,
-                rotateY: interfaceMotion.startRotateY,
-                filter: `brightness(${interfaceMotion.startBrightness}) saturate(${interfaceMotion.startSaturation})`,
-                transformPerspective: desktop ? 1600 : tablet ? 1300 : 1050,
-                transformOrigin: "50% 52%",
-              },
-              {
-                scale: interfaceMotion.endScale,
-                rotateX: 0,
-                rotateY: 0,
-                filter: "brightness(1) saturate(1)",
-                duration: 1,
-                ease: "power2.inOut",
-              }
-            );
-
-            uiRows.forEach((row, index) => {
-              uiTl.fromTo(
-                row,
-                { xPercent: desktop ? 2.5 : 1.2, opacity: 0.42 },
-                {
-                  xPercent: 0,
-                  opacity: 1,
-                  duration: 0.28,
-                  ease: "power2.out",
-                },
-                0.16 + index * 0.045
-              );
-            });
-
-            uiPanels.forEach((panel, index) => {
-              uiTl.fromTo(
-                panel,
-                {
-                  y: desktop ? 12 : 7,
-                  opacity: 0.28,
-                  filter: desktop ? "blur(3px)" : "blur(1.5px)",
-                },
-                {
-                  y: 0,
-                  opacity: 1,
-                  filter: "blur(0px)",
-                  duration: 0.38,
-                  ease: "power2.out",
-                },
-                0.2 + index * 0.07
-              );
-            });
-          }
-
           /* TECH STACK */
           const stackRows = gsap.utils.toArray(
             tech.querySelectorAll("[data-stack-row]")
           );
 
-          stackRows.forEach((row, index) => {
+          stackRows.forEach((row) => {
             gsap.fromTo(
               row,
               {
-                yPercent: 55,
+                yPercent: -55,
                 opacity: 0,
-                skewX: index % 2 === 0 ? -3 : 3,
               },
               {
                 yPercent: 0,
                 opacity: 1,
-                skewX: 0,
                 duration: 0.78,
                 ease: "power3.out",
                 scrollTrigger: {
@@ -451,9 +336,10 @@ export default function KairosArchive() {
           gsap.fromTo(
             finalLetters,
             {
-              yPercent: 135,
-              rotateX: -84,
+              yPercent: -135,
+              rotateX: 84,
               opacity: 0,
+              transformOrigin: "50% 0%",
             },
             {
               yPercent: 0,
@@ -473,7 +359,7 @@ export default function KairosArchive() {
           gsap.fromTo(
             finalCopy,
             {
-              y: 36,
+              y: -36,
               opacity: 0,
               filter: "blur(8px)",
             },
@@ -1557,15 +1443,16 @@ export default function KairosArchive() {
         {/* =====================================================
             KAIROS / CARD-STYLE OPENING + SIGNAL TRANSITION
         ====================================================== */}
-        <OxoCatalogoHero />
+        <CatalogOpening />
 
         {/* =====================================================
             PER CHI
         ====================================================== */}
         <section
-          ref={usersRef}
-          className="kairos-section-shell relative overflow-hidden bg-[#020203] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
+          ref={usersRef} id="catalog-destinatari"
+          className="portfolio-editorial-section catalog-editorial kairos-section-shell relative overflow-hidden px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
+          <PortfolioSectionField />
           <div className="kairos-grid pointer-events-none absolute inset-0 opacity-45" />
 
           <span
@@ -1579,15 +1466,11 @@ export default function KairosArchive() {
             data-cinematic-block
             className="relative z-10 mb-16 flex flex-col gap-6 border-b border-white/14 pb-8 md:flex-row md:items-end md:justify-between lg:mb-24">
             <div>
-              <p className="mb-5 text-[10px] uppercase tracking-[0.4em] text-fuchsia-400 md:text-xs">
+              <p className="portfolio-editorial-label mb-5 text-[10px] uppercase tracking-[0.4em] md:text-xs">
                 01 / DESTINATARI
               </p>
 
-              <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.72] tracking-[-0.08em] md:text-[9vw] lg:text-[7vw]">
-                PER CHI
-                <br />
-                È PENSATO.
-              </h2>
+              <PortfolioSectionTitle lines={["PER CHI", "È PENSATO."]} />
             </div>
 
             <p className="avant-legato-font max-w-[620px] text-xl leading-snug text-gray-300 md:text-3xl">
@@ -1638,8 +1521,9 @@ export default function KairosArchive() {
         ====================================================== */}
         <section
           ref={interfaceRef} id="kairos-pannello"
-          className="kairos-section-shell relative bg-[#020203]"
+          className="portfolio-panel-anchor catalog-editorial kairos-section-shell relative bg-[#020203]"
         >
+          <PortfolioSectionField />
           <div
             data-cinematic-block
             className="relative z-10 px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[14vh]"
@@ -2174,9 +2058,10 @@ export default function KairosArchive() {
             TECH
         ====================================================== */}
         <section
-          ref={techRef}
-          className="kairos-section-shell kairos-noise relative overflow-hidden bg-[#050506] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
+          ref={techRef} id="catalog-tecnologia"
+          className="portfolio-editorial-section catalog-editorial kairos-section-shell kairos-noise relative overflow-hidden px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
+          <PortfolioSectionField />
           <div className="kairos-grid pointer-events-none absolute inset-0 opacity-55" />
 
           <span
@@ -2191,15 +2076,11 @@ export default function KairosArchive() {
             className="relative z-10 grid gap-16 lg:grid-cols-[1fr_.9fr] lg:gap-[8vw]"
           >
             <div>
-              <p className="mb-5 text-[10px] uppercase tracking-[0.4em] text-emerald-300 md:text-xs">
+              <p className="portfolio-editorial-label mb-5 text-[10px] uppercase tracking-[0.4em] md:text-xs">
                 03 / TECNOLOGIA E SICUREZZA
               </p>
 
-              <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.72] tracking-[-0.08em] md:text-[9vw] lg:text-[7vw]">
-                COSTRUITO
-                <br />
-                PER DURARE.
-              </h2>
+              <PortfolioSectionTitle lines={["COSTRUITO", "PER DURARE."]} />
 
               <p className="avant-legato-font mt-10 max-w-[780px] text-xl leading-snug text-gray-300 md:text-3xl">
                 Un prodotto moderno deve essere scalabile, leggibile,
@@ -2240,8 +2121,9 @@ export default function KairosArchive() {
         ====================================================== */}
         <section
           ref={finalRef}
-          className="kairos-noise relative flex min-h-[100svh] items-end overflow-hidden border-t border-white/12 bg-black px-6 pb-10 pt-28 md:px-10 md:pb-14 lg:px-[4vw] lg:pb-[5vh]"
+          className="portfolio-editorial-section catalog-editorial kairos-noise relative flex min-h-[100svh] items-end overflow-hidden border-t border-white/12 px-6 pb-10 pt-28 md:px-10 md:pb-14 lg:px-[4vw] lg:pb-[5vh]"
         >
+          <PortfolioSectionField />
           <div className="kairos-grid pointer-events-none absolute inset-0 opacity-50" />
           <div className="kairos-final-orbit" aria-hidden="true" />
 

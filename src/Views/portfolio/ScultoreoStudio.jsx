@@ -1,12 +1,12 @@
 /**
- * SCULTOREO — file unico.
- * JSX, CSS e animazioni sono contenuti qui; non importa ScultoreoHero
- * né scultoreo-studio.css. Può sostituire integralmente ScultoreoStudio.jsx.
+ * SCULTOREO — contenuti, CSS e animazioni della pagina.
+ * Condivide gli elementi della scena iniziale con le altre pagine portfolio.
  * Dipendenze del sito: React 18, react-router-dom, GSAP + ScrollTrigger.
  * Riutilizza le fotografie già presenti in public/img/scultoreo/.
  * Nessuna dashboard, nessuna chiamata a banche dati o servizi diagnostici.
  * Fotografie di riferimento: non attestano dotazioni o attività di OXO.
  */
+import { StudioCurtains, StudioPortals, StudioProgress } from "../../components/StudioHeroScene.jsx";
 import React, { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
@@ -441,9 +441,7 @@ export default function Scultoreo({ embedded = true, fullWidth = true }) {
 
       <section ref={heroRef} className="osc-hero" aria-label="Studio e conservazione delle sculture">
         <div className="osc-light" aria-hidden="true" />
-        <div className="osc-curtains" aria-hidden="true">
-          {[0, 1, 2, 3, 4, 5].map((n) => <span key={n} className="osc-curtain" />)}
-        </div>
+        <StudioCurtains prefix="osc" />
 
         <div className="osc-copy">
           <p className="osc-enter osc-eyebrow">OXO STUDIO / ARTE</p>
@@ -473,11 +471,7 @@ export default function Scultoreo({ embedded = true, fullWidth = true }) {
         <div className="osc-scene" aria-hidden="true">
           <div className="osc-depth">
             <div className="osc-tilt">
-              <div className="osc-portals">
-                {[0, 1, 2, 3, 4].map((n) => (
-                  <i key={n} style={{ inset: `${n * 7}%`, transform: `translateZ(${-n * 45}px)` }} />
-                ))}
-              </div>
+              <StudioPortals prefix="osc" />
               {PIANI.map(([eyebrow, title, caption], index) => (
                 <div key={title} className={`osc-plane osc-plane-${['back', 'middle', 'front'][index]}`}>
                   <div className="osc-plane-background" style={{ backgroundImage: immagineCss(FOTO[index].immagine) }} />
@@ -495,7 +489,7 @@ export default function Scultoreo({ embedded = true, fullWidth = true }) {
         <div className="osc-footer">
           <p>ARTE · STUDIO · CURA DELLE OPERE</p>
           <span>SCORRI PER ESPLORARE ↓</span>
-          <i className="osc-progress" aria-hidden="true" />
+          <StudioProgress prefix="osc" />
         </div>
       </section>
 

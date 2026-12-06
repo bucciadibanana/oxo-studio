@@ -3,11 +3,13 @@
 // OXO_MUSEI_HERO_V5_INSTALLATO
 // OXO_MUSEI_V4_INSTALLATO
 // OXO_MUSEI_STILE_KAIROS: copia dedicata, originale non modificato.
+import { MuseumOpening, PortfolioSectionField, PortfolioSectionTitle } from "../../components/PortfolioOpenings.jsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import usePortfolioDashboardMotion from "../../components/usePortfolioDashboardMotion.js";
 import SeoMetaTags from "../../components/SeoMetaTags";
 import "../../styles/avant-legato.css";
 
@@ -421,238 +423,16 @@ function AltriGraficiMuseoDemo() {
 }
 
 
-// OXO_MUSEI_HERO_V5: effetti limitati all'apertura.
-
-function useMuseiHero(ref) {
-  useLayoutEffect(() => {
-    const hero = ref.current;
-    if (!hero) return;
-    const mm = gsap.matchMedia();
-
-    mm.add({
-      wide: '(min-width:1024px)',
-      small: '(max-width:1023px)',
-      fine: '(hover:hover) and (pointer:fine)',
-      reduce: '(prefers-reduced-motion:reduce)'
-    }, ({ conditions: c }) => {
-      if (c.reduce) return;
-
-      const q = s => hero.querySelectorAll(s);
-      const stage = hero.querySelector('.mv6-depth');
-      const tilt = hero.querySelector('.mv6-tilt');
-      const glow = hero.querySelector('.mv6-light');
-      const arrow = hero.querySelector('.mv6-link span');
-      const link = hero.querySelector('.mv6-link');
-      const layers = q('.mv6-slice');
-      const planes = q('.mv6-plane');
-
-      if (!stage || !tilt || !glow || !arrow || !link) return;
-
-      const intro = gsap.timeline({
-        defaults: { ease: 'expo.out' }
-      });
-
-      intro.fromTo(
-        q('.mv6-curtain'),
-        { scaleY: 1 },
-        {
-          scaleY: 0,
-          transformOrigin: '50% 0%',
-          stagger: .055,
-          duration: .85
-        },
-        0
-      );
-
-      intro.from(layers, {
-        xPercent: i => i % 2 ? -105 : 105,
-        duration: 1.25,
-        stagger: .09
-      }, .12);
-
-      intro.from(q('.mv6-enter'), {
-        y: 28,
-        opacity: 0,
-        duration: .9,
-        stagger: .08
-      }, .4);
-
-      intro.from(stage, {
-        rotateY: -28,
-        rotateX: 14,
-        scale: .78,
-        opacity: 0,
-        duration: 1.4
-      }, .22);
-
-      intro.from(planes, {
-        x: i => (i - 1) * 60,
-        opacity: 0,
-        duration: 1,
-        stagger: .1
-      }, .48);
-
-      // Ingresso e scorrimento agiscono su proprietà separate.
-      
-      // Prima le card si aprono; poi l'apertura lascia lo schermo.
-      const scena = hero.querySelector('.mv6-scene');
-
-      const journey = gsap.timeline({
-        scrollTrigger: {
-          id: 'musei-apertura-card',
-          trigger: hero,
-
-          start: () => {
-            const altezza = window.innerHeight;
-            const eccedenza = Math.max(
-              0, hero.offsetHeight - altezza
-            );
-
-            // Negli schermi piccoli, fermiamo la sezione
-            // quando le card sono interamente visibili.
-            const centro = scena
-              ? Math.max(0, (altezza - scena.offsetHeight) / 2)
-              : 0;
-
-            const anticipo = scena
-              ? Math.min(
-                  eccedenza,
-                  Math.max(0, scena.offsetTop - centro)
-                )
-              : 0;
-
-            return 'clamp(top+=' +
-              Math.round(anticipo) + ' top)';
-          },
-
-          end: () => '+=' +
-            Math.round(window.innerHeight * 1.25),
-
-          pin: true,
-          pinSpacing: true,
-          scrub: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          refreshPriority: 2,
-
-          onUpdate: self => {
-            // Uno scroll immediato non deve trovare
-            // le card ancora invisibili.
-            if (self.progress > 0 && intro.progress() < 1) {
-              intro.progress(1).pause();
-            }
-          }
-        }
-      });
-
-      journey.to(planes, {
-        z: i => 80 + i * 100,
-        xPercent: i => (i - 1) * (c.wide ? 30 : 8),
-        rotationZ: i => (i - 1) * 12,
-        duration: 0.8,
-        ease: 'none'
-      }, 0);
-
-      // Card completamente aperte all'80% del tratto.
-      // L'ultimo 20% le mantiene in vista prima di scendere.
-      // Titolo e descrizione restano fermi.
-      journey.fromTo(
-        q('.mv6-progress'),
-        { scaleX: 0 },
-        {
-          scaleX: 1,
-          duration: 1,
-          ease: 'none'
-        },
-        0
-      );
-
-      const off = [];
-
-
-      if (c.fine) {
-        const rx = gsap.quickTo(tilt, 'rotationX', {
-          duration: .7, ease: 'power3.out'
-        });
-        const ry = gsap.quickTo(tilt, 'rotationY', {
-          duration: .7, ease: 'power3.out'
-        });
-        const gx = gsap.quickTo(glow, 'x', {
-          duration: .6, ease: 'power3.out'
-        });
-        const gy = gsap.quickTo(glow, 'y', {
-          duration: .6, ease: 'power3.out'
-        });
-        const ax = gsap.quickTo(arrow, 'x', { duration: .4 });
-        const ay = gsap.quickTo(arrow, 'y', { duration: .4 });
-
-        const move = e => {
-          if (e.pointerType === 'touch') return;
-
-          const r = hero.getBoundingClientRect();
-          const x = Math.max(
-            0, Math.min(r.width, e.clientX - r.left)
-          );
-          const y = Math.max(
-            0, Math.min(r.height, e.clientY - r.top)
-          );
-
-          rx((.5 - y / r.height) * 12);
-          ry((x / r.width - .5) * 18);
-          gx(x);
-          gy(y);
-        };
-
-        const reset = () => {
-          rx(0);
-          ry(0);
-        };
-
-        const magnetic = e => {
-          const r = link.getBoundingClientRect();
-
-          ax(Math.max(-9, Math.min(
-            9, (e.clientX - r.left - r.width / 2) * .12
-          )));
-          ay(Math.max(-5, Math.min(
-            5, (e.clientY - r.top - r.height / 2) * .18
-          )));
-        };
-
-        const resetArrow = () => {
-          ax(0);
-          ay(0);
-        };
-
-        [
-          [hero, 'pointermove', move],
-          [hero, 'pointerleave', reset],
-          [link, 'pointermove', magnetic],
-          [link, 'pointerleave', resetArrow]
-        ].forEach(([el, event, fn]) => {
-          el.addEventListener(event, fn, { passive: true });
-          off.push(() => el.removeEventListener(event, fn));
-        });
-      }
-
-      return () => off.forEach(fn => fn());
-    }, hero);
-
-    return () => mm.revert();
-  }, [ref]);
-}
-
-
 export default function Musei() {
   const pageRef = useRef(null);
   const usersRef = useRef(null);
   const interfaceRef = useRef(null);
   const techRef = useRef(null);
   const finalRef = useRef(null);
-  const signalRef = useRef(null);
-  useMuseiHero(signalRef);
   const auraRef = useRef(null);
   const cursorHaloRef = useRef(null);
+
+  usePortfolioDashboardMotion(pageRef);
 
   
 useLayoutEffect(() => {
@@ -673,8 +453,7 @@ useLayoutEffect(() => {
       return;
     }
 
-    // Apertura gestita dal solo useMuseiHero.
-      // Nuove transizioni delle sezioni esterne.
+    // Transizioni delle sezioni esterne.
     page.querySelectorAll('[data-cinematic-block]').forEach(el=>{
       if(
         interfaceRef.current?.contains(el) ||
@@ -683,7 +462,7 @@ useLayoutEffect(() => {
       ) return;
 
       gsap.from(el,{
-        clipPath:'inset(100% 0% 0% 0%)',
+        clipPath:'inset(0% 0% 100% 0%)',
         duration:1,
         ease:'power3.inOut',
         scrollTrigger:{trigger:el,start:'top 88%',once:true}
@@ -692,8 +471,7 @@ useLayoutEffect(() => {
 
     q('[data-user-row]').forEach(row=>{
       gsap.from(row,{
-        scaleX:.88,
-        transformOrigin:'0% 50%',
+        y:-24,
         opacity:.15,
         duration:.7,
         scrollTrigger:{trigger:row,start:'top 88%',once:true}
@@ -710,40 +488,16 @@ useLayoutEffect(() => {
     });
 
     q('[data-stack-row]').forEach((row,i)=>gsap.from(row,{
-      clipPath:'inset(0% 100% 0% 0%)',
+      clipPath:'inset(0% 0% 100% 0%)',
       duration:.8,
       delay:i*.045,
       ease:'power3.inOut',
       scrollTrigger:{trigger:row,start:'top 90%',once:true}
     }));
 
-    // Prospettiva della dashboard conservata.
-    // Nessun blocco dello scorrimento sui pannelli più alti.
-    const stage=page.querySelector('[data-interface-stage]');
-    const frame=page.querySelector('[data-ui-frame]');
-
-    if(stage&&frame) gsap.fromTo(frame,{
-      scale:conditions.desktop ? 0.955 : 0.993,
-      rotateX:conditions.desktop ? 3.8 : .9,
-      rotateY:conditions.desktop ? -3.2 : -.55,
-      transformPerspective:1600,
-      transformOrigin:'50% 52%'
-    },{
-      scale:1,
-      rotateX:0,
-      rotateY:0,
-      ease:'power2.inOut',
-      scrollTrigger:{
-        trigger:frame,
-        start:'top 85%',
-        end:'top 18%',
-        scrub:.55
-      }
-    });
-
     if(finalRef.current) {
       gsap.from(finalRef.current.querySelector('h2'),{
-        clipPath:'inset(0% 100% 0% 0%)',
+        clipPath:'inset(0% 0% 100% 0%)',
         duration:1.2,
         ease:'power3.inOut',
         scrollTrigger:{
@@ -754,7 +508,7 @@ useLayoutEffect(() => {
       gsap.from(
         finalRef.current.querySelectorAll('[data-final-kairos-copy]'),
         {
-          x:26,opacity:0,stagger:.1,duration:.8,
+          y:-26,opacity:0,stagger:.1,duration:.8,
           scrollTrigger:{
             trigger:finalRef.current,start:'top 65%',once:true
           }
@@ -1933,193 +1687,6 @@ useLayoutEffect(() => {
 }
 
 
-/* OXO_MUSEI_HERO_V5 — nessuna regola per la dashboard. */
-.m4-hero{
-  --mh-x:50%;--mh-y:50%;--mh-light:0;
-  grid-template-columns:1.15fr .85fr;
-  perspective:1400px;
-}
-.m4-hero::before{
-  content:'';
-  position:absolute;inset:0;pointer-events:none;z-index:0;
-  opacity:var(--mh-light);
-  background:radial-gradient(
-    ellipse 360px 280px at var(--mh-x) var(--mh-y),
-    #8b5cf626,transparent 80%
-  );
-  transition:opacity .5s;
-}
-.m4-hero .m4-hero-copy{min-width:0;z-index:3}
-.m4-hero h1{
-  margin:22px 0 30px;
-  font-size:clamp(82px,13.3vw,216px);
-  line-height:.92;letter-spacing:-.05em;
-}
-.m4-hero h1 .mh-title-line{
-  display:block;overflow:hidden;padding:.13em 0;
-  perspective:1000px;white-space:nowrap;
-}
-.m4-hero h1 .mh-letter{
-  display:inline-block;color:#f5f3f9;
-  backface-visibility:hidden;transform-origin:50% 100%;
-}
-.m4-hero h1 .mh-title-sub{
-  display:block;
-  font-size:clamp(26px,4vw,66px);
-  letter-spacing:-.035em;line-height:1.15;
-  color:#c4b5fd;margin-top:4px;
-}
-.m4-hero .m4-intro-text{
-  max-width:570px;font-size:clamp(18px,1.45vw,23px);
-}
-.m4-hero .m4-hero-link{
-  align-items:center;min-height:48px;
-  gap:26px;font-size:12px;border-bottom-color:#8b5cf6;
-}
-.m4-hero .m4-hero-link>span{
-  display:inline-grid;place-items:center;
-  width:40px;height:40px;
-  border:1px solid #75648b;border-radius:50%;font-size:19px;
-}
-.m4-hero .m4-hero-link:focus-visible{
-  outline:2px solid #35d8ff;outline-offset:7px;
-}
-.m4-hero .m4-gallery{
-  position:relative;display:block;width:100%;height:450px;
-  perspective:1100px;transform-style:preserve-3d;
-  margin:0;z-index:2;
-}
-.m4-hero .m4-tile{
-  position:absolute;top:50%;left:50%;
-  width:clamp(140px,14vw,225px);height:320px;
-  margin:0!important;padding:18px;
-  border:1px solid #665479;
-  background:linear-gradient(145deg,#292137,#100f1c 58%,#131a24);
-  box-shadow:0 25px 60px #0009;
-  backface-visibility:hidden;
-  transform:translate(-115%,-42%) rotate(-12deg);
-}
-.m4-hero .m4-tile:nth-child(2){
-  transform:translate(-50%,-56%);z-index:3;
-  border-color:#528195;
-  background:linear-gradient(145deg,#172d35,#12121e 64%,#282036);
-}
-.m4-hero .m4-tile:nth-child(3){
-  transform:translate(15%,-42%) rotate(12deg);
-  border-color:#8e527f;
-}
-.m4-hero .m4-tile::after{
-  content:'';position:absolute;inset:6px;
-  border:1px solid #ffffff12;pointer-events:none;
-}
-.m4-hero .m4-tile strong{
-  font-size:clamp(20px,2.1vw,32px);letter-spacing:.035em;
-}
-.m4-hero .m4-tile>span{color:#c2b4d8;font-size:9px}
-.m4-hero .m4-tile small{color:#b1aaba;font-size:10px}
-.m4-hero .m4-tile-lines{
-  inset:52px 15px 72px;transform:skewY(-8deg);
-}
-@media(max-width:1023px){
-  .m4-hero{grid-template-columns:1fr;padding-bottom:105px}
-  .m4-hero h1{font-size:clamp(90px,19vw,190px)}
-  .m4-hero h1 .mh-title-sub{
-    font-size:clamp(28px,6vw,52px);
-  }
-  .m4-hero .m4-gallery{
-    height:340px;max-width:600px;margin:30px auto 0;
-  }
-  .m4-hero .m4-tile{
-    width:clamp(105px,24vw,175px);height:250px;padding:12px;
-    transform:translate(-107%,-42%) rotate(-12deg);
-  }
-  .m4-hero .m4-tile:nth-child(2){
-    transform:translate(-50%,-56%);
-  }
-  .m4-hero .m4-tile:nth-child(3){
-    transform:translate(7%,-42%) rotate(12deg);
-  }
-}
-@media(max-width:479px){
-  .m4-hero{padding-top:112px}
-  .m4-hero h1{font-size:clamp(72px,22vw,108px)}
-  .m4-hero .m4-gallery{height:290px}
-  .m4-hero .m4-tile{height:205px;width:105px}
-  .m4-hero .m4-tile strong{font-size:20px}
-  .m4-hero .m4-tile small{font-size:8px}
-}
-@media(prefers-reduced-motion:reduce){
-  .m4-hero::before,.m4-hero .m4-shutters{display:none}
-  .m4-hero *{
-    animation:none!important;transition:none!important;
-  }
-}
-
-
-/* MUSEI_V6: effetti circoscritti all’apertura. */
-.mv6-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:2vw;min-height:100svh;padding:126px 5vw 110px;overflow:hidden;background:#020203;color:#f8f6ff}
-.mv6-hero:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background:linear-gradient(115deg,transparent 20%,#8b5cf60d,transparent 75%),repeating-linear-gradient(90deg,transparent 0 calc(20% - 1px),#ffffff08 calc(20% - 1px) 20%)}
-.mv6-light{position:absolute;left:0;top:0;width:650px;height:650px;margin:-325px;pointer-events:none;z-index:0;background:radial-gradient(ellipse,#8b5cf624,transparent 68%)}
-.mv6-curtains{display:flex;position:absolute;inset:0;pointer-events:none;z-index:10}
-.mv6-curtain{flex:1;transform:scaleY(0);background:#131019;border-right:1px solid #2c253d}
-.mv6-copy{position:relative;z-index:3;min-width:0}
-.mv6-eyebrow{font-size:10px;letter-spacing:.28em;color:#76d9ed}
-.mv6-copy h1{margin:22px 0 25px;font-weight:400}
-.mv6-word{position:relative;display:block;width:fit-content;font-size:clamp(80px,12.2vw,190px);line-height:1.05;letter-spacing:-.065em;white-space:nowrap;overflow:hidden;padding-right:.07em}
-.mv6-outline{color:transparent;-webkit-text-stroke:1px #a99cbd77}
-.mv6-slice{position:absolute;inset:0;color:#f5f1fc;will-change:transform}
-.mv6-subtitle{display:block;margin-top:10px;font-size:clamp(25px,3.45vw,54px);line-height:1.12;letter-spacing:-.025em;color:#c1acef}
-.mv6-description{max-width:590px;font-size:clamp(17px,1.35vw,22px);line-height:1.65;color:#b5b0bf}
-.mv6-link{display:inline-flex;align-items:center;gap:24px;padding:15px 0 12px;border-bottom:1px solid #9777c9;margin-top:23px;font-size:12px;color:#fff;text-decoration:none}
-.mv6-link span{display:grid;place-items:center;width:45px;height:45px;border:1px solid #665278;border-radius:50%;font-size:22px}
-.mv6-hero a:focus-visible{outline:2px solid #35d8ff;outline-offset:7px}
-.mv6-scene{position:relative;height:490px;min-width:0;perspective:1300px;z-index:2}
-.mv6-depth,.mv6-tilt{position:absolute;inset:0;transform-style:preserve-3d}
-.mv6-portals{position:absolute;inset:20px 0 20px -15px;transform-style:preserve-3d;transform:rotateY(-16deg) rotateX(7deg)}
-.mv6-portals i{position:absolute;border:1px solid #7e639b55;box-shadow:inset 0 0 35px #8b5cf608;clip-path:polygon(0 0,88% 0,100% 12%,100% 100%,12% 100%,0 88%)}
-.mv6-portals i:nth-child(2n){border-color:#35d8ff38}
-.mv6-plane{position:absolute;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;width:70%;height:220px;padding:24px;border:1px solid #635074;background:linear-gradient(130deg,#292035fa,#0c0d16fc);box-shadow:8px 20px 50px #0009;transform-style:preserve-3d;backface-visibility:hidden}
-.mv6-plane:before{content:'';position:absolute;inset:9px;border:1px solid #ffffff09;pointer-events:none}
-.mv6-plane small{position:absolute;left:24px;top:24px;font-size:9px;letter-spacing:.24em;color:#c8b4e7}
-.mv6-plane strong{font-size:clamp(18px,1.85vw,29px);line-height:1;letter-spacing:-.04em;font-weight:400}
-.mv6-plane>span{font-size:10px;color:#b5aebe}
-.mv6-plane-back{left:4%;top:9%;transform:rotateY(-18deg) rotateZ(-9deg);border-color:#686095}
-.mv6-plane-middle{left:16%;top:29%;transform:translateZ(35px) rotateY(-10deg);background:linear-gradient(130deg,#173038fa,#0e1020fc);border-color:#3e6e81}
-.mv6-plane-front{left:26%;top:48%;transform:translateZ(70px) rotateY(-6deg) rotateZ(9deg);border-color:#825279;background:linear-gradient(130deg,#322134fa,#15101cfc)}
-.mv6-scene-note{position:absolute;bottom:-35px;left:10%;font-size:8px;letter-spacing:.27em;color:#b1a2c1}
-.mv6-footer{position:absolute;bottom:30px;left:5vw;right:5vw;display:flex;justify-content:space-between;gap:16px;padding-top:18px;border-top:1px solid #ffffff22;font-size:9px;letter-spacing:.19em;color:#a199ae}
-.mv6-progress{position:absolute;top:-1px;left:0;width:100%;height:1px;background:linear-gradient(90deg,#35d8ff,#a78bfa,#ff4fd8);transform:scaleX(0);transform-origin:left}
-@media(max-width:1023px){
-  .mv6-hero{grid-template-columns:1fr;padding-top:115px;gap:38px}
-  .mv6-word{font-size:clamp(85px,19vw,170px)}
-  .mv6-subtitle{font-size:clamp(28px,5vw,48px)}
-  .mv6-scene{width:min(540px,100%);height:440px;margin:0 auto 30px}
-  .mv6-plane strong{font-size:26px}
-  .mv6-plane{height:190px}
-  .mv6-plane-front{left:23%}
-  .mv6-scene-note{bottom:-16px}
-}
-@media(max-width:479px){
-  .mv6-hero{padding:110px 6vw 100px;gap:32px}
-  .mv6-word{font-size:23vw}
-  .mv6-eyebrow{font-size:8px;letter-spacing:.18em}
-  .mv6-description{font-size:16px}
-  .mv6-scene{height:340px}
-  .mv6-plane{height:154px;padding:17px;gap:12px}
-  .mv6-plane small{left:17px;top:18px;font-size:7px;letter-spacing:.1em}
-  .mv6-plane strong{font-size:clamp(16px,5vw,21px)}
-  .mv6-plane>span{font-size:8px}
-  .mv6-footer{font-size:7px;letter-spacing:.1em;line-height:1.7}
-  .mv6-footer span{max-width:95px;text-align:right}
-  .mv6-scene-note{font-size:7px}
-}
-@media(hover:none){.mv6-light{display:none}}
-@media(prefers-reduced-motion:reduce){
-  .mv6-curtains,.mv6-light{display:none}
-  .mv6-hero *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  .mv6-slice{will-change:auto}
-}
-
 `}</style>
 
         {/* =====================================================
@@ -2127,121 +1694,7 @@ useLayoutEffect(() => {
         ====================================================== */}
         
 
-<section
-  ref={signalRef}
-  className="mv6-hero"
-  aria-label="Gestione del patrimonio museale"
->
-  <div className="mv6-light" aria-hidden="true" />
-
-  <div className="mv6-curtains" aria-hidden="true">
-    {[0,1,2,3,4,5].map(n => (
-      <span key={n} className="mv6-curtain" />
-    ))}
-  </div>
-
-  <div className="mv6-copy">
-    <p className="mv6-enter mv6-eyebrow">
-      OXO STUDIO / PATRIMONIO CULTURALE
-    </p>
-
-    <h1
-      className="avant-legato-font"
-      aria-label="Musei. La cultura prende forma."
-    >
-      <span className="mv6-word" aria-hidden="true">
-        <span className="mv6-outline">MUSEI.</span>
-
-        {[0,1,2].map(n => (
-          <span
-            className="mv6-slice"
-            key={n}
-            style={{
-              clipPath:
-                'inset(' + (n * 33.333) + '% 0 ' +
-                ((2 - n) * 33.333) + '% 0)'
-            }}
-          >
-            MUSEI.
-          </span>
-        ))}
-      </span>
-
-      <span
-        className="mv6-enter mv6-subtitle"
-        aria-hidden="true"
-      >
-        LA CULTURA<br />PRENDE FORMA.
-      </span>
-    </h1>
-
-    <p className="mv6-enter mv6-description">
-      Opere, luoghi e conoscenza. Un ambiente di lavoro per
-      catalogare le collezioni, organizzare i prestiti e
-      accompagnare la cura del patrimonio.
-    </p>
-
-    <a
-      className="mv6-enter mv6-link"
-      href="#musei-pannello"
-    >
-      Esplora il museo digitale
-      <span aria-hidden="true">↗</span>
-    </a>
-  </div>
-
-  <div className="mv6-scene" aria-hidden="true">
-    <div className="mv6-depth">
-      <div className="mv6-tilt">
-        <div className="mv6-portals">
-          {[0,1,2,3,4].map(n => (
-            <i
-              key={n}
-              style={{
-                inset: (n * 7) + '%',
-                transform: 'translateZ(' + (-n * 45) + 'px)'
-              }}
-            />
-          ))}
-        </div>
-
-        <div className="mv6-plane mv6-plane-back">
-          <small>01 / CONOSCERE</small>
-          <strong className="avant-legato-font">
-            COLLEZIONI
-          </strong>
-          <span>Schede, immagini e inventari</span>
-        </div>
-
-        <div className="mv6-plane mv6-plane-middle">
-          <small>02 / COLLEGARE</small>
-          <strong className="avant-legato-font">
-            RELAZIONI
-          </strong>
-          <span>Opere, sedi e persone</span>
-        </div>
-
-        <div className="mv6-plane mv6-plane-front">
-          <small>03 / CUSTODIRE</small>
-          <strong className="avant-legato-font">
-            PATRIMONIO
-          </strong>
-          <span>Documentazione e conservazione</span>
-        </div>
-      </div>
-    </div>
-
-    <p className="mv6-scene-note">
-      UN’OPERA. MOLTE CONNESSIONI.
-    </p>
-  </div>
-
-  <div className="mv6-footer">
-    <p>MUSEI ECCLESIASTICI · COLLEZIONI PUBBLICHE</p>
-    <span>SCORRI PER ESPLORARE ↓</span>
-    <i className="mv6-progress" aria-hidden="true" />
-  </div>
-</section>
+        <MuseumOpening />
 
 
 
@@ -2249,9 +1702,10 @@ useLayoutEffect(() => {
             PER CHI
         ====================================================== */}
         <section
-          ref={usersRef}
-          className="kairos-section-shell relative overflow-hidden bg-[#020203] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
+          ref={usersRef} id="museum-destinatari"
+          className="portfolio-editorial-section museum-editorial kairos-section-shell relative overflow-hidden px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
+          <PortfolioSectionField />
           <div className="kairos-grid pointer-events-none absolute inset-0 opacity-45" />
 
           <span
@@ -2265,15 +1719,11 @@ useLayoutEffect(() => {
             data-cinematic-block
             className="relative z-10 mb-16 flex flex-col gap-6 border-b border-white/14 pb-8 md:flex-row md:items-end md:justify-between lg:mb-24">
             <div>
-              <p className="mb-5 text-[10px] uppercase tracking-[0.4em] text-fuchsia-400 md:text-xs">
+              <p className="portfolio-editorial-label mb-5 text-[10px] uppercase tracking-[0.4em] md:text-xs">
                 01 / DESTINATARI
               </p>
 
-              <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.72] tracking-[-0.08em] md:text-[9vw] lg:text-[7vw]">
-                PER CHI
-                <br />
-                È PENSATO.
-              </h2>
+              <PortfolioSectionTitle lines={["PER CHI", "È PENSATO."]} />
             </div>
 
             <p className="avant-legato-font max-w-[620px] text-xl leading-snug text-gray-300 md:text-3xl">
@@ -2323,8 +1773,9 @@ useLayoutEffect(() => {
         ====================================================== */}
         <section
           ref={interfaceRef} id="musei-pannello"
-          className="kairos-section-shell relative bg-[#020203]"
+          className="portfolio-panel-anchor museum-editorial kairos-section-shell relative bg-[#020203]"
         >
+          <PortfolioSectionField />
           <div
             data-cinematic-block
             className="relative z-10 px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[14vh]"
@@ -2782,8 +2233,9 @@ useLayoutEffect(() => {
         ====================================================== */}
         <section
           ref={techRef} id="rete-museale"
-          className="kairos-section-shell kairos-noise relative overflow-hidden bg-[#050506] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
+          className="portfolio-editorial-section museum-editorial kairos-section-shell kairos-noise relative overflow-hidden px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
+          <PortfolioSectionField />
           <div className="kairos-grid pointer-events-none absolute inset-0 opacity-55" />
 
           <span
@@ -2796,13 +2248,11 @@ useLayoutEffect(() => {
             className="relative z-10 grid gap-16 lg:grid-cols-[1fr_.9fr] lg:gap-[8vw]"
           >
             <div>
-              <p className="mb-5 text-[10px] uppercase tracking-[0.4em] text-emerald-300 md:text-xs">
+              <p className="portfolio-editorial-label mb-5 text-[10px] uppercase tracking-[0.4em] md:text-xs">
                 03 / INTERCONNESSIONE MUSEALE
               </p>
 
-              <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.72] tracking-[-0.08em] md:text-[9vw] lg:text-[7vw]">
-                OPERE.<br />IN RETE.
-              </h2>
+              <PortfolioSectionTitle lines={["OPERE.", "IN RETE."]} />
 
               <p className="avant-legato-font mt-10 max-w-[780px] text-xl leading-snug text-gray-300 md:text-3xl">
                 Colleghiamo l’identità del bene alle sedi, ai documenti e alla storia degli spostamenti. La collaborazione tra musei ed enti di tutela parte da fonti riconoscibili e responsabilità distinte.
@@ -2867,8 +2317,9 @@ useLayoutEffect(() => {
         ====================================================== */}
         <section
           ref={finalRef}
-          className="kairos-noise relative flex min-h-[100svh] items-end overflow-hidden border-t border-white/12 bg-black px-6 pb-10 pt-28 md:px-10 md:pb-14 lg:px-[4vw] lg:pb-[5vh]"
+          className="portfolio-editorial-section museum-editorial kairos-noise relative flex min-h-[100svh] items-end overflow-hidden border-t border-white/12 px-6 pb-10 pt-28 md:px-10 md:pb-14 lg:px-[4vw] lg:pb-[5vh]"
         >
+          <PortfolioSectionField />
           <div className="kairos-grid pointer-events-none absolute inset-0 opacity-50" />
           <div className="kairos-final-orbit" aria-hidden="true" />
 

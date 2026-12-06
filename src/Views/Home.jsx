@@ -1907,25 +1907,11 @@ export default function Home() {
              Niente scaleX, display:inline-block o letter-spacing globale. */
           .oxo-home-avant,
           .oxo-home-avant * {
-            font-family:
-              "Eurostile",
-              "Microgramma",
-              "Bank Gothic",
-              "Orbitron",
-              "Michroma",
-              "Arial Narrow",
-              sans-serif;
+            font-family: var(--oxo-avant-font);
           }
 
           .avant-legato-font {
-            font-family:
-              "Eurostile",
-              "Microgramma",
-              "Bank Gothic",
-              "Orbitron",
-              "Michroma",
-              "Arial Narrow",
-              sans-serif !important;
+            font-family: var(--oxo-avant-font) !important;
 
             font-style: normal;
             font-weight: 400;
