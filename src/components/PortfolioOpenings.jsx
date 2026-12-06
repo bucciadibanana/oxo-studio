@@ -115,6 +115,7 @@ function useOpeningMotion() {
       intro.fromTo(curtains, { scaleY: 1 }, { scaleY: 0, duration: 0.85, stagger: 0.055 }, 0);
       intro.from(slices, { xPercent: index => index % 2 ? -105 : 105, duration: 1.25, stagger: 0.09 }, 0.12);
       intro.from(depth, { rotateY: -24, rotateX: 9, scale: 0.86, opacity: 0, duration: 1.2 }, 0.22);
+      intro.fromTo(opening, { "--ignition": 0 }, { "--ignition": 1, duration: 1.05, ease: "power3.out" }, 0.17);
 
       const journey = gsap.timeline({
         defaults: { ease: "none" },
@@ -132,12 +133,15 @@ function useOpeningMotion() {
           },
         },
       });
-      journey.to(opening, { "--travel": 1 }, 0)
-        .fromTo(progress, { scaleX: 0 }, { scaleX: 1 }, 0)
+      journey.to(opening, { "--travel": 1, duration: 1 }, 0)
+        .to(opening, { "--scene-motion": 1, duration: 0.81, ease: "power1.inOut" }, 0.07)
+        .to(opening, { "--handoff": 1, duration: 0.30 }, 0.70)
+        .fromTo(progress, { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0)
         .to(panels, {
           xPercent: index => (index - 2) * (pin ? 12 : 5),
           z: index => (2 - index) * 55,
-          rotateZ: index => (index - 2) * 5,
+          rotateZ: index => (index - 2) * 6,
+          duration: 1,
         }, 0);
     });
 
@@ -190,6 +194,9 @@ function PortfolioHero({ theme, title, label, subtitle, description, href, linkL
   return (
     <section ref={ref} className={`portfolio-opening ${theme}-opening`} aria-labelledby={titleId}>
       <PortfolioSectionField />
+      <div className="portfolio-handoff" aria-hidden="true">
+        {[0, 1, 2, 3, 4, 5].map(index => <i key={index} style={{ "--beam": index }} />)}
+      </div>
       <StudioCurtains prefix="portfolio" />
       <div className="portfolio-hero-copy">
         <Link to="/" className="opening-brand" aria-label="OXO Studio, torna alla homepage">OXO STUDIO<sup>®</sup></Link>
@@ -271,8 +278,10 @@ export function CatalogOpening() {
             <span>Storia milanese</span>
           </div>
           <div className="catalog-scan" key={step} />
+          <div className="catalog-scroll-beam" />
           <span className="catalog-source-label">Frontespizio</span>
         </div>
+        <div className="catalog-signal" aria-hidden="true"><i /><i /><i /></div>
         <div className="catalog-record">
           <div className="catalog-record-header">
             <span>Esempio di catalogazione</span>
@@ -318,6 +327,7 @@ export function MuseumOpening() {
             <img src="/img/portfolio/ritratto-romano.webp" width="719" height="893" fetchPriority="high" alt="Testa in marmo di un nobile romano con capelli ricci e barba" />
           </div>
           <div className="museum-spotlight" aria-hidden="true" />
+          <div className="museum-aperture" aria-hidden="true"><i /><i /><i /></div>
         </div>
         <figcaption>
           <div>
@@ -376,6 +386,7 @@ export function LibraryOpening() {
         </div>
         <figure className="library-opening-photo">
           <img src="/img/portfolio/biblioteca-venezia.webp" width="867" height="1300" fetchPriority="high" alt="Scaffali di libri in una biblioteca a Venezia" />
+          <div className="library-scroll-leaves" aria-hidden="true"><i /><i /><i /></div>
           <figcaption><a href="https://www.pexels.com/photo/books-on-shelves-in-corner-in-library-4124868/" target="_blank" rel="noreferrer">Foto di Christian Naccarato</a></figcaption>
         </figure>
       </div>
