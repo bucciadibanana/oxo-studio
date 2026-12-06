@@ -1,5 +1,5 @@
 // OXO_KAIROS_SCULTOREO_V8
-import { CatalogOpening } from "../../components/PortfolioOpenings.jsx";
+import { CatalogOpening, PortfolioSectionField, PortfolioSectionTitle } from "../../components/PortfolioOpenings.jsx";
 import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
@@ -1556,6 +1556,7 @@ export default function KairosArchive() {
           ref={usersRef}
           className="portfolio-editorial-section catalog-editorial kairos-section-shell relative overflow-hidden px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
+          <PortfolioSectionField />
           <div className="kairos-grid pointer-events-none absolute inset-0 opacity-45" />
 
           <span
@@ -1573,11 +1574,7 @@ export default function KairosArchive() {
                 01 / DESTINATARI
               </p>
 
-              <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.72] tracking-[-0.08em] md:text-[9vw] lg:text-[7vw]">
-                PER CHI
-                <br />
-                È PENSATO.
-              </h2>
+              <PortfolioSectionTitle lines={["PER CHI", "È PENSATO."]} />
             </div>
 
             <p className="avant-legato-font max-w-[620px] text-xl leading-snug text-gray-300 md:text-3xl">
@@ -1628,8 +1625,9 @@ export default function KairosArchive() {
         ====================================================== */}
         <section
           ref={interfaceRef} id="kairos-pannello"
-          className="portfolio-panel-anchor kairos-section-shell relative bg-[#020203]"
+          className="portfolio-panel-anchor catalog-editorial kairos-section-shell relative bg-[#020203]"
         >
+          <PortfolioSectionField />
           <div
             data-cinematic-block
             className="relative z-10 px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[14vh]"
@@ -2167,6 +2165,7 @@ export default function KairosArchive() {
           ref={techRef}
           className="portfolio-editorial-section catalog-editorial kairos-section-shell kairos-noise relative overflow-hidden px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
+          <PortfolioSectionField />
           <div className="kairos-grid pointer-events-none absolute inset-0 opacity-55" />
 
           <span
@@ -2185,11 +2184,7 @@ export default function KairosArchive() {
                 03 / TECNOLOGIA E SICUREZZA
               </p>
 
-              <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.72] tracking-[-0.08em] md:text-[9vw] lg:text-[7vw]">
-                COSTRUITO
-                <br />
-                PER DURARE.
-              </h2>
+              <PortfolioSectionTitle lines={["COSTRUITO", "PER DURARE."]} />
 
               <p className="avant-legato-font mt-10 max-w-[780px] text-xl leading-snug text-gray-300 md:text-3xl">
                 Un prodotto moderno deve essere scalabile, leggibile,
@@ -2232,6 +2227,7 @@ export default function KairosArchive() {
           ref={finalRef}
           className="portfolio-editorial-section catalog-editorial kairos-noise relative flex min-h-[100svh] items-end overflow-hidden border-t border-white/12 px-6 pb-10 pt-28 md:px-10 md:pb-14 lg:px-[4vw] lg:pb-[5vh]"
         >
+          <PortfolioSectionField />
           <div className="kairos-grid pointer-events-none absolute inset-0 opacity-50" />
           <div className="kairos-final-orbit" aria-hidden="true" />
 

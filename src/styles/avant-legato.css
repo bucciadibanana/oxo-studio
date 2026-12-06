@@ -11,6 +11,7 @@
 */
 
 :root {
+  --oxo-avant-font: "Eurostile", "Microgramma", "Bank Gothic", "Orbitron", "Michroma", "Arial Narrow", sans-serif;
   --avant-cyan: #35d8ff;
   --avant-violet: #8b5cf6;
   --avant-magenta: #ff4fd8;

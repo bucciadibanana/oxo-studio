@@ -1,10 +1,89 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "./portfolio-openings.css";
 
 gsap.registerPlugin(ScrollTrigger);
+
+function revealLetters(title, scrollTrigger) {
+  gsap.fromTo(
+    title.querySelectorAll("[data-oxo-letter]"),
+    { yPercent: 145, rotateX: -88, opacity: 0, transformOrigin: "50% 100%" },
+    { yPercent: 0, rotateX: 0, opacity: 1, duration: 1.22, stagger: 0.018, ease: "power4.out", scrollTrigger }
+  );
+}
+
+function TitleLetters({ text }) {
+  return (
+    <span className="oxo-title-line" aria-hidden="true">
+      {Array.from(text).map((letter, index) => (
+        <span key={index} data-oxo-letter>{letter === " " ? "\u00a0" : letter}</span>
+      ))}
+    </span>
+  );
+}
+
+TitleLetters.propTypes = { text: PropTypes.string.isRequired };
+
+export function PortfolioSectionTitle({ lines }) {
+  const ref = useRef(null);
+
+  useLayoutEffect(() => {
+    const title = ref.current;
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      revealLetters(title, { trigger: title, start: "top 84%", once: true });
+    });
+    return () => media.revert();
+  }, []);
+
+  return (
+    <h2 ref={ref} className="portfolio-editorial-title ombra2" aria-label={lines.join(" ")}>
+      {lines.map(line => <TitleLetters text={line} key={line} />)}
+    </h2>
+  );
+}
+
+PortfolioSectionTitle.propTypes = { lines: PropTypes.arrayOf(PropTypes.string).isRequired };
+
+export function PortfolioSectionField() {
+  const ref = useRef(null);
+
+  useLayoutEffect(() => {
+    const field = ref.current;
+    const section = field.closest("section");
+    const media = gsap.matchMedia();
+
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const timeline = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: section, start: "top 95%", end: "top 12%", scrub: 0.65 },
+      });
+      timeline.fromTo(field, { "--field-travel": 0 }, { "--field-travel": 1 }, 0);
+      const paths = field.querySelectorAll("path");
+      if (section.classList.contains("portfolio-opening")) {
+        gsap.fromTo(paths, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.8, stagger: 0.12, delay: 0.42, ease: "power3.inOut" });
+      } else {
+        timeline.fromTo(paths, { strokeDashoffset: 1 }, { strokeDashoffset: 0, stagger: 0.15 }, 0);
+      }
+    });
+
+    return () => media.revert();
+  }, []);
+
+  return (
+    <div ref={ref} className="oxo-section-field" aria-hidden="true">
+      <div className="oxo-section-grid" />
+      <svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <path pathLength="1" d="M-80 610 C170 510 260 770 490 590 C720 410 820 690 1040 500 C1240 330 1370 470 1690 290" />
+        <path pathLength="1" d="M-120 250 C190 380 330 120 610 280 C880 435 1030 170 1690 180" />
+      </svg>
+      <i className="oxo-section-sweep" />
+    </div>
+  );
+}
 
 function useOpeningMotion() {
   const ref = useRef(null);
@@ -14,6 +93,7 @@ function useOpeningMotion() {
     const media = gsap.matchMedia();
 
     media.add("(prefers-reduced-motion: no-preference)", () => {
+      revealLetters(opening.querySelector("h1"));
       gsap.to(opening, {
         "--travel": 1,
         ease: "none",
@@ -77,10 +157,11 @@ export function CatalogOpening() {
 
   return (
     <section ref={ref} className="portfolio-opening catalog-opening" aria-labelledby="catalog-opening-title">
+      <PortfolioSectionField />
       <OpeningBrand />
       <div className="catalog-opening-copy portfolio-opening-reveal">
         <p className="opening-label">Kairos Archive / Metadati bibliografici</p>
-        <h1 id="catalog-opening-title">Catalogazione<span>.</span></h1>
+        <h1 id="catalog-opening-title" className="ombra2" aria-label="Catalogazione."><TitleLetters text="Catalogazione." /></h1>
         <p className="opening-description">
           Dal frontespizio alla scheda verificata. Acquisisci i dati, confronta i riscontri bibliografici e organizza inventari e collocazioni.
         </p>
@@ -135,10 +216,11 @@ export function MuseumOpening() {
 
   return (
     <section ref={ref} className="portfolio-opening museum-opening" aria-labelledby="museum-opening-title">
+      <PortfolioSectionField />
       <OpeningBrand />
       <div className="museum-opening-copy portfolio-opening-reveal">
         <p className="opening-label">Collezioni ecclesiastiche e statali</p>
-        <h1 id="museum-opening-title">Musei<span>.</span></h1>
+        <h1 id="museum-opening-title" className="ombra2" aria-label="Musei."><TitleLetters text="Musei." /></h1>
         <p className="opening-description">
           Una scheda racconta l’opera. Kairos Archive la collega alla sede, ai prestiti, alla documentazione e alla sua storia conservativa.
         </p>
@@ -189,10 +271,11 @@ export function LibraryOpening() {
 
   return (
     <section ref={ref} className="portfolio-opening library-opening" aria-labelledby="library-opening-title">
+      <PortfolioSectionField />
       <OpeningBrand />
       <div className="library-opening-heading portfolio-opening-reveal">
         <p className="opening-label">Kairos Archive / Kairos Library</p>
-        <h1 id="library-opening-title">Biblioteche</h1>
+        <h1 id="library-opening-title" className="ombra2" aria-label="Biblioteche"><TitleLetters text="Biblioteche" /></h1>
       </div>
       <div className="library-opening-spread" data-opening-pointer>
         <div className="library-opening-copy">
