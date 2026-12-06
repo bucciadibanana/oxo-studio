@@ -49,25 +49,27 @@ export function PortfolioSectionTitle({ lines }) {
 
 PortfolioSectionTitle.propTypes = { lines: PropTypes.arrayOf(PropTypes.string).isRequired };
 
-export function PortfolioSectionField({ image }) {
+export function PortfolioSectionField() {
   const ref = useRef(null);
 
   useLayoutEffect(() => {
     const field = ref.current;
     const section = field.closest("section");
     const media = gsap.matchMedia();
+    const isOpening = section.classList.contains("portfolio-opening");
 
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const timeline = gsap.timeline({
         defaults: { ease: "none" },
-        scrollTrigger: { trigger: section, start: "top 95%", end: "top 12%", scrub: 0.65 },
+        scrollTrigger: { trigger: section, start: "top 95%", end: isOpening ? "top 12%" : "center 32%", scrub: 0.65 },
       });
       timeline.fromTo(field, { "--field-travel": 0 }, { "--field-travel": 1 }, 0);
       const paths = field.querySelectorAll("path");
-      if (section.classList.contains("portfolio-opening")) {
+      if (isOpening) {
         gsap.fromTo(paths, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.8, stagger: 0.12, delay: 0.42, ease: "power3.inOut" });
       } else {
         timeline.fromTo(paths, { strokeDashoffset: 1 }, { strokeDashoffset: 0, stagger: 0.15 }, 0);
+        timeline.fromTo(field.querySelectorAll(".oxo-section-edge i"), { scaleX: 0 }, { scaleX: 1, duration: 0.45, stagger: 0.08 }, 0);
       }
     });
 
@@ -76,8 +78,11 @@ export function PortfolioSectionField({ image }) {
 
   return (
     <div ref={ref} className="oxo-section-field" aria-hidden="true">
-      {image && <div className="oxo-section-photo" style={{ backgroundImage: `url(${image})` }} />}
       <div className="oxo-section-grid" />
+      <div className="oxo-section-geometry">
+        {[0, 1, 2, 3].map(index => <i key={index} style={{ "--plane": index }} />)}
+      </div>
+      <div className="oxo-section-edge"><i /><i /><i /></div>
       <svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice" focusable="false">
         <path pathLength="1" d="M-80 610 C170 510 260 770 490 590 C720 410 820 690 1040 500 C1240 330 1370 470 1690 290" />
         <path pathLength="1" d="M-120 250 C190 380 330 120 610 280 C880 435 1030 170 1690 180" />
@@ -86,8 +91,6 @@ export function PortfolioSectionField({ image }) {
     </div>
   );
 }
-
-PortfolioSectionField.propTypes = { image: PropTypes.string };
 
 function useOpeningMotion() {
   const ref = useRef(null);
@@ -180,7 +183,7 @@ function useOpeningMotion() {
   return ref;
 }
 
-function PortfolioHero({ theme, title, label, subtitle, description, href, linkLabel, children }) {
+function PortfolioHero({ theme, title, label, subtitle, description, href, linkLabel, thirdLink, children }) {
   const ref = useOpeningMotion();
   const titleId = `${theme}-opening-title`;
 
@@ -209,10 +212,12 @@ function PortfolioHero({ theme, title, label, subtitle, description, href, linkL
           {children}
         </div>
       </div>
-      <div className="portfolio-hero-footer">
+      <nav className="portfolio-hero-footer" aria-label="Sezioni della pagina">
         <StudioProgress prefix="portfolio" />
-        <a href={`#${theme}-destinatari`}>Scorri per esplorare <span aria-hidden="true">↓</span></a>
-      </div>
+        <a href={`#${theme}-destinatari`}>Per chi <span aria-hidden="true">↓</span></a>
+        <a href={href}>Dashboard <span aria-hidden="true">↓</span></a>
+        <a href={thirdLink.href}>{thirdLink.label} <span aria-hidden="true">↓</span></a>
+      </nav>
     </section>
   );
 }
@@ -225,6 +230,7 @@ PortfolioHero.propTypes = {
   description: PropTypes.string.isRequired,
   href: PropTypes.string.isRequired,
   linkLabel: PropTypes.string.isRequired,
+  thirdLink: PropTypes.shape({ href: PropTypes.string.isRequired, label: PropTypes.string.isRequired }).isRequired,
   children: PropTypes.node.isRequired,
 };
 
@@ -254,7 +260,7 @@ export function CatalogOpening() {
     <PortfolioHero theme="catalog" title="Catalogazione." label="Kairos Archive / Metadati bibliografici"
       subtitle="Dal frontespizio alla scheda."
       description="Acquisisci i dati, confronta i riscontri bibliografici e organizza inventari e collocazioni."
-      href="#kairos-pannello" linkLabel="Esplora la dashboard">
+      href="#kairos-pannello" linkLabel="Esplora la dashboard" thirdLink={{ href: "#catalog-tecnologia", label: "Tecnologia" }}>
       <div className="catalog-lab" data-step={step} data-opening-pointer>
         <div className="catalog-source" aria-hidden="true">
           <div className="catalog-source-grid" />
@@ -305,7 +311,7 @@ export function MuseumOpening() {
     <PortfolioHero theme="museum" title="Musei." label="Kairos Archive / Collezioni ecclesiastiche e statali"
       subtitle="L’opera e il suo contesto."
       description="Una scheda collega l’opera alla sede, ai prestiti, alla documentazione e alla sua storia conservativa."
-      href="#musei-pannello" linkLabel="Esplora il pannello museale">
+      href="#musei-pannello" linkLabel="Esplora il pannello museale" thirdLink={{ href: "#rete-museale", label: "Rete museale" }}>
       <figure className="museum-opening-work" data-detail={detail}>
         <div className="museum-frame" data-opening-pointer>
           <div className="museum-exhibit">
@@ -352,7 +358,7 @@ export function LibraryOpening() {
     <PortfolioHero theme="library" title="Biblioteche" label="Kairos Archive / Kairos Library"
       subtitle="Raccolte, catalogo e lettori."
       description="Organizza le raccolte, gestisci i prestiti e metti il catalogo a disposizione di chi legge."
-      href="#musei-pannello" linkLabel="Scopri il gestionale">
+      href="#musei-pannello" linkLabel="Scopri il gestionale" thirdLink={{ href: "#kairos-library-lettori", label: "Portale lettori" }}>
       <div className="library-opening-spread" data-opening-pointer>
         <div className="library-opening-copy">
           <div className="library-page-content">

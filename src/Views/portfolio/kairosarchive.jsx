@@ -2162,7 +2162,7 @@ export default function KairosArchive() {
             TECH
         ====================================================== */}
         <section
-          ref={techRef}
+          ref={techRef} id="catalog-tecnologia"
           className="portfolio-editorial-section catalog-editorial kairos-section-shell kairos-noise relative overflow-hidden px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
           <PortfolioSectionField />
