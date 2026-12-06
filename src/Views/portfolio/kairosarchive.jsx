@@ -1,5 +1,5 @@
 // OXO_KAIROS_SCULTOREO_V8
-import OxoCatalogoHero from "../../components/OxoCatalogoHero.jsx";
+import { CatalogOpening } from "../../components/PortfolioOpenings.jsx";
 import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
@@ -222,16 +222,6 @@ export default function KairosArchive() {
 
         pointerMove = moveHalo;
       }
-
-      /*
-       * ============================================================
-       * KAIROS / PRODUCT OPENING SIGNAL
-       * Una frase -> compressione -> cerchio -> tre bande in movimento.
-       * È l'inverso concettuale del signal della Home.
-       * ============================================================
-       */
-      // Apertura gestita dal componente OxoCatalogoHero.
-
 
       mm.add(
         {
@@ -1557,14 +1547,14 @@ export default function KairosArchive() {
         {/* =====================================================
             KAIROS / CARD-STYLE OPENING + SIGNAL TRANSITION
         ====================================================== */}
-        <OxoCatalogoHero />
+        <CatalogOpening />
 
         {/* =====================================================
             PER CHI
         ====================================================== */}
         <section
           ref={usersRef}
-          className="kairos-section-shell relative overflow-hidden bg-[#020203] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
+          className="portfolio-editorial-section catalog-editorial kairos-section-shell relative overflow-hidden px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
           <div className="kairos-grid pointer-events-none absolute inset-0 opacity-45" />
 
@@ -1579,7 +1569,7 @@ export default function KairosArchive() {
             data-cinematic-block
             className="relative z-10 mb-16 flex flex-col gap-6 border-b border-white/14 pb-8 md:flex-row md:items-end md:justify-between lg:mb-24">
             <div>
-              <p className="mb-5 text-[10px] uppercase tracking-[0.4em] text-fuchsia-400 md:text-xs">
+              <p className="portfolio-editorial-label mb-5 text-[10px] uppercase tracking-[0.4em] md:text-xs">
                 01 / DESTINATARI
               </p>
 
@@ -1638,7 +1628,7 @@ export default function KairosArchive() {
         ====================================================== */}
         <section
           ref={interfaceRef} id="kairos-pannello"
-          className="kairos-section-shell relative bg-[#020203]"
+          className="portfolio-panel-anchor kairos-section-shell relative bg-[#020203]"
         >
           <div
             data-cinematic-block
@@ -2175,7 +2165,7 @@ export default function KairosArchive() {
         ====================================================== */}
         <section
           ref={techRef}
-          className="kairos-section-shell kairos-noise relative overflow-hidden bg-[#050506] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
+          className="portfolio-editorial-section catalog-editorial kairos-section-shell kairos-noise relative overflow-hidden px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
           <div className="kairos-grid pointer-events-none absolute inset-0 opacity-55" />
 
@@ -2191,7 +2181,7 @@ export default function KairosArchive() {
             className="relative z-10 grid gap-16 lg:grid-cols-[1fr_.9fr] lg:gap-[8vw]"
           >
             <div>
-              <p className="mb-5 text-[10px] uppercase tracking-[0.4em] text-emerald-300 md:text-xs">
+              <p className="portfolio-editorial-label mb-5 text-[10px] uppercase tracking-[0.4em] md:text-xs">
                 03 / TECNOLOGIA E SICUREZZA
               </p>
 
@@ -2240,7 +2230,7 @@ export default function KairosArchive() {
         ====================================================== */}
         <section
           ref={finalRef}
-          className="kairos-noise relative flex min-h-[100svh] items-end overflow-hidden border-t border-white/12 bg-black px-6 pb-10 pt-28 md:px-10 md:pb-14 lg:px-[4vw] lg:pb-[5vh]"
+          className="portfolio-editorial-section catalog-editorial kairos-noise relative flex min-h-[100svh] items-end overflow-hidden border-t border-white/12 px-6 pb-10 pt-28 md:px-10 md:pb-14 lg:px-[4vw] lg:pb-[5vh]"
         >
           <div className="kairos-grid pointer-events-none absolute inset-0 opacity-50" />
           <div className="kairos-final-orbit" aria-hidden="true" />
