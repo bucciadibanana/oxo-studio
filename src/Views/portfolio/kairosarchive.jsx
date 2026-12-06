@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import usePortfolioDashboardMotion from "../../components/usePortfolioDashboardMotion.js";
 import SeoMetaTags from "../../components/SeoMetaTags";
 import "../../styles/avant-legato.css";
 
@@ -93,6 +94,8 @@ export default function KairosArchive() {
   
   const auraRef = useRef(null);
   const cursorHaloRef = useRef(null);
+
+  usePortfolioDashboardMotion(pageRef);
 
   useLayoutEffect(() => {
     const page = pageRef.current;
@@ -222,24 +225,7 @@ export default function KairosArchive() {
           tablet: "(min-width: 768px) and (max-width: 1023px)",
           mobile: "(max-width: 767px)",
         },
-        ({ conditions }) => {
-          const { desktop, tablet, mobile } = conditions;
-
-          /*
-           * KAIROS / RESPONSIVE 3D PROFILE
-           * Stesso effetto su tutti i device, ma più morbido.
-           */
-          const interfaceMotion = {
-            startScale: desktop ? 0.955 : tablet ? 0.975 : 0.993,
-            startRotateX: desktop ? 3.8 : tablet ? 2.4 : 0.9,
-            startRotateY: desktop ? -3.2 : tablet ? -1.7 : -0.55,
-            startBrightness: desktop ? 0.82 : tablet ? 0.88 : 0.94,
-            startSaturation: desktop ? 0.88 : tablet ? 0.92 : 0.96,
-            endScale: desktop ? 1 : tablet ? 0.995 : 1,
-            scrollDistance: desktop ? 1.15 : tablet ? 0.92 : 0.62,
-            scrub: desktop ? 0.55 : tablet ? 0.45 : 0.3,
-          };
-
+        () => {
           /* USERS */
           const userRows = gsap.utils.toArray(
             users.querySelectorAll("[data-user-row]")
@@ -285,18 +271,7 @@ export default function KairosArchive() {
             }
           });
 
-          /* INTERFACE PINNED DEMO */
-          const interfaceStage = interfaceSection.querySelector(
-            "[data-interface-stage]"
-          );
-          const uiFrame = interfaceSection.querySelector("[data-ui-frame]");
-          const uiRows = gsap.utils.toArray(
-            interfaceSection.querySelectorAll("[data-ui-row]")
-          );
-
-          const uiPanels = gsap.utils.toArray(
-            interfaceSection.querySelectorAll("[data-ui-panel]")
-          );
+          /* INTERFACE TITLE */
           const interfaceLetters = gsap.utils.toArray(
             interfaceSection.querySelectorAll("[data-interface-letter]")
           );
@@ -323,75 +298,6 @@ export default function KairosArchive() {
               },
             }
           );
-
-          if (interfaceStage && uiFrame) {
-            const uiTl = gsap.timeline({
-              scrollTrigger: {
-                trigger: interfaceStage,
-                start: "top top",
-                end: () =>
-                  `+=${window.innerHeight * interfaceMotion.scrollDistance}`,
-                pin: true,
-                pinSpacing: true,
-                scrub: interfaceMotion.scrub,
-                anticipatePin: 1,
-                invalidateOnRefresh: true,
-              },
-            });
-
-            uiTl.fromTo(
-              uiFrame,
-              {
-                scale: interfaceMotion.startScale,
-                rotateX: interfaceMotion.startRotateX,
-                rotateY: interfaceMotion.startRotateY,
-                filter: `brightness(${interfaceMotion.startBrightness}) saturate(${interfaceMotion.startSaturation})`,
-                transformPerspective: desktop ? 1600 : tablet ? 1300 : 1050,
-                transformOrigin: "50% 52%",
-              },
-              {
-                scale: interfaceMotion.endScale,
-                rotateX: 0,
-                rotateY: 0,
-                filter: "brightness(1) saturate(1)",
-                duration: 1,
-                ease: "power2.inOut",
-              }
-            );
-
-            uiRows.forEach((row, index) => {
-              uiTl.fromTo(
-                row,
-                { xPercent: desktop ? 2.5 : 1.2, opacity: 0.42 },
-                {
-                  xPercent: 0,
-                  opacity: 1,
-                  duration: 0.28,
-                  ease: "power2.out",
-                },
-                0.16 + index * 0.045
-              );
-            });
-
-            uiPanels.forEach((panel, index) => {
-              uiTl.fromTo(
-                panel,
-                {
-                  y: desktop ? 12 : 7,
-                  opacity: 0.28,
-                  filter: desktop ? "blur(3px)" : "blur(1.5px)",
-                },
-                {
-                  y: 0,
-                  opacity: 1,
-                  filter: "blur(0px)",
-                  duration: 0.38,
-                  ease: "power2.out",
-                },
-                0.2 + index * 0.07
-              );
-            });
-          }
 
           /* TECH STACK */
           const stackRows = gsap.utils.toArray(

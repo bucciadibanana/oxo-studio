@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import usePortfolioDashboardMotion from "../../components/usePortfolioDashboardMotion.js";
 import SeoMetaTags from "../../components/SeoMetaTags";
 import "../../styles/avant-legato.css";
 
@@ -772,6 +773,8 @@ export default function Biblioteche() {
   const auraRef = useRef(null);
   const cursorHaloRef = useRef(null);
 
+  usePortfolioDashboardMotion(pageRef);
+
   
 useLayoutEffect(() => {
   const page=pageRef.current;
@@ -833,31 +836,6 @@ useLayoutEffect(() => {
       scrollTrigger:{trigger:row,start:'top 90%',once:true}
     }));
 
-    // Prospettiva della dashboard conservata.
-    // Nessun blocco dello scorrimento sui pannelli più alti.
-    page.querySelectorAll('[data-interface-stage]').forEach(stage=>{
-    const frame=stage.querySelector('[data-ui-frame]');
-
-    if(stage&&frame) gsap.fromTo(frame,{
-      scale:conditions.desktop ? 0.955 : 0.993,
-      rotateX:conditions.desktop ? 3.8 : .9,
-      rotateY:conditions.desktop ? -3.2 : -.55,
-      transformPerspective:1600,
-      transformOrigin:'50% 52%'
-    },{
-      scale:1,
-      rotateX:0,
-      rotateY:0,
-      ease:'power2.inOut',
-      scrollTrigger:{
-        trigger:frame,
-        start:'top 85%',
-        end:'top 18%',
-        scrub:.55
-      }
-    });
-
-    });
     if(finalRef.current) {
       gsap.from(finalRef.current.querySelector('h2'),{
         clipPath:'inset(0% 0% 100% 0%)',
