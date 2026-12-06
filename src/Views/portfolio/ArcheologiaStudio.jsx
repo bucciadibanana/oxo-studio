@@ -13,6 +13,7 @@
  * https://historicengland.org.uk/images-books/publications/understanding-historic-buildings/
  * https://historicengland.org.uk/images-books/publications/archaeological-and-historic-pottery-production-sites/
  */
+import { StudioCurtains, StudioPortals, StudioProgress } from "../../components/StudioHeroScene.jsx";
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
@@ -529,9 +530,7 @@ export default function ArcheologiaStudio({ embedded = true, fullWidth = true })
     <style>{ARCHEOLOGIA_CSS}</style>
     <section ref={heroRef} className="arc-hero" aria-label="Studio archeologico di materiali, stratigrafie e architetture">
       <div className="arc-light" aria-hidden="true" />
-      <div className="arc-curtains" aria-hidden="true">
-        {[0,1,2,3,4,5].map(n => <span key={n} className="arc-curtain" />)}
-      </div>
+      <StudioCurtains prefix="arc" />
       <div className="arc-copy">
         <p className="arc-enter arc-eyebrow">OXO STUDIO / ARCHEOLOGIA</p>
         <Heading className="arc-title" id="archeologia-titolo" aria-label="Archeologia. Materiali, stratigrafie e architetture.">
@@ -547,7 +546,7 @@ export default function ArcheologiaStudio({ embedded = true, fullWidth = true })
       </div>
       <div className="arc-scene" aria-hidden="true">
         <div className="arc-depth"><div className="arc-tilt">
-          <div className="arc-portals">{[0,1,2,3,4].map(n => <i key={n} style={{inset:`${n*7}%`,transform:`translateZ(${-n*45}px)`}}/>)}</div>
+          <StudioPortals prefix="arc" />
           {piani.map(([label,title,caption,src],index) => <div key={title} className={`arc-plane arc-plane-${['back','middle','front'][index]}`}>
             <div className={`arc-plane-background${index===1?' arc-plane-matrix':''}`} style={{backgroundImage:src?immagineCss(src):'none'}}/>
             <div className="arc-plane-shade"/>
@@ -556,7 +555,7 @@ export default function ArcheologiaStudio({ embedded = true, fullWidth = true })
         </div></div>
         <p className="arc-scene-note">REPERTO / CONTESTO / SEQUENZA</p>
       </div>
-      <div className="arc-footer"><p>ARCHEOLOGIA · MATERIALI · ARCHITETTURE</p><span>SCORRI PER ESPLORARE ↓</span><i className="arc-progress" aria-hidden="true"/></div>
+      <div className="arc-footer"><p>ARCHEOLOGIA · MATERIALI · ARCHITETTURE</p><span>SCORRI PER ESPLORARE ↓</span><StudioProgress prefix="arc" /></div>
     </section>
 
     <article id="archeologia-materiali" className="arc-story" data-arc-story aria-labelledby="archeologia-materiali-titolo">

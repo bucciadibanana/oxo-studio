@@ -1553,7 +1553,7 @@ export default function KairosArchive() {
             PER CHI
         ====================================================== */}
         <section
-          ref={usersRef}
+          ref={usersRef} id="catalog-destinatari"
           className="portfolio-editorial-section catalog-editorial kairos-section-shell relative overflow-hidden px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
           <PortfolioSectionField />

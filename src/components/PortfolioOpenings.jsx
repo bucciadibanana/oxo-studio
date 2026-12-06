@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { StudioCurtains, StudioPortals, StudioProgress } from "./StudioHeroScene.jsx";
 import "./portfolio-openings.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -48,7 +49,7 @@ export function PortfolioSectionTitle({ lines }) {
 
 PortfolioSectionTitle.propTypes = { lines: PropTypes.arrayOf(PropTypes.string).isRequired };
 
-export function PortfolioSectionField() {
+export function PortfolioSectionField({ image }) {
   const ref = useRef(null);
 
   useLayoutEffect(() => {
@@ -75,6 +76,7 @@ export function PortfolioSectionField() {
 
   return (
     <div ref={ref} className="oxo-section-field" aria-hidden="true">
+      {image && <div className="oxo-section-photo" style={{ backgroundImage: `url(${image})` }} />}
       <div className="oxo-section-grid" />
       <svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice" focusable="false">
         <path pathLength="1" d="M-80 610 C170 510 260 770 490 590 C720 410 820 690 1040 500 C1240 330 1370 470 1690 290" />
@@ -85,6 +87,8 @@ export function PortfolioSectionField() {
   );
 }
 
+PortfolioSectionField.propTypes = { image: PropTypes.string };
+
 function useOpeningMotion() {
   const ref = useRef(null);
 
@@ -92,17 +96,54 @@ function useOpeningMotion() {
     const opening = ref.current;
     const media = gsap.matchMedia();
 
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      revealLetters(opening.querySelector("h1"));
-      gsap.to(opening, {
-        "--travel": 1,
-        ease: "none",
-        scrollTrigger: { trigger: opening, start: "top top", end: "bottom top", scrub: 0.65 },
+    media.add({
+      wide: "(min-width: 1024px) and (min-height: 760px)",
+      motion: "(prefers-reduced-motion: no-preference)",
+    }, ({ conditions }) => {
+      if (!conditions.motion) return;
+      const curtains = opening.querySelectorAll(".portfolio-curtain");
+      const slices = opening.querySelectorAll(".portfolio-title-slice");
+      const depth = opening.querySelector(".portfolio-hero-depth");
+      const progress = opening.querySelector(".portfolio-progress");
+      const panels = opening.querySelectorAll(".portfolio-portals i");
+      const pin = conditions.wide && !window.location.hash;
+      const intro = gsap.timeline({ defaults: { ease: "expo.out" } });
+
+      intro.fromTo(curtains, { scaleY: 1 }, { scaleY: 0, duration: 0.85, stagger: 0.055 }, 0);
+      intro.from(slices, { xPercent: index => index % 2 ? -105 : 105, duration: 1.25, stagger: 0.09 }, 0.12);
+      intro.from(depth, { rotateY: -24, rotateX: 9, scale: 0.86, opacity: 0, duration: 1.2 }, 0.22);
+
+      const journey = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: opening,
+          start: pin ? () => `top+=${Math.max(0, opening.offsetHeight - window.innerHeight)} top` : "top top",
+          end: pin ? () => `+=${Math.round(window.innerHeight * 0.76)}` : "bottom top",
+          pin,
+          scrub: 0.7,
+          anticipatePin: 1,
+          refreshPriority: pin ? 3 : 0,
+          invalidateOnRefresh: true,
+          onUpdate: self => {
+            if (self.progress > 0 && intro.progress() < 1) intro.progress(1).pause();
+          },
+        },
       });
+      journey.to(opening, { "--travel": 1 }, 0)
+        .fromTo(progress, { scaleX: 0 }, { scaleX: 1 }, 0)
+        .to(panels, {
+          xPercent: index => (index - 2) * (pin ? 12 : 5),
+          z: index => (2 - index) * 55,
+          rotateZ: index => (index - 2) * 5,
+        }, 0);
     });
 
     media.add("(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)", () => {
       const target = opening.querySelector("[data-opening-pointer]");
+      const link = opening.querySelector(".portfolio-hero-copy .opening-link");
+      const arrow = link.querySelector("span");
+      const shiftX = gsap.quickTo(arrow, "x", { duration: 0.4 });
+      const shiftY = gsap.quickTo(arrow, "y", { duration: 0.4 });
       const move = (event) => {
         const bounds = target.getBoundingClientRect();
         target.style.setProperty("--pointer-x", gsap.utils.clamp(0, 1, (event.clientX - bounds.left) / bounds.width));
@@ -113,9 +154,20 @@ function useOpeningMotion() {
         target.style.removeProperty("--pointer-y");
       };
 
+      const moveArrow = event => {
+        const bounds = link.getBoundingClientRect();
+        shiftX(gsap.utils.clamp(-9, 9, (event.clientX - bounds.left - bounds.width / 2) * 0.12));
+        shiftY(gsap.utils.clamp(-5, 5, (event.clientY - bounds.top - bounds.height / 2) * 0.18));
+      };
+      const resetArrow = () => { shiftX(0); shiftY(0); };
+
+      link.addEventListener("pointermove", moveArrow);
+      link.addEventListener("pointerleave", resetArrow);
       target.addEventListener("pointermove", move);
       target.addEventListener("pointerleave", reset);
       return () => {
+        link.removeEventListener("pointermove", moveArrow);
+        link.removeEventListener("pointerleave", resetArrow);
         target.removeEventListener("pointermove", move);
         target.removeEventListener("pointerleave", reset);
         reset();
@@ -128,9 +180,53 @@ function useOpeningMotion() {
   return ref;
 }
 
-function OpeningBrand() {
-  return <Link to="/" className="opening-brand" aria-label="OXO Studio, torna alla homepage">OXO STUDIO<sup>®</sup></Link>;
+function PortfolioHero({ theme, title, label, subtitle, description, href, linkLabel, children }) {
+  const ref = useOpeningMotion();
+  const titleId = `${theme}-opening-title`;
+
+  return (
+    <section ref={ref} className={`portfolio-opening ${theme}-opening`} aria-labelledby={titleId}>
+      <PortfolioSectionField />
+      <StudioCurtains prefix="portfolio" />
+      <div className="portfolio-hero-copy">
+        <Link to="/" className="opening-brand" aria-label="OXO Studio, torna alla homepage">OXO STUDIO<sup>®</sup></Link>
+        <p className="opening-label">{label}</p>
+        <h1 id={titleId} className="ombra2" aria-label={title}>
+          <span className="portfolio-title-word" aria-hidden="true">
+            <span className="portfolio-title-outline">{title}</span>
+            {[0, 1, 2].map(index => (
+              <span className="portfolio-title-slice" key={index} style={{ clipPath: `inset(${index * 33.333}% 0 ${(2 - index) * 33.333}% 0)` }}>{title}</span>
+            ))}
+          </span>
+          <span className="portfolio-title-subtitle" aria-hidden="true">{subtitle}</span>
+        </h1>
+        <p className="opening-description">{description}</p>
+        <a className="opening-link" href={href}>{linkLabel} <span aria-hidden="true" /></a>
+      </div>
+      <div className="portfolio-hero-scene">
+        <div className="portfolio-hero-depth">
+          <StudioPortals prefix="portfolio" />
+          {children}
+        </div>
+      </div>
+      <div className="portfolio-hero-footer">
+        <StudioProgress prefix="portfolio" />
+        <a href={`#${theme}-destinatari`}>Scorri per esplorare <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+  );
 }
+
+PortfolioHero.propTypes = {
+  theme: PropTypes.string.isRequired,
+  title: PropTypes.string.isRequired,
+  label: PropTypes.string.isRequired,
+  subtitle: PropTypes.string.isRequired,
+  description: PropTypes.string.isRequired,
+  href: PropTypes.string.isRequired,
+  linkLabel: PropTypes.string.isRequired,
+  children: PropTypes.node.isRequired,
+};
 
 const catalogSteps = [
   {
@@ -151,22 +247,14 @@ const catalogSteps = [
 ];
 
 export function CatalogOpening() {
-  const ref = useOpeningMotion();
   const [step, setStep] = useState(0);
   const record = catalogSteps[step];
 
   return (
-    <section ref={ref} className="portfolio-opening catalog-opening" aria-labelledby="catalog-opening-title">
-      <PortfolioSectionField />
-      <OpeningBrand />
-      <div className="catalog-opening-copy portfolio-opening-reveal">
-        <p className="opening-label">Kairos Archive / Metadati bibliografici</p>
-        <h1 id="catalog-opening-title" className="ombra2" aria-label="Catalogazione."><TitleLetters text="Catalogazione." /></h1>
-        <p className="opening-description">
-          Dal frontespizio alla scheda verificata. Acquisisci i dati, confronta i riscontri bibliografici e organizza inventari e collocazioni.
-        </p>
-        <a className="opening-link" href="#kairos-pannello">Esplora la dashboard <span aria-hidden="true" /></a>
-      </div>
+    <PortfolioHero theme="catalog" title="Catalogazione." label="Kairos Archive / Metadati bibliografici"
+      subtitle="Dal frontespizio alla scheda."
+      description="Acquisisci i dati, confronta i riscontri bibliografici e organizza inventari e collocazioni."
+      href="#kairos-pannello" linkLabel="Esplora la dashboard">
       <div className="catalog-lab" data-step={step} data-opening-pointer>
         <div className="catalog-source" aria-hidden="true">
           <div className="catalog-source-grid" />
@@ -206,26 +294,18 @@ export function CatalogOpening() {
           </div>
         </div>
       </div>
-    </section>
+    </PortfolioHero>
   );
 }
 
 export function MuseumOpening() {
-  const ref = useOpeningMotion();
   const [detail, setDetail] = useState(false);
 
   return (
-    <section ref={ref} className="portfolio-opening museum-opening" aria-labelledby="museum-opening-title">
-      <PortfolioSectionField />
-      <OpeningBrand />
-      <div className="museum-opening-copy portfolio-opening-reveal">
-        <p className="opening-label">Collezioni ecclesiastiche e statali</p>
-        <h1 id="museum-opening-title" className="ombra2" aria-label="Musei."><TitleLetters text="Musei." /></h1>
-        <p className="opening-description">
-          Una scheda racconta l’opera. Kairos Archive la collega alla sede, ai prestiti, alla documentazione e alla sua storia conservativa.
-        </p>
-        <a className="opening-link" href="#musei-pannello">Esplora il pannello museale <span aria-hidden="true" /></a>
-      </div>
+    <PortfolioHero theme="museum" title="Musei." label="Kairos Archive / Collezioni ecclesiastiche e statali"
+      subtitle="L’opera e il suo contesto."
+      description="Una scheda collega l’opera alla sede, ai prestiti, alla documentazione e alla sua storia conservativa."
+      href="#musei-pannello" linkLabel="Esplora il pannello museale">
       <figure className="museum-opening-work" data-detail={detail}>
         <div className="museum-frame" data-opening-pointer>
           <div className="museum-exhibit">
@@ -243,7 +323,7 @@ export function MuseumOpening() {
           </button>
         </figcaption>
       </figure>
-    </section>
+    </PortfolioHero>
   );
 }
 
@@ -265,23 +345,21 @@ const libraryPages = [
 ];
 
 export function LibraryOpening() {
-  const ref = useOpeningMotion();
   const [activePage, setActivePage] = useState(0);
   const content = libraryPages[activePage];
 
   return (
-    <section ref={ref} className="portfolio-opening library-opening" aria-labelledby="library-opening-title">
-      <PortfolioSectionField />
-      <OpeningBrand />
-      <div className="library-opening-heading portfolio-opening-reveal">
-        <p className="opening-label">Kairos Archive / Kairos Library</p>
-        <h1 id="library-opening-title" className="ombra2" aria-label="Biblioteche"><TitleLetters text="Biblioteche" /></h1>
-      </div>
+    <PortfolioHero theme="library" title="Biblioteche" label="Kairos Archive / Kairos Library"
+      subtitle="Raccolte, catalogo e lettori."
+      description="Organizza le raccolte, gestisci i prestiti e metti il catalogo a disposizione di chi legge."
+      href="#musei-pannello" linkLabel="Scopri il gestionale">
       <div className="library-opening-spread" data-opening-pointer>
         <div className="library-opening-copy">
-          <div className="library-page-content" key={activePage}>
-            <h2 className="library-opening-subtitle">{content.title}</h2>
-            <p className="opening-description">{content.description}</p>
+          <div className="library-page-content">
+            <div className="library-page-leaf" key={activePage}>
+              <h2 className="library-opening-subtitle">{content.title}</h2>
+              <p className="opening-description">{content.description}</p>
+            </div>
             <a className="opening-link" href={content.href}>{content.link} <span aria-hidden="true" /></a>
           </div>
           <div className="library-opening-links" role="group" aria-label="Interfacce per biblioteche">
@@ -295,6 +373,6 @@ export function LibraryOpening() {
           <figcaption><a href="https://www.pexels.com/photo/books-on-shelves-in-corner-in-library-4124868/" target="_blank" rel="noreferrer">Foto di Christian Naccarato</a></figcaption>
         </figure>
       </div>
-    </section>
+    </PortfolioHero>
   );
 }

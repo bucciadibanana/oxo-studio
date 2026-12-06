@@ -2066,10 +2066,10 @@ useLayoutEffect(() => {
             PER CHI
         ====================================================== */}
         <section
-          ref={usersRef}
+          ref={usersRef} id="library-destinatari"
           className="portfolio-editorial-section library-editorial kairos-section-shell relative overflow-hidden px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
-          <PortfolioSectionField />
+          <PortfolioSectionField image="/img/portfolio/biblioteca-venezia.webp" />
           <div className="kairos-grid pointer-events-none absolute inset-0 opacity-45" />
 
           <span
