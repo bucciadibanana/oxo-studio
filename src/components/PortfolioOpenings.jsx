@@ -114,8 +114,10 @@ function useOpeningMotion() {
 
       intro.fromTo(curtains, { scaleY: 1 }, { scaleY: 0, duration: 0.85, stagger: 0.055 }, 0);
       gsap.set(slices, { yPercent: -105 });
+      // Set the scene before paint. A delayed from() can show the final image first.
+      gsap.set(depth, { rotateY: -24, rotateX: 9, scale: 0.86, opacity: 0 });
       intro.to(slices, { yPercent: 0, duration: 1.25, stagger: 0.09 }, 0.12);
-      intro.from(depth, { rotateY: -24, rotateX: 9, scale: 0.86, opacity: 0, duration: 1.2 }, 0.22);
+      intro.to(depth, { rotateY: 0, rotateX: 0, scale: 1, opacity: 1, duration: 1.2 }, 0.22);
       intro.fromTo(opening, { "--ignition": 0 }, { "--ignition": 1, duration: 1.05, ease: "power3.out" }, 0.17);
 
       const journey = gsap.timeline({
