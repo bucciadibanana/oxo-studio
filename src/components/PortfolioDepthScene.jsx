@@ -17,17 +17,12 @@ export default function PortfolioDepthScene({ theme, mode }) {
 
     async function update() {
       const current = ++generation;
-      if (!motion.matches) {
-        dispose?.();
-        dispose = undefined;
-        return;
-      }
-      if (!visible || dispose) return;
+      if (!visible || dispose || (!motion.matches && theme === "catalog")) return;
 
       try {
         const { mountPortfolioDepth } = await import("./portfolioDepthScene.js");
-        if (current === generation && motion.matches && visible) {
-          dispose = mountPortfolioDepth(canvas, theme);
+        if (current === generation && visible) {
+          dispose = mountPortfolioDepth(canvas, theme, motion.matches);
         }
       } catch {
         // The illustration and controls remain available if WebGL cannot load.
@@ -39,12 +34,17 @@ export default function PortfolioDepthScene({ theme, mode }) {
       update();
     });
     observer.observe(canvas);
-    motion.addEventListener("change", update);
+    function updateMotion() {
+      dispose?.();
+      dispose = undefined;
+      update();
+    }
+    motion.addEventListener("change", updateMotion);
 
     return () => {
       generation += 1;
       observer.disconnect();
-      motion.removeEventListener("change", update);
+      motion.removeEventListener("change", updateMotion);
       dispose?.();
     };
   }, [theme]);

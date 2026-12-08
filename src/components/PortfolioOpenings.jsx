@@ -296,33 +296,27 @@ export function CatalogOpening() {
   );
 }
 
-export function MuseumOpening() {
-  const [detail, setDetail] = useState(false);
+function ArchitectureScene({ theme, mode = 0 }) {
+  return (
+    <div className={`architecture-scene architecture-scene--${theme}`} data-opening-pointer aria-hidden="true">
+      <PortfolioDepthScene theme={theme} mode={mode} />
+      <div className="architecture-static"><i /><i /><i /><i /></div>
+    </div>
+  );
+}
 
+ArchitectureScene.propTypes = {
+  theme: PropTypes.oneOf(["museum", "library"]).isRequired,
+  mode: PropTypes.number,
+};
+
+export function MuseumOpening() {
   return (
     <PortfolioHero theme="museum" title="Musei." label="Kairos Archive / Collezioni ecclesiastiche e statali"
       subtitle="L’opera e il suo contesto."
       description="Una scheda collega l’opera alla sede, ai prestiti, alla documentazione e alla sua storia conservativa."
       href="#musei-pannello" linkLabel="Esplora il pannello museale" thirdLink={{ href: "#rete-museale", label: "Rete museale" }}>
-      <figure className="museum-opening-work" data-detail={detail}>
-        <div className="museum-frame" data-opening-pointer>
-          <div className="museum-exhibit">
-            <img src="/img/portfolio/ritratto-romano.webp" width="719" height="893" fetchPriority="high" alt="Testa in marmo di un nobile romano con capelli ricci e barba" />
-          </div>
-          <div className="museum-spotlight" aria-hidden="true" />
-          <div className="museum-aperture" aria-hidden="true"><i /><i /><i /></div>
-          <PortfolioDepthScene theme="museum" mode={detail ? 1 : 0} />
-        </div>
-        <figcaption>
-          <div>
-            <span>Ritratto romano in marmo · 175–200 d.C.</span>
-            <a href="https://www.clevelandart.org/art/1952.260" target="_blank" rel="noreferrer">The Cleveland Museum of Art</a>
-          </div>
-          <button type="button" className="museum-detail" aria-pressed={detail} onClick={() => setDetail(!detail)}>
-            <span aria-hidden="true">{detail ? "−" : "+"}</span> Dettaglio opera
-          </button>
-        </figcaption>
-      </figure>
+      <ArchitectureScene theme="museum" />
     </PortfolioHero>
   );
 }
@@ -346,29 +340,14 @@ const libraryPages = [
 
 export function LibraryOpening() {
   const [activePage, setActivePage] = useState(0);
-  const [scan, setScan] = useState(0);
-  const book = useRef(null);
   const content = libraryPages[activePage];
-
-  useLayoutEffect(() => {
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.timeline()
-        .set(book.current, { "--book-beam": 1 })
-        .fromTo(book.current, { "--book-scan": "0%" }, {
-          "--book-scan": "100%", duration: 1.65, ease: "power1.inOut",
-        })
-        .to(book.current, { "--book-beam": 0, duration: 0.24 }, "-=0.15");
-    });
-    return () => media.revert();
-  }, [scan]);
 
   return (
     <PortfolioHero theme="library" title="Biblioteche" label="Kairos Archive / Kairos Library"
       subtitle="Raccolte, catalogo e lettori."
       description="Un catalogo condiviso tra chi gestisce le raccolte e chi le consulta."
       href="#musei-pannello" thirdLink={{ href: "#kairos-library-lettori", label: "Portale lettori" }}>
-      <div className="library-opening-spread" data-reading-mode={activePage === 1 ? "reader" : "staff"} data-opening-pointer>
+      <div className="library-opening-spread">
         <div className="library-opening-copy">
           <div className="library-page-content">
             <div aria-live="polite" aria-atomic="true">
@@ -385,16 +364,7 @@ export function LibraryOpening() {
             ))}
           </div>
         </div>
-        <div className="library-opening-book" ref={book}>
-          <div className="library-book-reveal" aria-hidden="true">
-            <PortfolioDepthScene theme="library" mode={activePage} />
-            <div className="library-book-static"><i /><i /></div>
-          </div>
-          <span className="library-book-laser" aria-hidden="true" />
-          <button type="button" className="library-rescan" onClick={() => setScan((count) => count + 1)}>
-            <span aria-hidden="true">↻</span> Ripeti scansione
-          </button>
-        </div>
+        <ArchitectureScene theme="library" mode={activePage} />
       </div>
     </PortfolioHero>
   );

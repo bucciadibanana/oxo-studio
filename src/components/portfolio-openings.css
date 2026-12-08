@@ -428,141 +428,33 @@
 .catalog-record-controls button[aria-pressed="true"] { background: var(--opening-accent); color: #091820; }
 .catalog-record-controls button:focus-visible { outline-offset: -4px; }
 
-/* Musei — proiezione, diaframma e dettaglio dell’opera. */
+/* Aperture architettoniche */
+.museum-opening, .library-opening {
+  background:
+    radial-gradient(ellipse at 74% 66%, #111d26, transparent 63%),
+    linear-gradient(135deg, #0c1218, #06090d 58%);
+}
 .museum-opening {
-  --opening-tone: var(--kairos-green);
+  --opening-tone: var(--kairos-cyan);
   --opening-accent: var(--opening-tone);
   grid-template-areas: "heading scene" "copy scene";
   grid-template-columns: minmax(0, 0.79fr) minmax(0, 1.21fr);
   grid-template-rows: 1fr 1fr;
   row-gap: 12px;
-  background: radial-gradient(ellipse at 67% 50%, #12473e 0%, #091d20 41%, #05080c 76%);
-}
-.museum-opening::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inline-size: min(80vw, 1150px);
-  right: -14vw;
-  top: -25%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid #20f0c749;
-  box-shadow: 0 0 0 4vw #20f0c70b, 0 0 0 9vw #20f0c708, 0 0 0 15vw #20f0c706;
-  translate: 0 calc(var(--travel) * 76px);
 }
 .museum-opening .portfolio-hero-heading { align-self: end; }
 .museum-opening .portfolio-hero-copy { align-self: start; }
 .museum-opening h1 {
-  width: 118%;
-  font-size: clamp(4.5rem, 14.15vw, 16rem);
-  letter-spacing: -0.092em;
-  text-shadow: 0 3px 1.5rem #05080c80;
+  font-size: clamp(4.5rem, 11.4vw, 14rem);
+  letter-spacing: -0.082em;
 }
-.museum-opening .museum-opening-work { width: min(100%, 760px); margin-inline: auto; }
-.museum-frame {
-  --pointer-x: 0.5;
-  --pointer-y: 0.5;
-  position: relative;
-  height: clamp(330px, 58svh, 660px);
-  isolation: isolate;
-  overflow: hidden;
-  border: 1px solid #78f3d961;
-  box-shadow: 0 0 0 8px #20f0c70b, 0 30px 90px #0009;
-  background: #081c1b;
-}
-.museum-frame::after {
-  content: "";
-  position: absolute;
-  inset: 12px;
-  pointer-events: none;
-  border: 1px solid #d5fff450;
-  clip-path: polygon(0 0, 15% 0, 15% 2%, 85% 2%, 85% 0, 100% 0, 100% 15%, 98% 15%, 98% 85%, 100% 85%, 100% 100%, 85% 100%, 85% 98%, 15% 98%, 15% 100%, 0 100%, 0 85%, 2% 85%, 2% 15%, 0 15%);
-}
-.museum-exhibit, .museum-spotlight { position: absolute; inset: 0; }
-.museum-exhibit {
-  translate: 0 calc(var(--scene-motion) * 42px);
-  scale: calc(1 + var(--scene-motion) * 0.12);
-}
-.museum-exhibit img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 38%;
-  filter: grayscale(1) contrast(1.05) brightness(0.92);
-  transform: scale(1.085);
-  transform-origin: 50% 47%;
-  transition: transform 800ms cubic-bezier(0.25, 0.72, 0.22, 1);
-}
-.museum-opening-work[data-detail="true"] img { transform: scale(1.76); }
-.museum-spotlight {
-  background: radial-gradient(ellipse at calc(var(--pointer-x) * 100%) calc(var(--pointer-y) * 100%), #9affed26, #051a1c38 54%, #0311139e);
-  pointer-events: none;
-}
-.museum-aperture {
-  position: absolute;
-  inset: 9% -10%;
-  pointer-events: none;
-  opacity: calc(0.14 + var(--scene-motion) * 0.72);
-  transform: translate(calc((var(--pointer-x) - 0.5) * 18px), calc((var(--pointer-y) - 0.5) * 22px));
-}
-.museum-aperture i {
-  position: absolute;
-  inset: 2% 12%;
-  border-radius: 50%;
-  border: 1px solid #20f0c77a;
-  border-inline-color: transparent;
-  box-shadow: inset 0 0 28px #20f0c718;
-  transform: rotate(calc(-51deg + var(--scene-motion) * 119deg));
-}
-.museum-aperture i:nth-child(2) {
-  inset: 11% 22%;
-  border-style: dashed;
-  transform: rotate(calc(58deg - var(--scene-motion) * 137deg));
-}
-.museum-aperture i:last-child {
-  inset: 21% 31%;
-  border-color: transparent #20f0c79c;
-  transform: rotate(calc(-17deg + var(--scene-motion) * 150deg));
-}
-.museum-opening-work figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem 1rem;
-  padding-top: 1rem;
-  color: var(--opening-secondary);
-  font-size: 0.74rem;
-  line-height: 1.45;
-}
-.museum-opening-work figcaption a { display: block; color: var(--opening-accent); text-decoration: underline; text-underline-offset: 0.23em; }
-.museum-opening .museum-detail {
-  padding-inline: 0;
-  border-bottom: 1px solid #20f0c780;
-  font: 650 0.76rem/1.3 var(--opening-font);
-  color: var(--opening-ink);
-}
-.museum-detail span { display: inline-block; min-width: 1.3em; color: var(--opening-accent); }
-.museum-opening .museum-detail:is(:hover, :active, [aria-pressed="true"]) {
-  color: var(--opening-accent);
-  background: color-mix(in srgb, var(--opening-tone) 12%, transparent);
-  box-shadow: none;
-}
-
-/* Biblioteche — impaginazione a libro e sfoglio tra i due punti di vista. */
 .library-opening {
-  --opening-tone: var(--kairos-violet);
-  --opening-accent: color-mix(in srgb, var(--opening-tone) 56%, #f4f4f1);
+  --opening-tone: var(--kairos-cyan);
+  --opening-accent: var(--opening-tone);
   grid-template-areas: "heading copy" "scene scene";
   grid-template-columns: minmax(0, 1.42fr) minmax(0, 0.58fr);
-  background-image:
-    radial-gradient(ellipse at 76% 74%, #482b755c, transparent 60%),
-    repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 1px), #8b5cf61b calc(12.5% - 1px) 12.5%);
-  background-color: #0b0811;
 }
-.library-opening .portfolio-hero-copy { border-left: 1px solid #bc9aff59; padding-left: clamp(16px, 2.4vw, 34px); }
+.library-opening .portfolio-hero-copy { border-left: 1px solid #92b3c837; padding-left: clamp(16px, 2.4vw, 34px); }
 .library-opening .portfolio-hero-copy > .opening-description { margin-block: 0.85rem; }
 .library-opening .portfolio-title-subtitle { font-size: clamp(1.42rem, 2.4vw, 2.8rem); }
 .library-opening h1 { font-size: clamp(2.7rem, 10.4vw, 12rem); letter-spacing: -0.087em; }
@@ -574,9 +466,7 @@
   grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.24fr);
   width: 100%;
   min-width: 0;
-  border: 1px solid #8b5cf680;
-  border-radius: 3px;
-  box-shadow: 2px 5px 0 #1b1530, 2px 7px 0 #8b5cf670, 3px 10px 0 #2e204f, 0 22px 70px #08041ec4;
+  border-block: 1px solid #92b3c837;
   perspective: 1150px;
 }
 .library-opening-copy {
@@ -586,7 +476,7 @@
   min-width: 0;
   padding: clamp(18px, 2.6vw, 46px);
   color: var(--opening-ink);
-  background: linear-gradient(90deg, #10101b 94%, #221a39);
+  background: linear-gradient(90deg, #0b1118, transparent);
   transform-style: preserve-3d;
 }
 .library-opening h2.library-opening-subtitle {
@@ -603,7 +493,7 @@
   flex-wrap: wrap;
   gap: 0 1.1rem;
   margin-top: 1.35rem;
-  border-top: 1px solid #8b5cf66a;
+  border-top: 1px solid #92b3c837;
 }
 .library-opening-links button {
   padding-inline: 0;
@@ -617,71 +507,73 @@
   text-decoration: underline;
   text-underline-offset: 0.38em;
 }
-.library-opening-book {
-  --book-scan: 100%;
-  --book-beam: 0;
+.architecture-scene {
   position: relative;
-  min-height: clamp(310px, 42svh, 475px);
-  overflow: hidden;
+  min-height: clamp(295px, 42svh, 480px);
+  overflow: clip;
   isolation: isolate;
-  border-left: 1px solid #bc9aff44;
+  --pointer-x: 0.5;
+  --pointer-y: 0.5;
   background:
-    radial-gradient(ellipse at 50% 52%, #423175, transparent 70%),
-    linear-gradient(#bc9aff12 1px, transparent 1px),
-    linear-gradient(90deg, #bc9aff12 1px, transparent 1px),
-    #10091b;
-  background-size: 100% 100%, 28px 28px, 28px 28px;
+    radial-gradient(ellipse at calc(var(--pointer-x) * 100%) calc(var(--pointer-y) * 100%), #22343e48, transparent 65%),
+    linear-gradient(90deg, transparent, #060a0e44);
 }
-.library-book-reveal {
+.architecture-scene--museum { min-height: clamp(350px, 62svh, 690px); }
+.architecture-scene::before {
+  content: "";
   position: absolute;
-  inset: 0;
-  clip-path: inset(0 0 calc(100% - var(--book-scan)) 0);
-}
-.library-book-static {
-  position: absolute;
-  inset: 17% 19% 16%;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  filter: drop-shadow(0 0 24px #a884ff49);
-}
-.library-book-static i {
-  border: 1px solid #bc9affaa;
-  border-radius: 0.3rem 12% 0.3rem 0.3rem;
+  inset: 9% 0 0;
   background:
-    repeating-linear-gradient(0deg, transparent 0 12px, #b6dcff42 13px 14px, transparent 15px 20px) center / 68% 69% no-repeat,
-    linear-gradient(105deg, #392866, #251746 76%, #10091b);
-  transform: skewY(10deg);
-  transform-origin: right center;
+    repeating-linear-gradient(90deg, transparent 0 54px, #bacdd911 55px 56px),
+    repeating-linear-gradient(0deg, transparent 0 54px, #bacdd911 55px 56px);
+  mask-image: radial-gradient(ellipse at 77% 60%, #000, transparent 74%);
 }
-.library-book-static i + i {
-  border-radius: 12% 0.3rem 0.3rem;
-  transform: skewY(-10deg);
-  transform-origin: left center;
-}
-.library-book-reveal [data-webgl="ready"] + .library-book-static { visibility: hidden; }
-.library-book-laser {
+.architecture-scene::after {
+  content: "";
   position: absolute;
   z-index: 2;
-  inset: var(--book-scan) 8% auto;
-  height: 2px;
+  left: 3%;
+  bottom: 17%;
+  width: 76px;
+  height: 95px;
   pointer-events: none;
-  opacity: var(--book-beam);
-  background: linear-gradient(90deg, transparent, #b7aaff 14%, #eaffff 48%, #9ff9ff 72%, transparent);
-  box-shadow: 0 0 10px 1px #b2ccff, 0 -7px 26px 3px #8b5cf6aa;
+  background: radial-gradient(circle, #cce2edb3 0.9px, transparent 1.65px) 0 0 / 19px 19px;
+  opacity: 0.65;
 }
-.library-opening .library-rescan {
+.architecture-static {
   position: absolute;
-  z-index: 3;
-  right: 12px;
-  bottom: 12px;
-  padding-inline: 0.85rem;
-  color: #f4edff;
-  background: #10091b;
-  border: 1px solid #bc9aff68;
-  font: 650 0.76rem/1.3 var(--opening-font);
+  inset: 34% 10% 12% 27%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  place-items: stretch center;
+  border-block: 3px double #6d849377;
+  transform: skewY(-6deg);
 }
-.library-rescan span { color: var(--opening-accent); margin-right: 0.32em; }
-.library-opening .library-rescan:hover { border-color: var(--opening-accent); }
+.architecture-static::before {
+  content: "";
+  position: absolute;
+  inset: -31% 0 100%;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%, 98% 100%, 50% 5%, 2% 100%);
+  background: #6d8493aa;
+}
+.architecture-static i {
+  width: 36%;
+  border-inline: 1px solid #829ba8a1;
+  background: repeating-linear-gradient(90deg, transparent 0 4px, #78909f5c 5px 6px);
+}
+.architecture-scene--library .architecture-static {
+  inset: 21% 9% 13% 21%;
+  grid-template-columns: repeat(4, 1fr);
+  transform: skewY(-5deg);
+}
+.architecture-scene--library .architecture-static::before { display: none; }
+.architecture-scene--library .architecture-static i {
+  width: 84%;
+  border: 1px solid #829ba8a1;
+  border-radius: 40% 40% 0 0 / 22% 22% 0 0;
+  background: repeating-linear-gradient(0deg, #78909f64 0 1px, transparent 1px 21%);
+}
+.architecture-scene [data-webgl="ready"] + .architecture-static { visibility: hidden; }
 
 .portfolio-panel-anchor { scroll-margin-top: 70px; }
 .catalog-editorial { --editorial-accent: var(--kairos-cyan); --editorial-bg: #070e16; }
@@ -735,10 +627,10 @@
   .catalog-record { width: calc(100% - 16px); justify-self: center; margin: -13px 0 0; transform: none; }
   .library-opening-spread { grid-template-columns: minmax(0, 1fr); }
   .museum-opening h1 { font-size: clamp(4rem, 25vw, 8rem); }
-  .museum-frame { height: clamp(238px, 78vw, 420px); }
-  .library-opening-copy { background: linear-gradient(#10101b 94%, #221a39); }
+  .architecture-scene--museum { min-height: clamp(250px, 82vw, 410px); }
+  .library-opening-copy { background: linear-gradient(#0b1118, transparent); }
   .library-opening h1 { font-size: clamp(2.2rem, 15vw, 6.8rem); }
-  .library-opening-book { min-height: clamp(240px, 66vw, 320px); border-left: 0; border-top: 1px solid #bc9aff44; }
+  .architecture-scene--library { min-height: clamp(220px, 69vw, 320px); }
   .library-page-content { min-height: 0; }
   .library-page-leaf { transform-origin: center bottom; }
   .oxo-section-geometry { opacity: 0.44; width: 100vw; }
@@ -753,7 +645,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .portfolio-opening *, .portfolio-opening *::before { transition: none; }
-  .library-opening .library-rescan { display: none; }
   .oxo-section-field { opacity: 0.4; }
 }
 
