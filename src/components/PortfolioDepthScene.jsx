@@ -17,7 +17,7 @@ export default function PortfolioDepthScene({ theme, mode }) {
 
     async function update() {
       const current = ++generation;
-      if (!visible || dispose || (!motion.matches && theme === "catalog")) return;
+      if (!visible || dispose) return;
 
       try {
         const { mountPortfolioDepth } = await import("./portfolioDepthScene.js");

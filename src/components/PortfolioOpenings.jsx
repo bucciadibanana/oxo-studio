@@ -250,21 +250,8 @@ export function CatalogOpening() {
       subtitle="Dal frontespizio alla scheda."
       description="Acquisisci i dati, confronta i riscontri bibliografici e organizza inventari e collocazioni."
       href="#kairos-pannello" linkLabel="Esplora la dashboard" thirdLink={{ href: "#catalog-tecnologia", label: "Tecnologia" }}>
-      <div className="catalog-lab" data-step={step} data-opening-pointer>
-        <div className="catalog-source" aria-hidden="true">
-          <div className="catalog-source-grid" />
-          <div className="catalog-paper">
-            <span className="catalog-paper-author">Alessandro Manzoni</span>
-            <strong>I promessi<br />sposi</strong>
-            <span className="catalog-paper-rule" />
-            <span>Storia milanese</span>
-          </div>
-          <div className="catalog-scan" key={step} />
-          <div className="catalog-scroll-beam" />
-          <PortfolioDepthScene theme="catalog" mode={step / 2} />
-          <span className="catalog-source-label">Frontespizio</span>
-        </div>
-        <div className="catalog-signal" aria-hidden="true"><i /><i /><i /></div>
+      <div className="catalog-lab">
+        <ArchitectureScene theme="catalog" mode={step / 2} />
         <div className="catalog-record">
           <div className="catalog-record-header">
             <span>Esempio di catalogazione</span>
@@ -276,8 +263,8 @@ export function CatalogOpening() {
               <dl>
                 {record.fields.map(([label, value]) => (
                   <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
                   </div>
                 ))}
               </dl>
@@ -306,7 +293,7 @@ function ArchitectureScene({ theme, mode = 0 }) {
 }
 
 ArchitectureScene.propTypes = {
-  theme: PropTypes.oneOf(["museum", "library"]).isRequired,
+  theme: PropTypes.oneOf(["catalog", "museum", "library"]).isRequired,
   mode: PropTypes.number,
 };
 

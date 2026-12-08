@@ -15,27 +15,46 @@ function frame(width, height, depth, material) {
   return new LineSegments(edges, material);
 }
 
+function openBook(parent, material) {
+  for (const direction of [-1, 1]) {
+    const page = new Group();
+    page.rotation.z = direction * 0.13;
+    page.position.set(0, -0.75, 0.08);
+    block(page, material, direction * 0.64, -0.12, 0, 1.31, 0.13, 1.89);
+    block(page, material, direction * 0.615, 0, 0, 1.24, 0.10, 1.8);
+    const rules = [];
+    for (let row = 0; row < 7; row += 1) {
+      const z = -0.49 + row * 0.17;
+      rules.push(new Vector3(direction * 0.18, 0.052, z), new Vector3(direction * (row === 0 || row === 6 ? 0.81 : 1.02), 0.052, z));
+    }
+    page.add(new LineSegments(new BufferGeometry().setFromPoints(rules), material.detail));
+    parent.add(page);
+  }
+  block(parent, material, 0, -0.88, 0.08, 0.16, 0.18, 1.9);
+}
+
 function catalogScene() {
   const object = new Group();
-  const bright = lineMaterial(0x4bddff, 0.6);
-  const dim = lineMaterial(0x6592ff, 0.28);
-  const plates = [-0.62, -0.31, 0].map((z, index) => {
-    const plate = frame(3.15, 3.78, 0.04, index === 2 ? bright : dim);
-    plate.position.z = z;
-    object.add(plate);
-    return plate;
-  });
-  const beam = frame(3.24, 0.045, 0.64, bright);
-  beam.position.z = -0.27;
+  const materials = architectureMaterials();
+  block(object, materials, 0, -1.56, 0, 4.65, 0.16, 3.2);
+  block(object, materials, 0, -1.38, 0, 4.35, 0.21, 2.98);
+  block(object, materials, 0, -1.07, 0, 3.63, 0.34, 2.56);
+  block(object, materials, 0, -0.88, -1.15, 2.82, 0.14, 0.62);
+  for (const x of [-1.12, 1.12]) {
+    block(object, materials, x, 0.19, -1.17, 0.14, 2.01, 0.24);
+    block(object, materials, x, 1.21, -0.37, 0.14, 0.16, 1.65);
+  }
+  block(object, materials, 0, 1.16, 0.48, 3.2, 0.32, 0.55);
+  block(object, materials, 0, 0.954, 0.48, 0.81, 0.1, 0.34);
+  openBook(object, materials);
+  const beam = frame(2.57, 0.032, 0.06, materials.accent);
+  beam.position.y = -0.53;
   object.add(beam);
-
   return {
     object,
     update(progress, mode) {
-      beam.position.y = 1.65 - (progress * 0.7 + mode * 0.3) * 3.3;
-      plates.forEach((plate, index) => {
-        plate.position.z = (index - 2) * (0.25 + progress * 0.19 + mode * 0.22);
-      });
+      beam.position.z = -0.68 + (progress * 0.5 + mode * 0.5) * 1.46;
+      materials.accent.opacity = 0.68 + progress * 0.23;
     },
   };
 }
@@ -180,7 +199,7 @@ function libraryScene() {
 }
 
 const compositions = {
-  catalog: { create: catalogScene, x: -0.16, y: 0.32, z: -0.1, turn: -0.82, view: 4.7 },
+  catalog: { create: catalogScene, x: 0.30, y: -0.50, z: 0.012, turn: 0.21, view: 5.4, minAspect: 1.18 },
   museum: { create: museumScene, x: 0.16, y: -0.52, z: 0.015, turn: 0.27, view: 5.8, minAspect: 1.12 },
   library: { create: libraryScene, x: 0.23, y: -0.43, z: 0.012, turn: 0.22, view: 4.63, minAspect: 1.46 },
 };
