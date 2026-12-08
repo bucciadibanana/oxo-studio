@@ -549,10 +549,10 @@ export default function Scultoreo({ embedded = true, fullWidth = true }) {
       <section className="osc-care" aria-labelledby="scultoreo-cura">
         <span className="osc-care-ghost" aria-hidden="true">CONSERVARE.</span>
         <p className="osc-eyebrow" data-osc-reveal>CONSERVAZIONE PREVENTIVA / MANUTENZIONE PROGRAMMATA</p>
-        <CareHeading id="scultoreo-cura" data-text-reveal="letters">
-          NON SOLO ACQUISIRE.<br /><span className="osc-care-accent">TORNARE A OSSERVARE.</span>
+        <CareHeading id="scultoreo-cura" data-osc-reveal>
+          NON SOLO ACQUISIRE.<br /><span>TORNARE A OSSERVARE.</span>
         </CareHeading>
-        <p className="osc-care-lead" data-text-reveal="lines">
+        <p className="osc-care-lead" data-osc-reveal>
           Lo studio dei materiali e la storia conservativa guidano il programma dei controlli.
           Frequenza e priorità dipendono dal bene, dalla sua collocazione e dai rischi rilevati.
         </p>
@@ -735,7 +735,7 @@ const SCULTOREO_CSS = String.raw`
 .oxo-scultoreo .osc-care{position:relative;isolation:isolate;overflow:hidden;padding:110px 5vw 120px;background:#050506}
 .oxo-scultoreo .osc-care-ghost{position:absolute;top:15%;left:-3%;font-size:20vw;line-height:1;white-space:nowrap;letter-spacing:-.08em;color:#ffffff03;pointer-events:none;z-index:-1}
 .oxo-scultoreo .osc-care :is(h2,h3){font-size:clamp(34px,6vw,96px);line-height:.96;letter-spacing:-.06em;font-weight:400;margin:28px 0 35px}
-.oxo-scultoreo .osc-care-accent{color:#c1acef}
+.oxo-scultoreo .osc-care :is(h2,h3)>span{color:#c1acef}
 .oxo-scultoreo .osc-care-lead{font-size:clamp(18px,1.6vw,25px);line-height:1.6;color:#c1b9cd;max-width:1100px}
 .oxo-scultoreo .osc-care-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:35px;margin:50px 0}
 .oxo-scultoreo .osc-care-columns>div{border-top:1px solid #8b5cf666;padding-top:20px}

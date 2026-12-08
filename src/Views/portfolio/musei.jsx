@@ -10,6 +10,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import usePortfolioDashboardMotion from "../../components/usePortfolioDashboardMotion.js";
+import usePageTextReveal from "../../components/usePageTextReveal.js";
 import SeoMetaTags from "../../components/SeoMetaTags";
 import "../../styles/avant-legato.css";
 
@@ -433,6 +434,7 @@ export default function Musei() {
   const cursorHaloRef = useRef(null);
 
   usePortfolioDashboardMotion(pageRef);
+  usePageTextReveal(pageRef);
 
   
 useLayoutEffect(() => {
@@ -2296,7 +2298,7 @@ useLayoutEffect(() => {
           </div>
           <div id="enti-tutela" data-cinematic-block className="relative z-10 mt-16 scroll-mt-28 border-y border-white/20 py-10 md:mt-24 md:py-14">
             <p className="text-[10px] uppercase tracking-[.3em] text-cyan-300">DOCUMENTAZIONE / CONDIVISIONE / RESPONSABILITÀ</p>
-            <h3 className="avant-legato-font mt-6 text-4xl uppercase leading-tight md:text-5xl">Il fascicolo accompagna l’opera.</h3>
+            <h3 data-text-reveal="letters" className="avant-legato-font mt-6 text-4xl uppercase leading-tight md:text-5xl">Il fascicolo accompagna l’opera.</h3>
             <p className="avant-legato-font mt-7 max-w-[1100px] text-xl leading-snug text-gray-300 md:text-3xl">
               Nell’esempio fittizio, un’opera del Palazzo delle Arti viene ospitata alla Galleria del Chiostro: la proprietà resta distinta
               dall’ubicazione. Scheda, immagini e documentazione del prestito restano collegate

@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import usePortfolioDashboardMotion from "../../components/usePortfolioDashboardMotion.js";
+import usePageTextReveal from "../../components/usePageTextReveal.js";
 import SeoMetaTags from "../../components/SeoMetaTags";
 import "../../styles/avant-legato.css";
 
@@ -96,6 +97,7 @@ export default function KairosArchive() {
   const cursorHaloRef = useRef(null);
 
   usePortfolioDashboardMotion(pageRef);
+  usePageTextReveal(pageRef);
 
   useLayoutEffect(() => {
     const page = pageRef.current;
@@ -2082,7 +2084,7 @@ export default function KairosArchive() {
 
               <PortfolioSectionTitle lines={["COSTRUITO", "PER DURARE."]} />
 
-              <p className="avant-legato-font mt-10 max-w-[780px] text-xl leading-snug text-gray-300 md:text-3xl">
+              <p data-text-reveal="lines" className="avant-legato-font mt-10 max-w-[780px] text-xl leading-snug text-gray-300 md:text-3xl">
                 Un prodotto moderno deve essere scalabile, leggibile,
                 manutenibile e sicuro quanto i dati che custodisce.
               </p>

@@ -3713,7 +3713,7 @@ export default function Prodotti() {
                   Dietro ogni sistema
                 </p>
 
-                <h2 data-text-reveal="letters" className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[0.72] tracking-[-0.07em] md:text-[9vw] lg:text-[8vw]">
+                <h2 data-static-reveal className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[0.72] tracking-[-0.07em] md:text-[9vw] lg:text-[8vw]">
                   COME
                   <br />
                   DIVENTA
@@ -3722,7 +3722,7 @@ export default function Prodotti() {
                 </h2>
               </div>
 
-              <p data-text-reveal="lines" className="avant-legato-font max-w-[690px] border-t border-white/20 pt-6 text-xl leading-snug text-gray-300 md:text-3xl">
+              <p data-static-reveal className="avant-legato-font max-w-[690px] border-t border-white/20 pt-6 text-xl leading-snug text-gray-300 md:text-3xl">
                 Quattro ambiti collegati: catalogazione bibliografica, gestione museale, biblioteche e patrimonio artistico.
               </p>
             </header>

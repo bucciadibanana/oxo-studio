@@ -10,6 +10,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import usePortfolioDashboardMotion from "../../components/usePortfolioDashboardMotion.js";
+import usePageTextReveal from "../../components/usePageTextReveal.js";
 import SeoMetaTags from "../../components/SeoMetaTags";
 import "../../styles/avant-legato.css";
 
@@ -774,6 +775,7 @@ export default function Biblioteche() {
   const cursorHaloRef = useRef(null);
 
   usePortfolioDashboardMotion(pageRef);
+  usePageTextReveal(pageRef);
 
   
 useLayoutEffect(() => {

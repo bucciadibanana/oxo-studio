@@ -10,7 +10,6 @@ import Router from "./Router/Router";
 import Header from "./components/Header";
 import SplashScreen from "./components/SpashScreen";
 import ScrollTriggerHandler from "./components/ScrollTriggerHandler";
-import usePageTextReveal from "./components/usePageTextReveal";
 
 gsap.registerPlugin(
   ScrollTrigger,
@@ -23,7 +22,6 @@ function App() {
 
   const location = useLocation();
   const pageRef = useRef(null);
-  usePageTextReveal(pageRef, location.key, showSplash);
 
   const handleSplashFinish = () => {
     setShowSplash(false);

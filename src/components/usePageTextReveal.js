@@ -11,16 +11,15 @@ function headingLabel(heading) {
   return heading.getAttribute("aria-label") || copy.textContent.replace(/\s+/g, " ").trim();
 }
 
-export default function usePageTextReveal(pageRef, routeKey, showSplash) {
+export default function usePageTextReveal(pageRef) {
   useLayoutEffect(() => {
     const page = pageRef.current;
-    if (!page || showSplash) return;
+    if (!page) return;
 
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
       page.querySelectorAll("[data-text-reveal]").forEach((element) => {
-        const mode = element.dataset.textReveal;
-        const isCopy = mode === "lines";
+        const isCopy = element.dataset.textReveal === "lines";
         const label = isCopy ? null : headingLabel(element);
 
         SplitText.create(element, {
@@ -44,8 +43,7 @@ export default function usePageTextReveal(pageRef, routeKey, showSplash) {
               duration: isCopy ? 0.62 : 0.76,
               ease: isCopy ? "power3.out" : "power4.out",
               stagger: { amount: stagger },
-              delay: mode === "intro" ? 0.15 : 0,
-              scrollTrigger: mode === "intro" ? undefined : {
+              scrollTrigger: {
                 trigger: element,
                 start: "top 90%",
                 once: true,
@@ -58,5 +56,5 @@ export default function usePageTextReveal(pageRef, routeKey, showSplash) {
     });
 
     return () => media.revert();
-  }, [pageRef, routeKey, showSplash]);
+  }, [pageRef]);
 }

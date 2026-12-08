@@ -1678,7 +1678,7 @@ lanes.forEach((lane, index) => {
                 02 / EXPERIENCE
               </p>
 
-              <h2 data-text-reveal="letters" className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
+              <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
                 CATALOGUE
                 <br />
                 EXPERIENCE.
@@ -1749,7 +1749,7 @@ lanes.forEach((lane, index) => {
               03 / CATALOGUED BY DESIGN
             </p>
 
-            <h2 data-text-reveal="letters" className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
+            <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
               CATALOGUED
               <br />
               BY DESIGN.
@@ -2167,7 +2167,7 @@ lanes.forEach((lane, index) => {
               04 / BIBLIOGRAPHIC SYSTEMS
             </p>
 
-            <h2 data-text-reveal="letters" className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
+            <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
               RECORDS
               <br />
               IN MOTION.

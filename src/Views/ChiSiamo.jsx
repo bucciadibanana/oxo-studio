@@ -2560,12 +2560,12 @@ export default function ChiSiamo() {
               <p className="avant-legato-font mb-4 text-[10px] uppercase tracking-[0.34em] text-violet-400 md:text-xs">
                 The people behind the system
               </p>
-              <h2 data-text-reveal="letters" className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[0.75] tracking-[-0.065em] md:text-[9vw] lg:text-[8vw]">
+              <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[0.75] tracking-[-0.065em] md:text-[9vw] lg:text-[8vw]">
                 IL TEAM
               </h2>
             </div>
 
-            <p data-text-reveal="lines" className="avant-legato-font max-w-[620px] text-lg leading-snug text-gray-300 md:text-2xl">
+            <p className="avant-legato-font max-w-[620px] text-lg leading-snug text-gray-300 md:text-2xl">
               Competenze diverse, una sola direzione: trasformare dati,
               documenti e processi complessi in sistemi digitali affidabili,
               consultabili e riconoscibili.
@@ -2731,7 +2731,7 @@ export default function ChiSiamo() {
                 Il nostro metodo operativo
               </p>
 
-              <h2 data-text-reveal="letters" className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[0.76] tracking-[-0.065em] md:text-[9vw] lg:sticky lg:top-[12vh] lg:text-[8vw]">
+              <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[0.76] tracking-[-0.065em] md:text-[9vw] lg:sticky lg:top-[12vh] lg:text-[8vw]">
                 COME
                 <br />
                 LAVORIAMO

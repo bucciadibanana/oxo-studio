@@ -1691,7 +1691,7 @@ lanes.forEach((lane, index) => {
                 02 / CURRENT BUILD
               </p>
 
-              <h2 data-text-reveal="letters" className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
+              <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
                 DOCUMENT
                 <br />
                 INTELLIGENCE.
@@ -1764,7 +1764,7 @@ lanes.forEach((lane, index) => {
               03 / SECURITY SURFACE
             </p>
 
-            <h2 data-text-reveal="letters" className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
+            <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
               TRUST
               <br />
               THE SYSTEM.
@@ -2094,7 +2094,7 @@ lanes.forEach((lane, index) => {
               04 / TECHNICAL INFRASTRUCTURE
             </p>
 
-            <h2 data-text-reveal="letters" className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
+            <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
               STACK
               <br />
               IN MOTION.
