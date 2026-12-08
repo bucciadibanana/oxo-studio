@@ -68,7 +68,7 @@ function museumScene() {
   };
 }
 
-function curvedPage(direction, material, outline) {
+function curvedPage(direction, material, outline, print) {
   const geometry = new PlaneGeometry(1.65, 2.42, 16, 1);
   const points = geometry.attributes.position;
   for (let index = 0; index < points.count; index += 1) {
@@ -88,18 +88,35 @@ function curvedPage(direction, material, outline) {
   }
   border.push(border[0]);
   page.add(new Line(new BufferGeometry().setFromPoints(border), outline));
+  if (print) {
+    for (let row = 0; row < 7; row += 1) {
+      const rule = Array.from({ length: 10 }, (_, index) => {
+        const distance = 0.28 + index * (row === 0 || row === 6 ? 0.085 : 0.12);
+        return new Vector3(direction * distance, 0.73 - row * 0.23, 0.018 + 0.16 * Math.sin(distance * 1.65));
+      });
+      page.add(new Line(new BufferGeometry().setFromPoints(rule), print));
+    }
+  }
   return page;
 }
 
 function libraryScene() {
   const object = new Group();
   const fill = new MeshBasicMaterial({
-    color: 0x806aff, opacity: 0.14, side: DoubleSide, transparent: true, depthWrite: false,
+    color: 0x392966, opacity: 0.92, side: DoubleSide, transparent: true,
   });
-  const edge = lineMaterial(0xcab4ff, 0.7);
-  object.add(curvedPage(-1, fill, edge));
-  const leaves = Array.from({ length: 4 }, () => {
-    const page = curvedPage(1, fill, edge);
+  const cover = new MeshBasicMaterial({ color: 0x17122d, side: DoubleSide });
+  const edge = lineMaterial(0xcab4ff, 0.82);
+  const print = lineMaterial(0x9fe5ff, 0.66);
+  for (const side of [-1, 1]) {
+    const binding = curvedPage(side, cover, edge);
+    binding.scale.set(1.075, 1.075, 1);
+    binding.position.z = -0.07;
+    object.add(binding, curvedPage(side, fill, edge, print));
+  }
+  const leaves = Array.from({ length: 3 }, (_, index) => {
+    const page = curvedPage(1, fill, edge, print);
+    page.position.z = (index + 1) * 0.018;
     object.add(page);
     return page;
   });
@@ -108,7 +125,7 @@ function libraryScene() {
     object,
     update(progress, mode) {
       leaves.forEach((leaf, index) => {
-        leaf.rotation.y = -(index + 1) * (0.12 + progress * 0.24 + mode * 0.29);
+        leaf.rotation.y = -(index + 1) * (0.12 + progress * 0.19 + mode * 0.36);
       });
     },
   };
@@ -117,7 +134,7 @@ function libraryScene() {
 const compositions = {
   catalog: { create: catalogScene, x: -0.16, y: 0.32, z: -0.1, turn: -0.82, view: 4.7 },
   museum: { create: museumScene, x: 0.14, y: -0.26, z: 0, turn: 1.1, view: 5.1 },
-  library: { create: libraryScene, x: -0.42, y: -0.28, z: -0.12, turn: 0.86, view: 3.85 },
+  library: { create: libraryScene, x: -0.27, y: -0.23, z: -0.13, turn: 0.42, view: 3.54 },
 };
 
 export function mountPortfolioDepth(canvas, theme) {

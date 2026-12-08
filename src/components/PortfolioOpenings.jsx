@@ -346,7 +346,22 @@ const libraryPages = [
 
 export function LibraryOpening() {
   const [activePage, setActivePage] = useState(0);
+  const [scan, setScan] = useState(0);
+  const book = useRef(null);
   const content = libraryPages[activePage];
+
+  useLayoutEffect(() => {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.timeline()
+        .set(book.current, { "--book-beam": 1 })
+        .fromTo(book.current, { "--book-scan": "0%" }, {
+          "--book-scan": "100%", duration: 1.65, ease: "power1.inOut",
+        })
+        .to(book.current, { "--book-beam": 0, duration: 0.24 }, "-=0.15");
+    });
+    return () => media.revert();
+  }, [scan]);
 
   return (
     <PortfolioHero theme="library" title="Biblioteche" label="Kairos Archive / Kairos Library"
@@ -370,12 +385,16 @@ export function LibraryOpening() {
             ))}
           </div>
         </div>
-        <figure className="library-opening-photo">
-          <img src="/img/portfolio/biblioteca-venezia.webp" width="867" height="1300" fetchPriority="high" alt="Scaffali di libri in una biblioteca a Venezia" />
-          <div className="library-scroll-leaves" aria-hidden="true"><i /><i /><i /></div>
-          <PortfolioDepthScene theme="library" mode={activePage} />
-          <figcaption><a href="https://www.pexels.com/photo/books-on-shelves-in-corner-in-library-4124868/" target="_blank" rel="noreferrer">Foto di Christian Naccarato</a></figcaption>
-        </figure>
+        <div className="library-opening-book" ref={book}>
+          <div className="library-book-reveal" aria-hidden="true">
+            <PortfolioDepthScene theme="library" mode={activePage} />
+            <div className="library-book-static"><i /><i /></div>
+          </div>
+          <span className="library-book-laser" aria-hidden="true" />
+          <button type="button" className="library-rescan" onClick={() => setScan((count) => count + 1)}>
+            <span aria-hidden="true">↻</span> Ripeti scansione
+          </button>
+        </div>
       </div>
     </PortfolioHero>
   );
