@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending, BoxGeometry, BufferGeometry, CylinderGeometry, EdgesGeometry, ExtrudeGeometry,
+  AdditiveBlending, BoxGeometry, BufferGeometry, CylinderGeometry, DoubleSide, EdgesGeometry, ExtrudeGeometry,
   Group, Line, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
   OrthographicCamera, Scene, Shape, Vector3, WebGLRenderer,
 } from "three";
@@ -49,12 +49,55 @@ function catalogScene() {
   openBook(object, materials);
   const beam = frame(2.57, 0.032, 0.06, materials.accent);
   beam.position.y = -0.53;
-  object.add(beam);
+  const projection = new BufferGeometry().setFromPoints([
+    new Vector3(-0.3, 0.9, 0.48), new Vector3(0.3, 0.9, 0.48), new Vector3(1.28, -0.53, 0),
+    new Vector3(-0.3, 0.9, 0.48), new Vector3(1.28, -0.53, 0), new Vector3(-1.28, -0.53, 0),
+  ]);
+  const projectionMaterial = new MeshBasicMaterial({
+    color: 0x45dafa, transparent: true, opacity: 0.14, side: DoubleSide,
+    depthWrite: false, blending: AdditiveBlending,
+  });
+  const light = new Mesh(projection, projectionMaterial);
+  light.frustumCulled = false;
+  object.add(beam, light);
+
+  const matches = new Group();
+  for (const x of [-0.62, 0.62]) {
+    const marker = frame(1.02, 0.025, 1.32, materials.accent);
+    marker.position.set(x, -0.56, 0.05);
+    matches.add(marker);
+  }
+  const result = new Group();
+  result.position.set(1.18, 0.22, 0.66);
+  result.rotation.y = 0.23;
+  result.add(frame(1.67, 1.07, 0.04, materials.accent));
+  const resultLines = [];
+  for (let row = 0; row < 3; row += 1) {
+    const y = 0.27 - row * 0.27;
+    resultLines.push(
+      new Vector3(-0.6, y, 0.027), new Vector3(-0.39, y, 0.027),
+      new Vector3(-0.23, y, 0.027), new Vector3(0.57 - row * 0.11, y, 0.027)
+    );
+  }
+  result.add(new LineSegments(new BufferGeometry().setFromPoints(resultLines), materials.accent));
+  object.add(matches, result);
+
   return {
     object,
-    update(progress, mode) {
-      beam.position.z = -0.68 + (progress * 0.5 + mode * 0.5) * 1.46;
-      materials.accent.opacity = 0.68 + progress * 0.23;
+    update(progress, mode, scan) {
+      const capture = mode < 0.25;
+      beam.visible = capture;
+      light.visible = capture;
+      matches.visible = !capture && mode < 0.75;
+      result.visible = mode >= 0.75;
+      beam.position.z = -0.72 + (scan ?? (0.36 + progress * 0.46)) * 1.56;
+      if (capture) {
+        const points = projection.attributes.position;
+        for (const index of [2, 4, 5]) points.setZ(index, beam.position.z);
+        points.needsUpdate = true;
+      }
+      projectionMaterial.opacity = scan === null || scan === 1 ? 0.07 : 0.17;
+      materials.accent.opacity = 0.66 + progress * 0.20;
     },
   };
 }
@@ -230,8 +273,11 @@ export function mountPortfolioDepth(canvas, theme, animated) {
   let pointerY = 0;
   let mode = Number(canvas.dataset.mode);
   let targetMode = mode;
+  const canScan = theme === "catalog" && animated;
+  let scanStartedAt = canScan && mode === 0 ? performance.now() : null;
+  let scanComplete = false;
 
-  function draw() {
+  function draw(now) {
     frameId = 0;
     x += (pointerX - x) * 0.2;
     y += (pointerY - y) * 0.2;
@@ -241,9 +287,14 @@ export function mountPortfolioDepth(canvas, theme, animated) {
       composition.y + x * 0.48 + progress * composition.turn,
       composition.z + progress * 0.09
     );
-    update(progress, mode);
+    const scan = scanStartedAt === null ? (scanComplete ? 1 : null) : Math.max(0, Math.min(1, (now - scanStartedAt) / 1680));
+    update(progress, mode, scan);
     renderer.render(scene, camera);
-    if (Math.abs(pointerX - x) + Math.abs(pointerY - y) + Math.abs(targetMode - mode) > 0.004) schedule();
+    if (scan === 1) {
+      scanStartedAt = null;
+      scanComplete = true;
+    }
+    if (scanStartedAt !== null || Math.abs(pointerX - x) + Math.abs(pointerY - y) + Math.abs(targetMode - mode) > 0.004) schedule();
   }
 
   function schedule() {
@@ -272,6 +323,8 @@ export function mountPortfolioDepth(canvas, theme, animated) {
 
   function followMode(event) {
     targetMode = event.detail;
+    scanStartedAt = canScan && targetMode === 0 ? performance.now() : null;
+    scanComplete = false;
     schedule();
   }
 

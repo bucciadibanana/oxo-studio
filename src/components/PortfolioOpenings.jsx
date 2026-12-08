@@ -243,20 +243,28 @@ const catalogSteps = [
 
 export function CatalogOpening() {
   const [step, setStep] = useState(0);
+  const [scan, setScan] = useState(0);
   const record = catalogSteps[step];
+
+  function repeatScan() {
+    setStep(0);
+    setScan((count) => count + 1);
+  }
 
   return (
     <PortfolioHero theme="catalog" title="Catalogazione." label="Kairos Archive / Metadati bibliografici"
       subtitle="Dal frontespizio alla scheda."
       description="Acquisisci i dati, confronta i riscontri bibliografici e organizza inventari e collocazioni."
       href="#kairos-pannello" linkLabel="Esplora la dashboard" thirdLink={{ href: "#catalog-tecnologia", label: "Tecnologia" }}>
-      <div className="catalog-lab">
-        <ArchitectureScene theme="catalog" mode={step / 2} />
+      <div className="catalog-lab" data-catalog-step={step}>
+        <div className="catalog-stage">
+          <ArchitectureScene theme="catalog" mode={step / 2} replay={scan} />
+          <button type="button" className="catalog-rescan" onClick={repeatScan}>
+            <span aria-hidden="true">↻</span> Ripeti scansione
+          </button>
+        </div>
         <div className="catalog-record">
-          <div className="catalog-record-header">
-            <span>Esempio di catalogazione</span>
-            <span aria-hidden="true">0{step + 1} / 03</span>
-          </div>
+          <div className="catalog-record-header">Esempio di catalogazione</div>
           <div className="catalog-record-content" role="status" aria-atomic="true">
             <div key={step}>
               <h2>{record.title}</h2>
@@ -270,23 +278,23 @@ export function CatalogOpening() {
               </dl>
             </div>
           </div>
-          <div className="catalog-record-controls" role="group" aria-label="Fasi della catalogazione">
-            {catalogSteps.map(({ label }, index) => (
-              <button type="button" key={label} aria-pressed={step === index} onClick={() => setStep(index)}>
-                {label}
-              </button>
-            ))}
-          </div>
+        </div>
+        <div className="catalog-record-controls" role="group" aria-label="Fasi della catalogazione">
+          {catalogSteps.map(({ label }, index) => (
+            <button type="button" key={label} aria-pressed={step === index} onClick={() => setStep(index)}>
+              <span aria-hidden="true">0{index + 1}</span> {label}
+            </button>
+          ))}
         </div>
       </div>
     </PortfolioHero>
   );
 }
 
-function ArchitectureScene({ theme, mode = 0 }) {
+function ArchitectureScene({ theme, mode = 0, replay = 0 }) {
   return (
     <div className={`architecture-scene architecture-scene--${theme}`} data-opening-pointer aria-hidden="true">
-      <PortfolioDepthScene theme={theme} mode={mode} />
+      <PortfolioDepthScene theme={theme} mode={mode} replay={replay} />
       <div className="architecture-static"><i /><i /><i /><i /></div>
     </div>
   );
@@ -295,6 +303,7 @@ function ArchitectureScene({ theme, mode = 0 }) {
 ArchitectureScene.propTypes = {
   theme: PropTypes.oneOf(["catalog", "museum", "library"]).isRequired,
   mode: PropTypes.number,
+  replay: PropTypes.number,
 };
 
 export function MuseumOpening() {

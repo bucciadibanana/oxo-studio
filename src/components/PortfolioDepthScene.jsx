@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
 import PropTypes from "prop-types";
 
-export default function PortfolioDepthScene({ theme, mode }) {
+export default function PortfolioDepthScene({ theme, mode, replay = 0 }) {
   const ref = useRef(null);
 
   useEffect(() => {
     ref.current.dispatchEvent(new CustomEvent("portfolio:mode", { detail: mode }));
-  }, [mode]);
+  }, [mode, replay]);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -55,4 +55,5 @@ export default function PortfolioDepthScene({ theme, mode }) {
 PortfolioDepthScene.propTypes = {
   theme: PropTypes.oneOf(["catalog", "museum", "library"]).isRequired,
   mode: PropTypes.number.isRequired,
+  replay: PropTypes.number,
 };
