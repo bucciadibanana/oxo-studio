@@ -34,6 +34,12 @@ export default function usePortfolioDashboardMotion(pageRef) {
           },
         });
 
+        timeline.fromTo(stage, { "--interface-light": 0 }, {
+          "--interface-light": 1,
+          duration: 1,
+          ease: "none",
+        }, 0);
+
         const brightness = desktop ? 0.82 : tablet ? 0.88 : 0.94;
         const saturation = desktop ? 0.88 : tablet ? 0.92 : 0.96;
 
@@ -51,7 +57,7 @@ export default function usePortfolioDashboardMotion(pageRef) {
           filter: "brightness(1) saturate(1)",
           duration: 1,
           ease: "power2.inOut",
-        });
+        }, 0);
 
         // Keep the frame transition and the final reveal in sync on denser dashboards.
         const rows = stage.querySelectorAll("[data-ui-row]");
