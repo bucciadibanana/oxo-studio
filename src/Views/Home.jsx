@@ -463,6 +463,7 @@ export default function Home() {
           );
           const signalWindow = signal.querySelector("[data-signal-window]");
           const signalCopy = signal.querySelector("[data-signal-copy]");
+          const signalTitleLetters = signalCopy.querySelectorAll("[data-signal-title-letter]");
           const signalCross = signal.querySelector("[data-signal-cross]");
 
           const capabilityCards = gsap.utils.toArray(
@@ -612,6 +613,7 @@ export default function Home() {
           });
 
           gsap.set(signalCopy, { autoAlpha: 0, y: 42, scale: 0.94 });
+          gsap.set(signalTitleLetters, { yPercent: -72, opacity: 0 });
           gsap.set(signalRows, { opacity: 0.16 });
           gsap.set(signalWindow, {
             scale: 0.62,
@@ -798,6 +800,13 @@ export default function Home() {
               },
               1.18
             )
+            .to(signalTitleLetters, {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.5,
+              stagger: { amount: 0.28 },
+              ease: "power4.out",
+            }, 1.22)
             .to(signalCopy, { scale: 1.08, duration: 0.62 }, 1.34);
 
           signalTimeline = null;
@@ -2875,10 +2884,13 @@ export default function Home() {
             <p className="avant-legato-font mb-5 text-[9px] uppercase tracking-[0.4em] text-cyan-300 md:text-xs">
               Un patrimonio / più ambiti
             </p>
-            <h2 className="avant-legato-font ombra2 text-[11.5vw] uppercase leading-[.76] tracking-[-0.07em] md:text-[6.8vw]">
-              DAI DATI.
-              <br />
-              ALLA CONOSCENZA.
+            <h2 aria-label="Dai dati. Alla conoscenza." className="avant-legato-font ombra2 text-[11.5vw] uppercase leading-[.76] tracking-[-0.07em] md:text-[6.8vw]">
+              <span className="block" aria-hidden="true">
+                <SplitLetters text="DAI DATI." attribute="data-signal-title-letter" />
+              </span>
+              <span className="block" aria-hidden="true">
+                <SplitLetters text="ALLA CONOSCENZA." attribute="data-signal-title-letter" />
+              </span>
             </h2>
           </div>
         </section>

@@ -1726,7 +1726,7 @@ useLayoutEffect(() => {
               <PortfolioSectionTitle lines={["PER CHI", "È PENSATO."]} />
             </div>
 
-            <p className="avant-legato-font max-w-[620px] text-xl leading-snug text-gray-300 md:text-3xl">
+            <p data-text-reveal="lines" className="avant-legato-font max-w-[620px] text-xl leading-snug text-gray-300 md:text-3xl">
               Un ambiente di lavoro per musei ecclesiastici e statali, sedi conservatrici ed enti coinvolti nella documentazione del patrimonio.
             </p>
           </div>

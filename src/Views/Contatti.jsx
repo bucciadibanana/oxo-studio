@@ -848,7 +848,7 @@ export default function Contatti() {
             <p className="avant-legato-font mb-4 text-[10px] uppercase tracking-[0.34em] text-cyan-300 md:text-xs">
               Project brief
             </p>
-            <h2 className="avant-legato-font ombra2 whitespace-nowrap text-[10.8vw] uppercase leading-[0.75] tracking-[-0.065em] md:text-[9.3vw] lg:text-[6.8vw]">
+            <h2 data-text-reveal="letters" className="avant-legato-font ombra2 whitespace-nowrap text-[10.8vw] uppercase leading-[0.75] tracking-[-0.065em] md:text-[9.3vw] lg:text-[6.8vw]">
               PARLIAMONE
             </h2>
           </div>
@@ -1093,12 +1093,12 @@ export default function Contatti() {
               <p className="avant-legato-font mb-4 text-[10px] uppercase tracking-[0.34em] text-fuchsia-400 md:text-xs">
                 Coordinates
               </p>
-              <h2 className="avant-legato-font ombra2 whitespace-nowrap text-[10.2vw] uppercase leading-[0.75] tracking-[-0.065em] md:text-[9.3vw] lg:text-[6.8vw]">
+              <h2 data-text-reveal="letters" className="avant-legato-font ombra2 whitespace-nowrap text-[10.2vw] uppercase leading-[0.75] tracking-[-0.065em] md:text-[9.3vw] lg:text-[6.8vw]">
                 DOVE TROVARCI
               </h2>
             </div>
 
-            <p className="avant-legato-font max-w-[620px] text-lg leading-snug text-gray-300 md:text-2xl">
+            <p data-text-reveal="lines" className="avant-legato-font max-w-[620px] text-lg leading-snug text-gray-300 md:text-2xl">
               Lavoriamo da La Spezia con progetti, team e organizzazioni anche a
               distanza.
             </p>

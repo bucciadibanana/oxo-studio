@@ -13,29 +13,11 @@ export default function Videogiochi() {
     if (!page) return undefined;
 
     const ctx = gsap.context(() => {
-      const title = page.querySelector("[data-game-title]");
       const subtitle = page.querySelector("[data-game-subtitle]");
       const meta = gsap.utils.toArray(page.querySelectorAll("[data-game-meta]"));
       const lines = gsap.utils.toArray(page.querySelectorAll("[data-game-line]"));
       const blocks = gsap.utils.toArray(page.querySelectorAll("[data-game-block]"));
       const crosshair = page.querySelector("[data-game-crosshair]");
-
-      gsap.fromTo(
-        title,
-        {
-          yPercent: 120,
-          rotateX: -72,
-          opacity: 0,
-        },
-        {
-          yPercent: 0,
-          rotateX: 0,
-          opacity: 1,
-          duration: 1.25,
-          ease: "power4.out",
-          delay: 0.12,
-        }
-      );
 
       gsap.fromTo(
         subtitle,
@@ -320,7 +302,7 @@ export default function Videogiochi() {
         <div className="relative z-20 flex min-h-[100svh] w-full flex-col justify-end px-6 pb-[8vh] pt-32 md:px-10 lg:px-[4vw]">
           <div className="overflow-hidden [perspective:1200px]">
             <h1
-              data-game-title
+              data-text-reveal="intro"
               className="game-coming-title avant-legato-font ombra2"
             >
               COMING

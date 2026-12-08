@@ -2136,7 +2136,7 @@ export default function ArtificialIntelligence() {
               <p className="avant-legato-font mb-4 text-[10px] uppercase tracking-[.36em] text-violet-400 md:text-xs">
                 02 / AI INTERFACE
               </p>
-              <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
+              <h2 data-text-reveal="letters" className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
                 INTELLIGENZA
                 <br />
                 OPERATIVA.
@@ -2308,7 +2308,7 @@ export default function ArtificialIntelligence() {
             <p className="avant-legato-font mb-4 text-[10px] uppercase tracking-[.36em] text-fuchsia-400 md:text-xs">
               03 / CAPABILITIES
             </p>
-            <h2 className="avant-legato-font ombra2 text-[14vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
+            <h2 data-text-reveal="letters" className="avant-legato-font ombra2 text-[14vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
               DOVE CREA
               <br />
               VALORE.

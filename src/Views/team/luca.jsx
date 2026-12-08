@@ -1646,7 +1646,7 @@ lanes.forEach((lane, index) => {
                 02 / CREATIVE PRACTICE
               </p>
 
-              <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
+              <h2 data-text-reveal="letters" className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
                 VISUAL
                 <br />
                 PRACTICE.
@@ -1720,7 +1720,7 @@ lanes.forEach((lane, index) => {
               03 / VISUALD BY DESIGN
             </p>
 
-            <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
+            <h2 data-text-reveal="letters" className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
               VISUALD
               <br />
               BY DESIGN.
@@ -2020,7 +2020,7 @@ lanes.forEach((lane, index) => {
               04 / VISUAL SYSTEMS
             </p>
 
-            <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
+            <h2 data-text-reveal="letters" className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
               IMAGES
               <br />
               IN MOTION.

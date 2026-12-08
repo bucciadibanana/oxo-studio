@@ -1473,7 +1473,7 @@ export default function KairosArchive() {
               <PortfolioSectionTitle lines={["PER CHI", "È PENSATO."]} />
             </div>
 
-            <p className="avant-legato-font max-w-[620px] text-xl leading-snug text-gray-300 md:text-3xl">
+            <p data-text-reveal="lines" className="avant-legato-font max-w-[620px] text-xl leading-snug text-gray-300 md:text-3xl">
               Una sola architettura, adattabile a patrimoni, flussi e livelli
               di complessità diversi.
             </p>
