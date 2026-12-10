@@ -148,6 +148,7 @@ export function mountLibraryJourney(canvas){
  }
  for(const m of entryMaterials){m.transparent=true;m.opacity=m.userData.entryOpacity*(1-dissolve);}
  hall.visible=progress>=.19;room.visible=progress>.65;volume.visible=progress>.86;
+ volume.scale.setScalar(camera.aspect<.85?Math.min(1,camera.aspect/.67):1);
  volume.rotation.y=-.22+arrival*.36;cloud.material.opacity=arrival*.7;cloud.position.z=.12+arrival*.08;
  const portrait=camera.aspect<.85,z=9-7*smooth(.17,.23,progress)-118*walk-(portrait?3:4)*arrival;
  camera.position.set(Math.sin(walk*Math.PI*5)*.09*Math.sin(walk*Math.PI),.48-.24*arrival,z);
@@ -156,14 +157,15 @@ export function mountLibraryJourney(canvas){
   const start=[.245,.425,.605][i], end=[.475,.655,.835][i], side=i===1?-1:1;
   const pull=smooth(start,start+.052,progress),open=smooth(start+.035,start+.085,progress),release=smooth(end-.055,end,progress);
   group.visible=progress>start&&progress<end;
+  const fit=Math.min(1,camera.aspect/.58);
   const x=side*3.05*(1-pull)+(portrait?0:.65)*pull+side*2.9*release;
-  group.position.set(x,(portrait?.48:.45)+.25*(1-pull)+.35*release,z-(portrait?3.5:3.1)-1.6*(1-pull)-2*release);
+  group.position.set(x,(portrait?.75:.45)+.25*(1-pull)+.35*release,z-(portrait?3.5:3.1)-1.6*(1-pull)-2*release);
   group.rotation.set(-.16+.10*open,side*Math.PI*.48*(1-pull)+.04*pull+side*.8*release,side*.12*(1-pull));
-  group.scale.setScalar((portrait?1.02:1.65)*(1-.55*release));
+  group.scale.setScalar((portrait?1.18*fit:1.65)*(1-.55*release));
   hinge.rotation.y=-Math.PI*.96*open*(1-release);
  });
  renderer.render(scene,camera);}
- function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,w<768?1.15:1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?62:46;camera.updateProjectionMatrix();draw();}
+ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,w<768?1.4:1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?62:46;camera.updateProjectionMatrix();draw();}
  const ro=new ResizeObserver(resize);ro.observe(canvas);const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)draw();});io.observe(canvas);resize();
  return {update(v){progress=v;draw();},dispose(){ro.disconnect();io.disconnect();const gs=new Set(),ms=new Set();scene.traverse(n=>{if(n.geometry)gs.add(n.geometry);if(n.material)(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>ms.add(m));});gs.forEach(g=>g.dispose());ms.forEach(m=>{m.map?.dispose();m.dispose();});renderer.dispose();}};
 }
