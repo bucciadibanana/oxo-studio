@@ -197,7 +197,8 @@
 /* Collapse the outgoing section's layout footprint as the green veil fades in.
    The real following section rises into the pinned frame, without a blank hold. */
 .museum-z-journey[data-journey-active=true] {
-  margin-bottom:calc(-1 * var(--museum-overlap, 0px));
+  margin-bottom:-96svh;
+  overflow-anchor:none;
 }
 .museum-z-journey[data-journey-active=true] + #museum-destinatari {
   position:relative;
