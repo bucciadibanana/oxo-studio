@@ -1,4 +1,4 @@
-import { FogExp2, Mesh, MeshBasicMaterial, Scene, PerspectiveCamera, WebGLRenderer, Group, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial, Color, Vector3, MathUtils, BoxGeometry, EdgesGeometry, LineSegments, LineBasicMaterial } from "three";
+import { RingGeometry, CircleGeometry, CylinderGeometry, FogExp2, Mesh, MeshBasicMaterial, Scene, PerspectiveCamera, WebGLRenderer, Group, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial, Color, Vector3, MathUtils, BoxGeometry, EdgesGeometry, LineSegments, LineBasicMaterial } from "three";
 import { museumScene } from "./portfolioDepthScene";
 
 // A hand-shaped procedural Renaissance study in contrapposto, not a scan of David.
@@ -108,11 +108,28 @@ function gallery(){
  for(let i=0;i<71;i++)block(0,-1.81,-i*1.95,6.65,.018,.025,edge);
  for(let i=0;i<48;i++)block(0,3.34,-2-i*2.85,6,.22,.35);
  // The gallery opens into a wider terminal exhibition bay.
- block(0,-1.92,-145,10,.16,14,edge,floor);
- block(0,4.4,-145,10,.15,14);
- for(const side of [-1,1])block(side*4.98,1.1,-145,.15,6.4,14);
- block(0,1.1,-149,10,6.4,.16);
- block(0,-1.72,-145,2.5,.28,2.1,light);
+ block(0,-1.92,-145,12,.16,14,edge,floor);
+ block(0,5.1,-145,12,.15,14);
+ for(const side of [-1,1]){
+  block(side*5.98,1.55,-145,.15,7,14);
+  for(let i=0;i<3;i++){const z=-141-i*3;block(side*4.6,1.55,z,.5,6.8,.65);block(side*4.6,-1.52,z,.9,.42,1.05);block(side*4.6,4.7,z,.95,.30,1.05);}
+ }
+ block(0,1.55,-151,12,7,.16);
+ const plinth=new Mesh(new CylinderGeometry(1.05,1.15,.33,64),stone);plinth.position.set(0,-1.67,-145);group.add(plinth);
+ const plinthEdge=new LineSegments(new EdgesGeometry(plinth.geometry),edge);plinthEdge.position.copy(plinth.position);group.add(plinthEdge);
+ // Concentric rings create a quiet, illuminated exhibition focal point.
+ for(const radius of [1.32,1.75,2.35]){
+  const ring=new Mesh(new RingGeometry(radius-.014,radius+.014,96),new MeshBasicMaterial({color:0x9de8f2,transparent:true,opacity:.46,side:2,depthWrite:false}));
+  ring.rotation.x=-Math.PI/2;ring.position.set(0,-1.825,-145);group.add(ring);
+ }
+ const apse=new Group();apse.position.set(0,.35,-150.7);
+ for(const radius of [2.4,2.65,2.9]){
+  const ring=new Mesh(new RingGeometry(radius-.018,radius+.018,128,1,0,Math.PI),new MeshBasicMaterial({color:0x7197aa,transparent:true,opacity:.5,side:2,depthWrite:false}));
+  apse.add(ring);
+ }
+ group.add(apse);
+ const halo=new Mesh(new CircleGeometry(2.15,96),new MeshBasicMaterial({color:0x344c58,transparent:true,opacity:.24,depthWrite:false}));
+ halo.position.set(0,.2,-150.75);group.add(halo);
  return group;
 }
 export function mountMuseumJourney(canvas){
@@ -142,27 +159,31 @@ export function mountMuseumJourney(canvas){
   const smooth=(a,b,t)=>MathUtils.smoothstep(t,a,b);
   function draw(){
     if(!visible)return;
-    const enter=smooth(.05,.23,progress), walk=MathUtils.clamp((progress-.23)/.68,0,1), reveal=smooth(.90,.97,progress), arrival=smooth(.91,1,progress);
+    const enter=smooth(.05,.23,progress), walk=MathUtils.clamp((progress-.23)/.68,0,1), reveal=smooth(.855,.965,progress), arrival=smooth(.875,1,progress);
     architecture.object.visible=progress<.25;
     const architectureFade=1-smooth(.18,.25,progress);
     architecture.object.traverse(node=>{if(node.material){const ms=Array.isArray(node.material)?node.material:[node.material];ms.forEach(m=>{if(m.userData.journeyOpacity===undefined)m.userData.journeyOpacity=m.opacity;m.transparent=true;m.opacity=m.userData.journeyOpacity*architectureFade;});}});
     architecture.object.rotation.set(.16*(1-enter),-.52*(1-enter),.015*(1-enter));
     architecture.object.position.set(0,0,1.5);
     corridor.visible=progress>.10;
-    statue.visible=progress>.90;
+    statue.visible=progress>.855;
     const portrait=camera.aspect<.85;
-    statue.position.set(portrait?0:.65,-.12,-145);
-    statue.rotation.y=-.32+arrival*.48;
+    statue.position.set(0,-.02,-145);
+    statue.scale.setScalar(1.04);
+    statue.rotation.y=-.24+arrival*.38;
     cloud.material.opacity=reveal;
-    base.material.opacity=reveal*.65;
-    const cameraZ=12-10*enter-135*walk-(portrait ? 5.2 : 6.5)*arrival;
+    cloud.material.depthWrite=reveal>.97;
+    const total=cloud.geometry.getAttribute("position").count;
+    cloud.geometry.setDrawRange(0,Math.floor(total*Math.max(.02,smooth(.855,.955,progress))));
+    base.material.opacity=reveal*.28;
+    const cameraZ=12-10*enter-135*walk-(portrait ? 6.0 : 7.0)*arrival;
     const envelope=Math.sin(walk*Math.PI);
     const sway=Math.sin(walk*Math.PI*5)*(portrait?.045:.13)*envelope;
     const drift=Math.sin(walk*Math.PI*12)*.022*envelope;
     const field=(portrait?58:42)+smooth(.10,.25,progress)*(portrait?5:7)-arrival*(portrait?8:6);
     if(Math.abs(camera.fov-field)>.01){camera.fov=field;camera.updateProjectionMatrix();}
-    camera.position.set(sway,.42+drift,cameraZ);
-    camera.lookAt(new Vector3(sway*.35+(portrait?0:.35*arrival),.42-.30*arrival,cameraZ-10));
+    camera.position.set(sway+(portrait?0:-.48*arrival),.42+drift-.25*arrival,cameraZ);
+    camera.lookAt(new Vector3(sway*.35-(portrait?0:.48*arrival),.42-.32*arrival,cameraZ-10));
     camera.rotateZ(Math.sin(walk*Math.PI*5)*.009*envelope);
     renderer.render(scene,camera);
   }
