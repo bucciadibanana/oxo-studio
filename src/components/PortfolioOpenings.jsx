@@ -115,6 +115,7 @@ function useOpeningMotion() {
         y: 0, opacity: 1, duration: 0.72, stagger: 0.075, clearProps: "transform,opacity",
       }, 0.26);
 
+      if (opening.closest(".museum-z-pinned") && window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)").matches) return;
       const journey = gsap.timeline({
         defaults: { ease: "none" },
         onUpdate() {
