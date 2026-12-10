@@ -207,7 +207,7 @@ function shelves(parent, x, z, materials) {
   return cases;
 }
 
-function libraryScene() {
+export function libraryScene() {
   const object = new Group();
   const materials = architectureMaterials();
   for (const [y, width, depth] of [[-1.42, 6.10, 2.65], [-1.3, 5.8, 2.38]]) {
