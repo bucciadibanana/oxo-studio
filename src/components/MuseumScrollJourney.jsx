@@ -73,6 +73,6 @@ export default function MuseumScrollJourney({children}){
   </div>
   </div>
   <div className="museum-z-static"><p className="museum-z-kicker">01—05 / PERCORSO MUSEALE</p><h2>DAL MUSEO<br/>AL FASCICOLO.</h2><p>Identificazione dell’opera, scheda CEI, documentazione e trascrizione.</p><Panels/></div>
-  <p className="museum-z-credit">Statua procedurale e fascicolo dimostrativi: non costituiscono un rilievo reale o una scheda CEI validata. L’estrazione è illustrativa.</p>
+  <p className="museum-z-credit"><a href="https://commons.wikimedia.org/wiki/File:David_(Michelangelo).stl" target="_blank" rel="noreferrer">David — modello Scan the World, via Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. Adattamento in nuvola di punti; eventuale figura procedurale di riserva. Schede ed estrazione dimostrative.</p>
  </section>;
 }
