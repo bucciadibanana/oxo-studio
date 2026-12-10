@@ -36,6 +36,7 @@ export default function LibraryScrollJourney({children}){
   const heroText=hero.querySelectorAll(".portfolio-hero-heading,.portfolio-hero-copy,.portfolio-hero-footer,.library-opening-copy");
   const heroScene=hero.querySelector(".portfolio-hero-scene");
   const heroModel=hero.querySelector(".architecture-scene--library");
+  const heroCanvas=heroModel.querySelector("canvas");
   const stages=Array.from(section.querySelectorAll(".museum-z-stage")), panels=Array.from(section.querySelectorAll(".museum-z-viewport .museum-z-panel"));
   const progress=section.querySelector(".museum-z-progress i"), cards=section.querySelectorAll(".museum-z-viewport .museum-z-doc"), scan=section.querySelector(".museum-z-viewport .museum-z-scanline");
   const media=gsap.matchMedia();
@@ -54,7 +55,7 @@ export default function LibraryScrollJourney({children}){
    }).catch(()=>{if(!disposed)section.dataset.sceneReady="false";});
    const state={progress:0};
    tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:section,start:"top top",end:()=>"+="+Math.round(window.innerHeight*(mobile()?9.5:11)),pin:section.querySelector(".museum-z-pinned"),scrub:0.85,anticipatePin:1,invalidateOnRefresh:true}});
-   tl.to(state,{progress:1,duration:1,onUpdate:()=>{current=state.progress;section.dataset.phase=current>=.85?"statue":current>=.30?"records":"entrance";section.style.setProperty("--museum-finale",String(gsap.utils.clamp(0,1,(current-.81)/.14)));scene?.update(current);}},0).to(progress,{scaleX:1,duration:1},0);
+   tl.to(state,{progress:1,duration:1,onUpdate:()=>{current=state.progress;section.dataset.phase=current>=.85?"statue":current>=.30?"records":"entrance";section.style.setProperty("--museum-finale",String(gsap.utils.clamp(0,1,(current-.81)/.14)));heroCanvas?.dispatchEvent(new CustomEvent("library:handoff",{detail:current}));scene?.update(current);}},0).to(progress,{scaleX:1,duration:1},0);
    // First move the existing header model to the centre and enlarge it.
    // Only after this zoom hand the architecture over to the split scene.
    const modelRect=()=>heroModel.getBoundingClientRect();
@@ -62,8 +63,8 @@ export default function LibraryScrollJourney({children}){
    const centreY=()=>{const r=modelRect(),v=viewport.getBoundingClientRect();return v.top+v.height/2-r.top-r.height/2;};
    tl.to(heroText,{autoAlpha:0,y:-18,duration:.045,ease:"sine.inOut"},0)
      .to(heroModel,{x:centreX,y:centreY,scale:()=>mobile()?1.65:1.85,transformOrigin:"50% 50%",duration:.065,ease:"sine.inOut"},0)
-     .set(viewport,{autoAlpha:1},.065)
-     .set(hero,{autoAlpha:0},.065)
+     .set(viewport,{autoAlpha:1},.21)
+     .set(hero,{autoAlpha:0},.21)
      .to(stages[0],{autoAlpha:1,y:0,duration:.045,ease:"power3.out"},.23);
    [.30,.48,.66,.85].forEach((at,i)=>{tl.to(stages[i],{autoAlpha:0,y:-12,duration:.075,ease:"sine.inOut"},at-.035).to(stages[i+1],{autoAlpha:1,y:0,duration:.075,ease:"sine.inOut"},at);});
    // Cards are rendered on the actual articulated WebGL pages.
@@ -91,7 +92,7 @@ export default function LibraryScrollJourney({children}){
     // brings the next section into the pinned frame; trigger positions stay fixed.
 
    }
-   return()=>{section.style.removeProperty("--museum-finale");disposed=true;scene?.dispose();delete section.dataset.journeyActive;delete section.dataset.sceneReady;delete section.dataset.phase;};
+   return()=>{heroCanvas?.dispatchEvent(new CustomEvent("library:handoff",{detail:0}));section.style.removeProperty("--museum-finale");disposed=true;scene?.dispose();delete section.dataset.journeyActive;delete section.dataset.sceneReady;delete section.dataset.phase;};
   });
   return()=>media.revert();
  },[]);
