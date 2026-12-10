@@ -80,7 +80,7 @@ function gallery(){
  const group=new Group();
  const stone=new MeshBasicMaterial({color:0x142029});
  const floor=new MeshBasicMaterial({color:0x0b141c});
- const edge=new LineBasicMaterial({color:0x7197aa,transparent:true,opacity:.48});
+ const edge=new LineBasicMaterial({color:0x7197aa,transparent:true,opacity:.58});
  const light=new LineBasicMaterial({color:0xa0e7f2,transparent:true,opacity:.82});
  const glow=new MeshBasicMaterial({color:0x86cbdc,transparent:true,opacity:.68});
  function block(x,y,z,w,h,d,material=edge,surface=stone){
@@ -89,11 +89,11 @@ function gallery(){
   const lines=new LineSegments(new EdgesGeometry(g),material);lines.position.copy(mesh.position);group.add(lines);
  }
  block(0,-1.92,-49,7,.16,99,edge,floor);
- block(0,3.8,-49,7,.15,45);
+ block(0,3.8,-49,7,.15,99);
  for(const side of [-1,1]){
-  block(side*3.48,.9,-49,.14,5.6,45);
+  block(side*3.48,.9,-49,.14,5.6,99);
   for(let i=0;i<34;i++){
-   const z=-2-i*2.7;
+   const z=-2-i*2.85;
    block(side*2.85,.88,z,.36,5.4,.42);
    block(side*2.85,-1.61,z,.72,.44,.84);
    block(side*2.85,3.4,z,.82,.32,.88);
@@ -102,9 +102,11 @@ function gallery(){
   }
   block(side*2.7,3.35,-49,.035,.035,98,light,glow);
   block(side*2.65,-1.81,-49,.018,.018,98,edge);
+  block(side*1.1,-1.80,-49,.018,.018,98,light,glow);
+  for(let i=0;i<34;i++){const z=-2-i*2.85;block(side*2.87,2.25,z,.46,.035,.56,light,glow);}
  }
  for(let i=0;i<51;i++)block(0,-1.81,-i*1.95,6.65,.018,.025,edge);
- for(let i=0;i<34;i++)block(0,3.34,-2-i*2.7,6,.22,.35);
+ for(let i=0;i<34;i++)block(0,3.34,-2-i*2.85,6,.22,.35);
  // The gallery opens into a wider terminal exhibition bay.
  block(0,-1.92,-102,10,.16,8,edge,floor);
  block(0,4.4,-102,10,.15,8);
@@ -145,10 +147,15 @@ export function mountMuseumJourney(canvas){
     statue.rotation.y=-.32+arrival*.48;
     cloud.material.opacity=reveal;
     base.material.opacity=reveal*.65;
-    const cameraZ=12-10*enter-96.0*walk-(portrait?.4:2.0)*arrival;
-    const sway=Math.sin(walk*Math.PI*4)*.11*Math.sin(walk*Math.PI);
-    camera.position.set(sway,.55+Math.sin(walk*Math.PI*6)*.035,cameraZ);
-    camera.lookAt(new Vector3(portrait?0:.35*arrival,.55-.35*arrival,cameraZ-10));
+    const cameraZ=12-10*enter-96.0*walk-(portrait ? .4 : 2.0)*arrival;
+    const envelope=Math.sin(walk*Math.PI);
+    const sway=Math.sin(walk*Math.PI*5)*(portrait?.08:.23)*envelope;
+    const drift=Math.sin(walk*Math.PI*12)*.045*envelope;
+    const field=(portrait?58:42)+smooth(.10,.25,progress)*(portrait?5:7)-arrival*(portrait?8:6);
+    if(Math.abs(camera.fov-field)>.01){camera.fov=field;camera.updateProjectionMatrix();}
+    camera.position.set(sway,.42+drift,cameraZ);
+    camera.lookAt(new Vector3(sway*.35+(portrait?0:.35*arrival),.42-.30*arrival,cameraZ-10));
+    camera.rotateZ(Math.sin(walk*Math.PI*5)*.009*envelope);
     renderer.render(scene,camera);
   }
   function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,w<768?1.25:1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?58:42;camera.updateProjectionMatrix();draw();}
