@@ -39,6 +39,13 @@ export default function MuseumScrollJourney({children}){
   const media=gsap.matchMedia();
   media.add("(prefers-reduced-motion: no-preference)",()=>{
    let disposed=false, scene, current=0, tl;
+   let refreshFrame=0;
+   let lastOverlap=-1;
+   let finalRefreshDone=false;
+   const scheduleRefresh=()=>{
+    if(refreshFrame||disposed)return;
+    refreshFrame=requestAnimationFrame(()=>{refreshFrame=0;if(!disposed)ScrollTrigger.refresh();});
+   };
    const mobile=()=>window.matchMedia("(max-width: 767px)").matches;
    section.dataset.journeyActive="true";
 
@@ -75,10 +82,27 @@ export default function MuseumScrollJourney({children}){
     tl.to(letters,{yPercent:0,rotateX:0,opacity:1,duration:.032,stagger:{amount:.024},ease:"power4.out"},.944)
       .to([copy,label].filter(Boolean),{y:0,opacity:1,duration:.035,ease:"power3.out"},.955);
     const lift={value:0};
-    const applyLift=()=>section.style.setProperty("--museum-overlap",lift.value+"px");
+    const applyLift=()=>{
+     section.style.setProperty("--museum-overlap",lift.value+"px");
+     // During the handoff the actual document positions move by almost a viewport.
+     // Correct cached start/end positions of all downstream scroll triggers without
+     // refreshing the pinned timeline on every animation frame.
+     const delta=lastOverlap<0?lift.value:lift.value-lastOverlap;
+     lastOverlap=lift.value;
+     if(Math.abs(delta)>.001){
+      ScrollTrigger.getAll().forEach(st=>{
+       const target=st.trigger;
+       if(st===tl.scrollTrigger||!target||!(target===next||next.contains(target)||(next.compareDocumentPosition(target)&Node.DOCUMENT_POSITION_FOLLOWING)))return;
+       if(st.isActive||st.progress>=1)return;
+       st.setPositions(st.start-delta,st.end-delta);
+      });
+     }
+     if(current>=.999&&!finalRefreshDone){finalRefreshDone=true;scheduleRefresh();}
+     else if(current<.925){finalRefreshDone=false;}
+    };
     tl.to(lift,{value:()=>section.querySelector(".museum-z-pinned").offsetHeight*.96,duration:.075,ease:"none",onUpdate:applyLift},.925);
    }
-   return()=>{section.style.removeProperty("--museum-finale");section.style.removeProperty("--museum-overlap");disposed=true;scene?.dispose();delete section.dataset.journeyActive;delete section.dataset.sceneReady;delete section.dataset.phase;};
+   return()=>{cancelAnimationFrame(refreshFrame);section.style.removeProperty("--museum-finale");section.style.removeProperty("--museum-overlap");disposed=true;scene?.dispose();delete section.dataset.journeyActive;delete section.dataset.sceneReady;delete section.dataset.phase;};
   });
   return()=>media.revert();
  },[]);
