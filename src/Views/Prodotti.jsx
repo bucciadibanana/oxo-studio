@@ -126,22 +126,22 @@ const PRODUCTS = [
   {
     "id": "04",
     "code": "ARTE_4",
-    "title": "ARTE",
-    "eyebrow": "SCULTURE / RILIEVI / CONSERVAZIONE",
-    "copy": "Documentazione e studio delle opere d’arte: sculture, dipinti, rilievi e scansioni 3D, analisi diagnostiche non invasive delle superfici pittoriche e organizzazione della storia conservativa. Schede, fotografie, modelli tridimensionali, dati diagnostici e relazioni per la conoscenza, la conservazione e il monitoraggio nel tempo.",
-    "link": "/portfolio/arte",
+    "title": "RESTAURO",
+    "eyebrow": "DIAGNOSTICA / TRACCIABILITÀ / CONSERVAZIONE",
+    "copy": "Software progettato per restauratori e laboratori: tracciabilità delle analisi non invasive, campagne diagnostiche, localizzazione delle misure, dati originali e fascicoli conservativi. Ogni evidenza viene ricondotta all’opera e alla storia degli interventi.",
+    "link": "/portfolio/restauro",
     "accent": "#ff4fd8",
     "soft": "#ff4fd829",
     "tags": [
-      "SCULTURE",
-      "RILIEVI",
+      "DIAGNOSTICA",
+      "TRACCIABILITÀ",
       "CONSERVAZIONE"
     ],
     "background": "radial-gradient(circle at 78% 22%, #ff4fd829, transparent 40%), linear-gradient(145deg,#07141c,#050507)",
-    "category": "SCULTURE / RILIEVI / CONSERVAZIONE",
-    "statement": "LA FORMA NEL TEMPO.",
-    "description": "Documentazione e studio delle opere d’arte: sculture, dipinti, rilievi e scansioni 3D, analisi diagnostiche non invasive delle superfici pittoriche e organizzazione della storia conservativa. Schede, fotografie, modelli tridimensionali, dati diagnostici e relazioni per la conoscenza, la conservazione e il monitoraggio nel tempo.",
-    "meta": "SCULTURE / RILIEVI / CONSERVAZIONE",
+    "category": "DIAGNOSTICA / TRACCIABILITÀ / CONSERVAZIONE",
+    "statement": "OGNI ANALISI, UNA PROVENIENZA.",
+    "description": "Software progettato per restauratori e laboratori: tracciabilità delle analisi non invasive, campagne diagnostiche, localizzazione delle misure, dati originali e fascicoli conservativi. Ogni evidenza viene ricondotta all’opera e alla storia degli interventi.",
+    "meta": "DIAGNOSTICA / TRACCIABILITÀ / CONSERVAZIONE",
     "video": null,
     "accentSoft": "#ff4fd829",
     "objectPosition": "center center",
@@ -149,11 +149,11 @@ const PRODUCTS = [
     "specs": [
       [
         "AMBITO",
-        "ARTE"
+        "RESTAURO"
       ],
       [
         "ATTIVITÀ",
-        "SCULTURE / RILIEVI / CONSERVAZIONE"
+        "DIAGNOSTICA / TRACCIABILITÀ / CONSERVAZIONE"
       ],
       [
         "OBIETTIVO",
@@ -215,15 +215,15 @@ const CAPABILITIES = [
   {
     "id": "04",
     "code": "ARTE_4",
-    "title": "ARTE",
-    "eyebrow": "SCULTURE / RILIEVI / CONSERVAZIONE",
-    "copy": "Documentazione e studio delle opere d’arte: sculture, dipinti, rilievi e scansioni 3D, analisi diagnostiche non invasive delle superfici pittoriche e organizzazione della storia conservativa. Schede, fotografie, modelli tridimensionali, dati diagnostici e relazioni per la conoscenza, la conservazione e il monitoraggio nel tempo.",
-    "link": "/portfolio/arte",
+    "title": "RESTAURO",
+    "eyebrow": "DIAGNOSTICA / TRACCIABILITÀ / CONSERVAZIONE",
+    "copy": "Software progettato per restauratori e laboratori: tracciabilità delle analisi non invasive, campagne diagnostiche, localizzazione delle misure, dati originali e fascicoli conservativi. Ogni evidenza viene ricondotta all’opera e alla storia degli interventi.",
+    "link": "/portfolio/restauro",
     "accent": "#ff4fd8",
     "soft": "#ff4fd829",
     "tags": [
-      "SCULTURE",
-      "RILIEVI",
+      "DIAGNOSTICA",
+      "TRACCIABILITÀ",
       "CONSERVAZIONE"
     ],
     "background": "radial-gradient(circle at 78% 22%, #ff4fd829, transparent 40%), linear-gradient(145deg,#07141c,#050507)"
@@ -2318,7 +2318,7 @@ export default function Prodotti() {
 
   return (
     <>
-      <SeoMetaTags title="OXO Studio | Catalogazione, musei, biblioteche e arte" description="Catalogazione bibliografica, gestione museale ecclesiastica e statale, gestione delle biblioteche e documentazione del patrimonio artistico e progetti di scansione 3D." />
+      <SeoMetaTags title="OXO Studio | Catalogazione, musei, biblioteche e restauro" description="Catalogazione bibliografica, gestione museale ecclesiastica e statale, gestione delle biblioteche e documentazione del patrimonio artistico e progetti di scansione 3D." />
 
       <main
         key={location.key}
