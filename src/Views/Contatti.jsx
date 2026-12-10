@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import SeoMetaTags from "../components/SeoMetaTags";
+import { animateStudioIntro, StudioAction, StudioFinalTitle } from "../components/StudioPageUI";
 import "../styles/avant-legato.css";
 
 
@@ -115,32 +115,7 @@ export default function Contatti() {
         hero.querySelectorAll("[data-contact-split-letter]")
       );
 
-      gsap.fromTo(
-        heroLetters,
-        { yPercent: 130, rotateX: -82, opacity: 0 },
-        {
-          yPercent: 0,
-          rotateX: 0,
-          opacity: 1,
-          duration: 1.25,
-          stagger: 0.024,
-          ease: "power4.out",
-          delay: 0.08,
-        }
-      );
-
-      gsap.fromTo(
-        heroMeta,
-        { y: 30, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.82,
-          stagger: 0.1,
-          ease: "power3.out",
-          delay: 0.55,
-        }
-      );
+      animateStudioIntro([...heroLetters, ...heroSplitLetters], heroMeta);
 
 
       if (heroOutline) {
@@ -352,27 +327,7 @@ export default function Contatti() {
         });
       }
 
-      const finalLetters = gsap.utils.toArray(
-        finalSection.querySelectorAll("[data-contact-final-letter]")
-      );
 
-      gsap.fromTo(
-        finalLetters,
-        { yPercent: 125, rotateX: -78, opacity: 0 },
-        {
-          yPercent: 0,
-          rotateX: 0,
-          opacity: 1,
-          duration: 1.1,
-          stagger: 0.024,
-          ease: "power4.out",
-          scrollTrigger: {
-            trigger: finalSection,
-            start: "top 68%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
     }, page);
 
     const refresh = () => ScrollTrigger.refresh();
@@ -438,7 +393,7 @@ export default function Contatti() {
 
       <main
         ref={pageRef}
-        className="oxo-contact-avant relative overflow-x-hidden bg-[#030303] text-white"
+        className="studio-page oxo-contact-avant relative overflow-x-hidden bg-[#030303] text-white"
       >
         <style>{`
           /* AVANT LEGATO SAFE */
@@ -732,7 +687,7 @@ export default function Contatti() {
 
         <section
           ref={heroRef}
-          className="oxo-contact-noise relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-6 pb-8 pt-7 md:px-10 md:pb-10 md:pt-9 lg:px-[4vw] lg:pb-[4vh] lg:pt-[3.5vh]"
+          className="studio-hero oxo-contact-noise relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-6 pb-8 pt-7 md:px-10 md:pb-10 md:pt-9 lg:px-[4vw] lg:pb-[4vh] lg:pt-[3.5vh]"
         >
           <div className="oxo-contact-grid pointer-events-none absolute inset-0 opacity-55" />
 
@@ -802,7 +757,7 @@ export default function Contatti() {
 
             <h1
               aria-label="CONTATTI"
-              className="avant-legato-font ombra2 overflow-visible whitespace-nowrap text-[13.2vw] uppercase leading-[0.67] tracking-[-0.082em] md:text-[12vw] lg:text-[12.1vw]"
+              className="avant-legato-font ombra2 overflow-visible whitespace-nowrap text-[13.2vw] uppercase leading-[0.7] tracking-[-0.075em] md:text-[9.6vw] lg:text-[8.6vw]"
             >
               <span data-contact-split-letter className="inline-block">C</span>
               <span data-contact-split-letter className="inline-block">O</span>
@@ -823,7 +778,7 @@ export default function Contatti() {
           <div className="relative z-20 flex flex-col gap-7 border-t border-white/20 pt-6 md:flex-row md:items-end md:justify-between">
             <p
               data-contact-meta
-              className="avant-legato-font max-w-[900px] text-xl leading-snug text-gray-200 md:text-3xl lg:text-[2.35rem]"
+              className="studio-lead avant-legato-font text-gray-200"
             >
               Raccontaci cosa deve esistere, cosa non funziona ancora o quale idea
               vuoi trasformare in un prodotto reale.
@@ -840,7 +795,7 @@ export default function Contatti() {
 
         <section
           ref={formSectionRef}
-          className="relative overflow-hidden border-y border-white/15 bg-[#050505] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[14vh]"
+          className="studio-section relative overflow-hidden border-y border-white/15 bg-[#050505] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[14vh]"
         >
           <div className="oxo-contact-grid pointer-events-none absolute inset-0 opacity-60" />
 
@@ -1015,15 +970,7 @@ export default function Contatti() {
                   ) : null}
                 </div>
 
-                <button
-                  type="submit"
-                  className="avant-legato-font group inline-flex w-fit items-center gap-5 border-b border-white pb-2 text-sm uppercase tracking-[0.28em] md:text-base"
-                >
-                  <span>Apri la richiesta</span>
-                  <span className="transition-transform duration-300 group-hover:translate-x-2">
-                    →
-                  </span>
-                </button>
+                <StudioAction type="submit">Apri la richiesta</StudioAction>
               </div>
             </form>
 
@@ -1058,15 +1005,7 @@ export default function Contatti() {
                     materiali, riferimenti e obiettivi del progetto.
                   </p>
 
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    className="avant-legato-font group inline-flex items-center gap-4 border-b border-white/70 pb-2 text-xs uppercase tracking-[0.22em] md:text-sm"
-                  >
-                    <span>{CONTACT_EMAIL}</span>
-                    <span className="transition-transform duration-300 group-hover:translate-x-2">
-                      →
-                    </span>
-                  </a>
+                  <StudioAction href={`mailto:${CONTACT_EMAIL}`}>Invia una mail</StudioAction>
                 </div>
               </div>
             </aside>
@@ -1075,7 +1014,7 @@ export default function Contatti() {
 
         <section
           ref={informationRef}
-          className="oxo-contact-noise relative overflow-hidden bg-[#030303] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
+          className="studio-section oxo-contact-noise relative overflow-hidden bg-[#030303] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
           <div className="oxo-contact-grid pointer-events-none absolute inset-0 opacity-55" />
 
@@ -1098,7 +1037,7 @@ export default function Contatti() {
               </h2>
             </div>
 
-            <p className="avant-legato-font max-w-[620px] text-lg leading-snug text-gray-300 md:text-2xl">
+            <p className="studio-description avant-legato-font max-w-[620px] text-lg leading-snug text-gray-300 md:text-2xl">
               Lavoriamo da La Spezia con progetti, team e organizzazioni anche a
               distanza.
             </p>
@@ -1160,7 +1099,7 @@ export default function Contatti() {
 
         <section
           ref={finalRef}
-          className="oxo-contact-noise relative flex min-h-[92svh] items-end overflow-hidden border-t border-white/15 bg-black px-6 pb-10 pt-28 md:px-10 md:pb-14 lg:px-[4vw] lg:pb-[5vh]"
+          className="studio-final oxo-contact-noise relative flex min-h-[92svh] items-end overflow-hidden border-t border-white/15 bg-black px-6 pb-10 pt-28 md:px-10 md:pb-14 lg:px-[4vw] lg:pb-[5vh]"
         >
           <div className="oxo-contact-grid pointer-events-none absolute inset-0 opacity-65" />
 
@@ -1179,15 +1118,10 @@ export default function Contatti() {
               <span>OXO STUDIO / 2026</span>
             </div>
 
-            <h2 className="avant-legato-font ombra2 overflow-hidden whitespace-nowrap text-[12.2vw] uppercase leading-[0.72] tracking-[-0.075em] md:text-[14vw] lg:text-[11.5vw]">
-              <SplitLetters
-                text="SCRIVICI"
-                attribute="data-contact-final-letter"
-              />
-            </h2>
+            <StudioFinalTitle text="SCRIVICI" />
 
-            <div className="mt-8 flex flex-col gap-7 border-t border-white/20 pt-6 md:flex-row md:items-end md:justify-between">
-              <p className="avant-legato-font max-w-[760px] text-xl leading-snug text-gray-300 md:text-3xl">
+            <div className="studio-final-row mt-8 border-t border-white/20 pt-6">
+              <p className="studio-description avant-legato-font max-w-[760px] text-xl leading-snug text-gray-300 md:text-3xl">
                 Una buona collaborazione comincia da un problema raccontato bene.
               </p>
 
@@ -1202,12 +1136,7 @@ export default function Contatti() {
                   </span>
                 </a>
 
-                <Link
-                  to="/prodotti"
-                  className="avant-legato-font text-[10px] uppercase tracking-[0.28em] text-gray-500 transition-colors hover:text-white md:text-xs"
-                >
-                  Prima guarda i prodotti ↗
-                </Link>
+                <StudioAction to="/prodotti" variant="inline">Prima guarda i prodotti</StudioAction>
               </div>
             </div>
           </div>
