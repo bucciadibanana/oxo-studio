@@ -171,3 +171,15 @@
  .museum-z-journey[data-phase=statue] .museum-z-overlay{background:linear-gradient(180deg,#05080c66,transparent 22%,transparent 68%,#05080cc9)}
  .museum-z-journey[data-phase=statue] .museum-z-stage:last-child h2{font-size:clamp(23px,7vw,40px)}
 }
+
+/* Seamless bridge: the exhibition dissolves directly into the recipients field. */
+.museum-z-exit-veil{background:linear-gradient(180deg,#071313 0%,#071713 100%)}
+.museum-z-bridge{display:none}
+.museum-z-journey[data-journey-active=true]{background:#071713}
+.museum-z-journey[data-journey-active=true] .museum-z-bridge{display:block;height:clamp(64px,12svh,150px);background:linear-gradient(180deg,#071713,#071713 20%,#071410);position:relative}
+.museum-z-bridge::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 60% 100%,#1d9e8620,transparent 65%);pointer-events:none}
+#museum-destinatari{--museum-entry:1;isolation:isolate;border-top:0!important}
+#museum-destinatari::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(180deg,#071410 0%,transparent 100%);opacity:calc(1 - var(--museum-entry));}
+#museum-destinatari .museum-source-credit{position:relative;z-index:1;margin-top:clamp(24px,4vw,48px);font-size:11px;line-height:1.6;color:#91a5b2}
+#museum-destinatari .museum-source-credit a{text-decoration:underline;text-underline-offset:3px;color:#b8cbd0}
+@media(prefers-reduced-motion:reduce){#museum-destinatari::after{display:none}}
