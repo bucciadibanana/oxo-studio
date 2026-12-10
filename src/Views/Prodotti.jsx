@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import SeoMetaTags from "../components/SeoMetaTags";
+import { animateStudioIntro, StudioAction, StudioFinalTitle } from "../components/StudioPageUI";
 import "../styles/avant-legato.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -398,44 +399,7 @@ export default function Prodotti() {
         hero.querySelectorAll("[data-products-coordinate]")
       );
 
-      gsap.fromTo(
-        heroLetters,
-        {
-          yPercent: 145,
-          rotateX: -90,
-          rotateZ: -3,
-          opacity: 0,
-          transformOrigin: "50% 100%",
-        },
-        {
-          yPercent: 0,
-          rotateX: 0,
-          rotateZ: 0,
-          opacity: 1,
-          duration: 1.45,
-          stagger: 0.035,
-          ease: "expo.out",
-          delay: 0.1,
-        }
-      );
-
-      gsap.fromTo(
-        heroMeta,
-        {
-          y: 35,
-          opacity: 0,
-          filter: "blur(8px)",
-        },
-        {
-          y: 0,
-          opacity: 1,
-          filter: "blur(0px)",
-          duration: 0.9,
-          stagger: 0.09,
-          ease: "power3.out",
-          delay: 0.62,
-        }
-      );
+      animateStudioIntro(heroLetters, heroMeta);
 
       if (heroGhost) {
         gsap.fromTo(
@@ -1899,12 +1863,6 @@ export default function Prodotti() {
        * =========================
        */
 
-      const finalLetters =
-        gsap.utils.toArray(
-          finalSection.querySelectorAll(
-            "[data-final-letter]"
-          )
-        );
 
       const finalBeam =
         finalSection.querySelector(
@@ -1923,34 +1881,7 @@ export default function Prodotti() {
           )
         );
 
-      gsap.fromTo(
-        finalLetters,
-        {
-          yPercent: 135,
-          rotateX: -85,
-          rotateZ: -2,
-          opacity: 0,
-        },
-        {
-          yPercent: 0,
-          rotateX: 0,
-          rotateZ: 0,
-          opacity: 1,
 
-          duration: 1.2,
-
-          stagger: 0.03,
-
-          ease: "expo.out",
-
-          scrollTrigger: {
-            trigger: finalSection,
-            start: "top 68%",
-            toggleActions:
-              "play none none reverse",
-          },
-        }
-      );
 
       if (finalBeam) {
         gsap.fromTo(
@@ -2323,7 +2254,7 @@ export default function Prodotti() {
       <main
         key={location.key}
         ref={pageRef}
-        className="oxo-products-avant relative overflow-x-hidden bg-[#030303] text-white"
+        className="studio-page oxo-products-avant relative overflow-x-hidden bg-[#030303] text-white"
       >
 <style>{`
           /* AVANT LEGATO SAFE:
@@ -3129,7 +3060,7 @@ export default function Prodotti() {
 
         <section
           ref={heroRef}
-          className="oxo-products-noise relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-6 pb-8 pt-7 md:px-10 md:pb-10 md:pt-9 lg:px-[4vw] lg:pb-[4vh] lg:pt-[3.5vh]"
+          className="studio-hero oxo-products-noise relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-6 pb-8 pt-7 md:px-10 md:pb-10 md:pt-9 lg:px-[4vw] lg:pb-[4vh] lg:pt-[3.5vh]"
         >
           <div className="oxo-products-grid pointer-events-none absolute inset-0" />
 
@@ -3245,7 +3176,7 @@ export default function Prodotti() {
           <div className="relative z-10 flex flex-col gap-7 border-t border-white/20 pt-6 md:flex-row md:items-end md:justify-between">
             <p
               data-products-meta
-              className="avant-legato-font max-w-[920px] text-xl leading-snug text-gray-200 md:text-3xl lg:text-[2.35rem]"
+              className="studio-lead avant-legato-font text-gray-200"
             >
               Kairos Archive, intelligenza artificiale,
               software custom e piattaforme web progettati
@@ -3542,7 +3473,7 @@ export default function Prodotti() {
                     )}
                   </h2>
 
-                  <p className="avant-legato-font mt-6 max-w-[710px] text-lg leading-snug text-gray-200 md:text-2xl lg:text-3xl">
+                  <p className="studio-description avant-legato-font mt-6 max-w-[710px] text-lg leading-snug text-gray-200 md:text-2xl lg:text-3xl">
                     {product.description}
                   </p>
 
@@ -3566,24 +3497,7 @@ export default function Prodotti() {
                     )}
                   </div>
 
-                  <Link
-                    to={product.link}
-                    onClick={(event) => event.stopPropagation()}
-                    data-magnetic
-                    className="oxo-products-link avant-legato-font relative mt-8 inline-flex items-center gap-5 pb-2 text-xs uppercase tracking-[0.28em] md:mt-10 md:text-sm"
-                    style={{
-                      color:
-                        product.accent,
-                    }}
-                  >
-                    <span>
-                      Apri il sistema
-                    </span>
-
-                    <span className="text-lg">
-                      ↗
-                    </span>
-                  </Link>
+                  <StudioAction to={product.link} onClick={(event) => event.stopPropagation()} variant="inline" className="mt-8 md:mt-10">Apri il sistema</StudioAction>
                 </div>
 
                 {/* specs */}
@@ -3722,7 +3636,7 @@ export default function Prodotti() {
                 </h2>
               </div>
 
-              <p data-static-reveal className="avant-legato-font max-w-[690px] border-t border-white/20 pt-6 text-xl leading-snug text-gray-300 md:text-3xl">
+              <p data-static-reveal className="studio-description avant-legato-font max-w-[690px] border-t border-white/20 pt-6 text-xl leading-snug text-gray-300 md:text-3xl">
                 Quattro ambiti collegati: catalogazione bibliografica, gestione museale, biblioteche e patrimonio artistico.
               </p>
             </header>
@@ -3806,7 +3720,7 @@ export default function Prodotti() {
                           }
                         </h3>
 
-                        <p data-static-reveal className="avant-legato-font mt-6 max-w-[660px] text-lg leading-snug text-gray-200 md:text-2xl">
+                        <p data-static-reveal className="studio-description avant-legato-font mt-6 max-w-[660px] text-lg leading-snug text-gray-200 md:text-2xl">
                           {
                             capability.copy
                           }
@@ -3851,7 +3765,7 @@ export default function Prodotti() {
 
         <section
           ref={principlesRef}
-          className="relative overflow-hidden bg-[#030303] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
+          className="studio-section relative overflow-hidden bg-[#030303] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
           <div className="oxo-products-grid pointer-events-none absolute inset-0 opacity-55" />
 
@@ -3890,7 +3804,7 @@ export default function Prodotti() {
               <div className="lg:justify-self-end lg:pb-2">
                 <p
                   data-static-reveal
-                  className="avant-legato-font max-w-[650px] text-xl leading-snug text-gray-300 md:text-3xl"
+                  className="studio-description avant-legato-font max-w-[650px] text-xl leading-snug text-gray-300 md:text-3xl"
                 >
                   Non partiamo dall'interfaccia. Partiamo dal dato,
                   dal record, dalle regole di catalogazione e dal processo
@@ -3966,7 +3880,7 @@ export default function Prodotti() {
                         {principle.title}
                       </h3>
 
-                      <p className="avant-legato-font mt-6 max-w-[780px] text-[16px] leading-[1.45] text-gray-300 md:text-xl lg:text-2xl">
+                      <p className="studio-description avant-legato-font mt-6 max-w-[780px] text-[16px] leading-[1.45] text-gray-300 md:text-xl lg:text-2xl">
                         {principle.copy}
                       </p>
                     </div>
@@ -3999,7 +3913,7 @@ export default function Prodotti() {
 
         <section
           ref={finalRef}
-          className="oxo-products-noise relative flex min-h-[94svh] items-end overflow-hidden border-t border-white/15 bg-black px-6 pb-10 pt-28 md:px-10 md:pb-14 lg:px-[4vw] lg:pb-[5vh]"
+          className="studio-final oxo-products-noise relative flex min-h-[94svh] items-end overflow-hidden border-t border-white/15 bg-black px-6 pb-10 pt-28 md:px-10 md:pb-14 lg:px-[4vw] lg:pb-[5vh]"
         >
           <div className="oxo-products-grid pointer-events-none absolute inset-0 opacity-65" />
 
@@ -4034,30 +3948,16 @@ export default function Prodotti() {
               </span>
             </div>
 
-           <h2 className="avant-legato-font ombra2 overflow-hidden whitespace-nowrap text-[9.4vw] uppercase leading-[0.72] tracking-[-0.075em] md:text-[9vw] lg:text-[8vw]">
-              <SplitLetters text="STRUTTURIAMOLO" attribute="data-final-letter" />
-           </h2>
+           <StudioFinalTitle text="STRUTTURIAMOLO" />
 
-            <div className="mt-8 flex flex-col gap-7 border-t border-white/20 pt-6 md:flex-row md:items-end md:justify-between">
-              <p data-static-reveal className="avant-legato-font max-w-[820px] text-xl leading-snug text-gray-300 md:text-3xl">
+            <div className="studio-final-row mt-8 border-t border-white/20 pt-6">
+              <p data-static-reveal className="studio-description avant-legato-font max-w-[820px] text-xl leading-snug text-gray-300 md:text-3xl">
                 Hai un catalogo, un archivio, dati da
                 normalizzare o un processo ancora
                 manuale da trasformare in software?
               </p>
 
-              <Link
-                to="/contatti"
-                data-magnetic
-                className="oxo-final-cta avant-legato-font relative z-20 inline-flex w-fit items-center gap-5 border border-white/35 bg-white/[0.035] px-5 py-4 text-sm uppercase tracking-[0.28em] text-white opacity-100 md:px-6 md:py-4 md:text-base"
-              >
-                <span>
-                  Trasformiamolo in sistema
-                </span>
-
-                <span className="text-xl transition-transform duration-300 group-hover:translate-x-1">
-                  ↗
-                </span>
-              </Link>
+              <StudioAction to="/contatti">TRASFORMIAMOLO IN SISTEMA</StudioAction>
             </div>
           </div>
         </section>
