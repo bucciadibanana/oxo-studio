@@ -107,29 +107,53 @@ function gallery(){
  }
  for(let i=0;i<71;i++)block(0,-1.81,-i*1.95,6.65,.018,.025,edge);
  for(let i=0;i<48;i++)block(0,3.34,-2-i*2.85,6,.22,.35);
- // The gallery opens into a wider terminal exhibition bay.
- block(0,-1.92,-145,12,.16,14,edge,floor);
- block(0,5.1,-145,12,.15,14);
+ // Monumental sculpture gallery: architectural space, not a decorative stage.
+ block(0,-1.92,-150,16,.16,24,edge,floor);
+ block(0,7.6,-150,16,.16,24);
+ block(0,2.7,-162,16,9.3,.22);
  for(const side of [-1,1]){
-  block(side*5.98,1.55,-145,.15,7,14);
-  for(let i=0;i<3;i++){const z=-141-i*3;block(side*4.6,1.55,z,.5,6.8,.65);block(side*4.6,-1.52,z,.9,.42,1.05);block(side*4.6,4.7,z,.95,.30,1.05);}
+  block(side*7.9,2.7,-150,.18,9.3,24);
+  // Return walls frame the entrance without closing the central passage.
+  block(side*5.7,2.7,-138.7,4.35,9.3,.22);
+  for(let i=0;i<5;i++){
+   const z=-141-i*4.3;
+   block(side*6.45,2.25,z,.58,8.1,.72);
+   block(side*6.45,-1.52,z,1.10,.60,1.22);
+   block(side*6.45,6.35,z,1.18,.38,1.28);
+   // Recessed display panels and restrained museum lighting.
+   if(i<4){
+    block(side*7.72,1.18,z-2.1,.12,3.8,2.55,edge);
+    block(side*7.59,3.26,z-2.1,.12,.06,2.10,light,glow);
+    block(side*7.55,-.88,z-2.1,.10,.045,2.12,edge);
+   }
+  }
+  block(side*6.35,6.05,-150,.045,.045,23,light,glow);
+  block(side*4.2,-1.80,-150,.025,.02,23,edge);
  }
- block(0,1.55,-151,12,7,.16);
- const plinth=new Mesh(new CylinderGeometry(1.05,1.15,.33,64),stone);plinth.position.set(0,-1.67,-145);group.add(plinth);
- const plinthEdge=new LineSegments(new EdgesGeometry(plinth.geometry),edge);plinthEdge.position.copy(plinth.position);group.add(plinthEdge);
- // Concentric rings create a quiet, illuminated exhibition focal point.
- for(const radius of [1.32,1.75,2.35]){
-  const ring=new Mesh(new RingGeometry(radius-.014,radius+.014,96),new MeshBasicMaterial({color:0x9de8f2,transparent:true,opacity:.46,side:2,depthWrite:false}));
-  ring.rotation.x=-Math.PI/2;ring.position.set(0,-1.825,-145);group.add(ring);
+ // Continuous vaulted ribs overhead, echoed by the apse behind the David.
+ const ribs=[];
+ for(const z of [-139,-144,-149,-154,-159]){
+  for(const r of [6.45,6.7]){
+   for(let j=0;j<64;j++){
+    const a=Math.PI*j/64,b=Math.PI*(j+1)/64;
+    ribs.push(Math.cos(a)*r,.55+Math.sin(a)*r,z,Math.cos(b)*r,.55+Math.sin(b)*r,z);
+   }
+  }
  }
- const apse=new Group();apse.position.set(0,.35,-150.7);
- for(const radius of [2.4,2.65,2.9]){
-  const ring=new Mesh(new RingGeometry(radius-.018,radius+.018,128,1,0,Math.PI),new MeshBasicMaterial({color:0x7197aa,transparent:true,opacity:.5,side:2,depthWrite:false}));
-  apse.add(ring);
+ const vault=new BufferGeometry();vault.setAttribute("position",new Float32BufferAttribute(ribs,3));
+ group.add(new LineSegments(vault,new LineBasicMaterial({color:0x7197aa,transparent:true,opacity:.58})));
+ for(const x of [-4.6,-3.05,3.05,4.6]){
+  block(x,1.8,-160.9,.45,7.2,.7);
+  block(x,-1.5,-160.9,.82,.62,1.05);
+  block(x,5.55,-160.9,.85,.38,1.05);
  }
- group.add(apse);
- const halo=new Mesh(new CircleGeometry(2.15,96),new MeshBasicMaterial({color:0x344c58,transparent:true,opacity:.24,depthWrite:false}));
- halo.position.set(0,.2,-150.75);group.add(halo);
+ // Rectangular stone pedestal, with a second tier that meets the sculpture's feet.
+ block(0,-1.65,-150.2,2.55,.38,2.10,edge,stone);
+ block(0,-1.28,-150.2,2.20,.36,1.80,edge,stone);
+ block(0,-1.055,-150.2,2.30,.09,1.90,edge,stone);
+ // Exhibition floor joints continue the axial perspective into the chamber.
+ for(let i=0;i<13;i++)block(0,-1.83,-139-i*1.7,15.6,.012,.018,edge,floor);
+ for(const x of [-6,-3,3,6])block(x,-1.82,-150,.015,.012,23,edge,floor);
  return group;
 }
 export function mountMuseumJourney(canvas){
@@ -159,7 +183,7 @@ export function mountMuseumJourney(canvas){
   const smooth=(a,b,t)=>MathUtils.smoothstep(t,a,b);
   function draw(){
     if(!visible)return;
-    const enter=smooth(.05,.23,progress), walk=MathUtils.clamp((progress-.23)/.68,0,1), reveal=smooth(.855,.965,progress), arrival=smooth(.875,1,progress);
+    const enter=smooth(.05,.23,progress), walk=MathUtils.clamp((progress-.23)/.68,0,1), reveal=smooth(.855,.925,progress), arrival=smooth(.86,.95,progress);
     architecture.object.visible=progress<.25;
     const architectureFade=1-smooth(.18,.25,progress);
     architecture.object.traverse(node=>{if(node.material){const ms=Array.isArray(node.material)?node.material:[node.material];ms.forEach(m=>{if(m.userData.journeyOpacity===undefined)m.userData.journeyOpacity=m.opacity;m.transparent=true;m.opacity=m.userData.journeyOpacity*architectureFade;});}});
@@ -168,22 +192,22 @@ export function mountMuseumJourney(canvas){
     corridor.visible=progress>.10;
     statue.visible=progress>.855;
     const portrait=camera.aspect<.85;
-    statue.position.set(0,-.02,-145);
-    statue.scale.setScalar(1.04);
-    statue.rotation.y=-.24+arrival*.38;
+    statue.position.set(0,1.32,-150.2);
+    statue.scale.setScalar(1.55);
+    statue.rotation.y=-.14+arrival*.20;
     cloud.material.opacity=reveal;
     cloud.material.depthWrite=reveal>.97;
     const total=cloud.geometry.getAttribute("position").count;
-    cloud.geometry.setDrawRange(0,Math.floor(total*Math.max(.02,smooth(.855,.955,progress))));
-    base.material.opacity=reveal*.28;
-    const cameraZ=12-10*enter-135*walk-(portrait ? 6.0 : 7.0)*arrival;
+    cloud.geometry.setDrawRange(0,Math.floor(total*Math.max(.02,smooth(.855,.925,progress))));
+    base.material.opacity=0;
+    const cameraZ=12-10*enter-135*walk-(portrait ? 8.5 : 10.1)*arrival;
     const envelope=Math.sin(walk*Math.PI);
     const sway=Math.sin(walk*Math.PI*5)*(portrait?.045:.13)*envelope;
     const drift=Math.sin(walk*Math.PI*12)*.022*envelope;
-    const field=(portrait?58:42)+smooth(.10,.25,progress)*(portrait?5:7)-arrival*(portrait?8:6);
+    const field=(portrait?58:42)+smooth(.10,.25,progress)*(portrait?5:7)+arrival*(portrait?2:5);
     if(Math.abs(camera.fov-field)>.01){camera.fov=field;camera.updateProjectionMatrix();}
-    camera.position.set(sway+(portrait?0:-.48*arrival),.42+drift-.25*arrival,cameraZ);
-    camera.lookAt(new Vector3(sway*.35-(portrait?0:.48*arrival),.42-.32*arrival,cameraZ-10));
+    camera.position.set(sway+(portrait?0:-.65*arrival),.42+drift+.25*arrival,cameraZ);
+    camera.lookAt(new Vector3(sway*.35-(portrait?0:.85*arrival),.42+1.35*arrival,cameraZ-10));
     camera.rotateZ(Math.sin(walk*Math.PI*5)*.009*envelope);
     renderer.render(scene,camera);
   }
