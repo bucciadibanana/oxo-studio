@@ -52,3 +52,39 @@
 .museum-z-credit a{color:#d8e8f1;text-decoration:underline}
 @media(max-width:420px){.museum-z-static-docs{grid-template-columns:1fr}}
 @media(min-width:768px) and (max-width:1023px){.museum-z-scene{perspective-origin:65% 48%}.museum-z-captions{width:39%}.museum-z-dossier{scale:.75}}
+
+/* Five-stage museum story; the original architecture is rendered by Three.js. */
+.museum-z-scene{perspective:none;background:radial-gradient(ellipse at 63% 47%,#182a36,transparent 65%)}
+.museum-z-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.museum-z-fallback{position:absolute;inset:12% 9% 12% 42%;display:grid;place-items:center}
+.museum-z-fallback svg{width:100%;height:100%;max-width:540px}
+.museum-z-journey[data-scene-ready=true] .museum-z-fallback{display:none}
+.museum-z-overlay{background:linear-gradient(90deg,#05080df0 0%,#05080dab 25%,transparent 56%)}
+.museum-z-captions{top:29%;width:35%;max-width:500px}
+.museum-z-stage h2{font-size:clamp(1.7rem,3.8vw,4.7rem);overflow-wrap:normal}
+.museum-z-panels{position:absolute;z-index:3;top:50%;right:5vw;width:min(49%,760px);transform:translateY(-50%);perspective:1050px;pointer-events:none}
+.museum-z-panel{color:#f4f4f1;background:linear-gradient(145deg,#17232ff5,#080f17f5);border:1px solid #779daf70;padding:clamp(12px,1.8vw,26px);box-shadow:0 24px 80px #0008;min-width:0}
+.museum-z-viewport .museum-z-panel{position:absolute;top:50%;left:0;right:0;transform:translateY(-50%);visibility:hidden}
+.museum-z-panel header,.museum-z-panel footer{display:flex;justify-content:space-between;gap:12px;padding:12px 0;color:#75d9ef;font:10px/1.5 monospace;letter-spacing:.08em}
+.museum-z-panel header{border-bottom:1px solid #92b3c855}
+.museum-z-panel footer{border-top:1px solid #92b3c855;margin-top:12px;color:#a6bbc9}
+.museum-z-panel dl{margin:12px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.museum-z-panel dl div{border-bottom:1px solid #92b3c833;padding:12px 4px;min-width:0}
+.museum-z-panel dt{font:10px/1.4 monospace;text-transform:uppercase;color:#92a8b8}
+.museum-z-panel dd{margin:6px 0 0;font:400 clamp(13px,1.3vw,19px)/1.4 var(--oxo-avant-font,sans-serif);overflow-wrap:anywhere}
+.museum-z-doc{min-height:110px;padding:10px}
+.museum-z-doc b{font-size:clamp(11px,1.1vw,15px)}
+.museum-z-doc small,.museum-z-doc span{font-size:9px}
+.museum-z-extract-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 0}
+.museum-z-extract-grid>div{position:relative;min-width:0;min-height:210px;padding:13px;border:1px solid #92b3c855}
+.museum-z-extract-grid small{font:9px/1.5 monospace;color:#75d9ef}
+.museum-z-extract-grid p{font-size:clamp(12px,1.1vw,15px);line-height:1.55;margin-top:16px}
+.museum-z-review{display:block;color:#35d8ff;font:10px/1.5 monospace;margin-top:18px}
+.museum-z-paper{background:#d0cbbd;color:#292b2e;overflow:hidden}
+.museum-z-paper small{color:#4d5d69}
+.museum-z-paper p{font-family:Georgia,serif}
+.museum-z-scanline{position:absolute;left:0;right:0;top:8%;height:2px;background:#35d8ff;box-shadow:0 0 14px #35d8ff}
+.museum-z-static .museum-z-panel{margin-top:24px}
+@media(max-width:1023px){.museum-z-panels{right:3vw;width:51%}.museum-z-doc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.museum-z-doc{min-height:88px;gap:4px}.museum-z-doc-lines{display:none}.museum-z-captions{left:4vw;width:40%}}
+@media(max-width:767px){.museum-z-static .museum-z-panel dl,.museum-z-extract-grid{grid-template-columns:1fr}.museum-z-static .museum-z-doc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.museum-z-static .museum-z-doc-grid{grid-template-columns:1fr}}
