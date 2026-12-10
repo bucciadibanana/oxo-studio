@@ -154,15 +154,16 @@ export function mountLibraryJourney(canvas){
  camera.position.set(Math.sin(walk*Math.PI*5)*.09*Math.sin(walk*Math.PI),.48-.24*arrival,z);
  camera.lookAt(new Vector3(0,.42-.32*arrival,z-10));
  featured.forEach(({group,hinge},i)=>{
-  const start=[.245,.425,.605][i], end=[.475,.655,.835][i], side=i===1?-1:1;
-  const pull=smooth(start,start+.052,progress),open=smooth(start+.035,start+.085,progress),release=smooth(end-.055,end,progress);
+  const start=[.245,.425,.605][i],end=[.475,.655,.835][i],side=i===1?-1:1;
+  const pull=smooth(start,start+.065,progress),release=smooth(end-.045,end,progress);
+  const reach=pull*(1-release);
   group.visible=progress>start&&progress<end;
   const fit=Math.min(1,camera.aspect/.58);
-  const x=side*3.05*(1-pull)+(portrait?0:.65)*pull+side*2.9*release;
-  group.position.set(x,(portrait?.75:.45)+.25*(1-pull)+.35*release,z-(portrait?3.5:3.1)-1.6*(1-pull)-2*release);
-  group.rotation.set(-.16+.10*open,side*Math.PI*.48*(1-pull)+.04*pull+side*.8*release,side*.12*(1-pull));
-  group.scale.setScalar((portrait?1.18*fit:1.65)*(1-.55*release));
-  hinge.rotation.y=-Math.PI*.96*open*(1-release);
+  const target=portrait?-.34:-1.55;
+  group.position.set(MathUtils.lerp(side*3.02,target,reach),portrait?1.18:.45,z-MathUtils.lerp(5.2,3.8,reach));
+  group.rotation.set(-.04,side*Math.PI*.48*(1-reach)-.12*reach,0);
+  group.scale.setScalar(MathUtils.lerp(.46,portrait?.75*fit:1.04,reach));
+  hinge.rotation.y=0;
  });
  renderer.render(scene,camera);}
  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,w<768?1.4:1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?62:46;camera.updateProjectionMatrix();draw();}
