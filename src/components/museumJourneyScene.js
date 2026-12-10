@@ -127,11 +127,11 @@ export function mountMuseumJourney(canvas){
   const cloud=sculpture();statue.add(cloud);
   let disposed=false;
   fetch("/models/david-points.bin").then(r=>{if(!r.ok)throw Error("David unavailable");return r.arrayBuffer();}).then(buffer=>{
-    if(disposed||buffer.byteLength!==120000*16)return;
-    const source=new Float32Array(buffer), count=canvas.clientWidth<768?60000:120000;
+    if(disposed||buffer.byteLength!==420000*16)return;
+    const source=new Float32Array(buffer), count=canvas.clientWidth<768?180000:420000;
     const positions=new Float32Array(count*3), colors=new Float32Array(count*3);
     for(let i=0;i<count;i++){const j=i*4,k=i*3;positions[k]=source[j];positions[k+1]=source[j+1];positions[k+2]=source[j+2];const shade=source[j+3];colors[k]=shade*.75;colors[k+1]=shade*.90;colors[k+2]=shade;}
-    const geometry=new BufferGeometry();geometry.setAttribute("position",new Float32BufferAttribute(positions,3));geometry.setAttribute("color",new Float32BufferAttribute(colors,3));cloud.geometry.dispose();cloud.geometry=geometry;cloud.material.size=.009;draw();
+    const geometry=new BufferGeometry();geometry.setAttribute("position",new Float32BufferAttribute(positions,3));geometry.setAttribute("color",new Float32BufferAttribute(colors,3));cloud.geometry.dispose();cloud.geometry=geometry;cloud.material.size=canvas.clientWidth<768?.009:.006;cloud.material.depthWrite=true;draw();
   }).catch(()=>{});
   const baseGeometry=new BoxGeometry(1.05,.17,.85);
   const baseEdges=new EdgesGeometry(baseGeometry);baseGeometry.dispose();
@@ -142,23 +142,23 @@ export function mountMuseumJourney(canvas){
   const smooth=(a,b,t)=>MathUtils.smoothstep(t,a,b);
   function draw(){
     if(!visible)return;
-    const enter=smooth(.08,.20,progress), walk=MathUtils.clamp((progress-.17)/.74,0,1), reveal=smooth(.90,.97,progress), arrival=smooth(.91,1,progress);
-    architecture.object.visible=progress<.23;
-    const architectureFade=1-smooth(.16,.23,progress);
+    const enter=smooth(.05,.23,progress), walk=MathUtils.clamp((progress-.23)/.68,0,1), reveal=smooth(.90,.97,progress), arrival=smooth(.91,1,progress);
+    architecture.object.visible=progress<.25;
+    const architectureFade=1-smooth(.18,.25,progress);
     architecture.object.traverse(node=>{if(node.material){const ms=Array.isArray(node.material)?node.material:[node.material];ms.forEach(m=>{if(m.userData.journeyOpacity===undefined)m.userData.journeyOpacity=m.opacity;m.transparent=true;m.opacity=m.userData.journeyOpacity*architectureFade;});}});
     architecture.object.rotation.set(.16*(1-enter),-.52*(1-enter),.015*(1-enter));
     architecture.object.position.set(0,0,1.5);
-    corridor.visible=progress>.13;
+    corridor.visible=progress>.10;
     statue.visible=progress>.90;
     const portrait=camera.aspect<.85;
     statue.position.set(portrait?0:.65,-.12,-145);
     statue.rotation.y=-.32+arrival*.48;
     cloud.material.opacity=reveal;
     base.material.opacity=reveal*.65;
-    const cameraZ=12-10*enter-135*walk-(portrait ? 6.4 : 8)*arrival;
+    const cameraZ=12-10*enter-135*walk-(portrait ? 5.2 : 6.5)*arrival;
     const envelope=Math.sin(walk*Math.PI);
-    const sway=Math.sin(walk*Math.PI*5)*(portrait?.08:.23)*envelope;
-    const drift=Math.sin(walk*Math.PI*12)*.045*envelope;
+    const sway=Math.sin(walk*Math.PI*5)*(portrait?.045:.13)*envelope;
+    const drift=Math.sin(walk*Math.PI*12)*.022*envelope;
     const field=(portrait?58:42)+smooth(.10,.25,progress)*(portrait?5:7)-arrival*(portrait?8:6);
     if(Math.abs(camera.fov-field)>.01){camera.fov=field;camera.updateProjectionMatrix();}
     camera.position.set(sway,.42+drift,cameraZ);
