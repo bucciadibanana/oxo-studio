@@ -14,11 +14,11 @@ const documents=[
  ["06","Lettori","Ricerca / disponibilità"]
 ];
 const phases=[
- ["01 / INGRESSO","ENTRA","IN BIBLIOTECA.","Attraversa gli scaffali e scopri la vita digitale delle raccolte."],
+ ["01 / INGRESSO","ENTRA","IN BIBLIOTECA.","Un viaggio attraverso il patrimonio e la sua identità digitale."],
  ["02 / CATALOGO","DAL LIBRO","ALLA SCHEDA.","Acquisizione del frontespizio, metadati bibliografici e riscontro SBN tramite Z39.50."],
  ["03 / INVENTARIO","OGNI VOLUME.","AL SUO POSTO.","Collocazioni, inventario e consistenza delle raccolte, sempre riconducibili al catalogo."],
  ["04 / CIRCOLAZIONE","LA CULTURA","IN MOVIMENTO.","Prestiti, restituzioni e servizi digitali per i lettori con Kairos Library."],
- ["05 / CONOSCENZA","LA MEMORIA.","SI APRE.","Il libro diventa il punto di incontro tra patrimonio, bibliotecari e lettori."]
+ ["05 / CONOSCENZA","LA MEMORIA.","SI APRE.","La conoscenza attraversa il tempo."]
 ];
 function Panels(){
  return <>
@@ -67,16 +67,19 @@ export default function LibraryScrollJourney({children}){
      .set(hero,{autoAlpha:0},.21)
      .to(stages[0],{autoAlpha:1,y:0,duration:.045,ease:"power3.out"},.23);
    [.30,.48,.66,.85].forEach((at,i)=>{tl.to(stages[i],{autoAlpha:0,y:-12,duration:.075,ease:"sine.inOut"},at-.035).to(stages[i+1],{autoAlpha:1,y:0,duration:.075,ease:"sine.inOut"},at);});
-   // Each card is revealed along the projected data stream from the scanned book.
-   panels.forEach((panel)=>{panel.classList.add("library-record-projection");});
+   // Editorial chapters: the camera discovers each bay before its information.
    panels.forEach((panel,i)=>{
     const start=[.245,.425,.605][i];
-    gsap.set(panel,{autoAlpha:0,z:-110,y:mobile()?-30:0,x:mobile()?0:-42,scale:.88,clipPath:mobile()?"inset(0 0 100% 0)":"inset(0 100% 0 0)"});
-    tl.to(panel,{autoAlpha:1,z:0,y:0,x:0,scale:1,clipPath:"inset(0 0 0 0)",duration:.035,ease:"power3.out"},start+.088)
-      .to(panel,{autoAlpha:0,z:-35,scale:.98,duration:.026,ease:"sine.inOut"},start+.151);
+    const side=i===1?-1:1;
+    panel.classList.add("library-record-projection");
+    gsap.set(panel,{autoAlpha:0,z:0,y:24,x:mobile()?0:side*32,scale:1,clipPath:"inset(0 0 0 0)"});
+    tl.to(panel,{autoAlpha:1,y:0,x:0,duration:.032,ease:"power3.out"},start+.060)
+      .to(panel,{autoAlpha:0,y:-16,duration:.028,ease:"sine.inOut"},start+.145);
+    const entries=panel.querySelectorAll("dl>div,.museum-z-doc,.museum-z-extract-grid>div");
+    gsap.set(entries,{opacity:0,y:12});
+    tl.to(entries,{opacity:1,y:0,duration:.022,stagger:{amount:.018},ease:"power2.out"},start+.075);
    });
-   tl.to(cards,{opacity:1,y:0,duration:.026,stagger:.003},.526);
-   tl.fromTo(scan,{top:"8%"},{top:"88%",duration:.065},.73);
+   tl.fromTo(scan,{top:"8%"},{top:"88%",duration:.055},.695);
    // Preserve the approved dissolve in the original pinned timeline.
    // Bring the real recipients section upward over the outgoing viewport
    // at the same time. Its layout position is preserved after the handoff.
