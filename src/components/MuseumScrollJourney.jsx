@@ -51,9 +51,20 @@ export default function MuseumScrollJourney({children}){
     catch{section.dataset.sceneReady="false";}
    }).catch(()=>{if(!disposed)section.dataset.sceneReady="false";});
    const state={progress:0};
-   tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:section,start:"top top",end:()=>"+="+Math.round(window.innerHeight*(mobile()?9.5:11)),pin:section.querySelector(".museum-z-pinned"),scrub:0.85,anticipatePin:1,invalidateOnRefresh:true}});
+   tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:section,start:"top top",end:()=>"+="+Math.round((mobile()?section.querySelector(".museum-z-pinned").offsetHeight:window.innerHeight)*(mobile()?9.5:11)),pin:section.querySelector(".museum-z-pinned"),scrub:0.85,anticipatePin:1,invalidateOnRefresh:true}});
    tl.to(state,{progress:1,duration:1,onUpdate:()=>{current=state.progress;section.dataset.phase=current>=.85?"statue":current>=.30?"records":"entrance";section.style.setProperty("--museum-finale",String(gsap.utils.clamp(0,1,(current-.81)/.14)));scene?.update(current);}},0).to(progress,{scaleX:1,duration:1},0);
+   if(mobile()){
+    const model=hero.querySelector(".architecture-scene--museum");
+    const centerY=()=>{const r=model.getBoundingClientRect(),v=viewport.getBoundingClientRect();return v.top+v.height/2-(r.top+r.height/2)+Number(gsap.getProperty(model,"y")||0);};
+    gsap.set(stages[0],{autoAlpha:0,y:18});
+    tl.to(heroText,{autoAlpha:0,y:-12,duration:.055,ease:"sine.inOut"},0)
+      .to(model,{y:centerY,scale:1.35,transformOrigin:"50% 50%",duration:.105,ease:"sine.inOut"},0)
+      .to(viewport,{autoAlpha:1,duration:.065,ease:"sine.inOut"},.105)
+      .set(hero,{autoAlpha:0},.17)
+      .to(stages[0],{autoAlpha:1,y:0,duration:.045},.21);
+   }else{
    tl.to(heroText,{autoAlpha:0,y:-18,duration:.115,ease:"sine.inOut"},.005).to(heroScene,{scale:()=>mobile()?1.85:2.4,xPercent:()=>mobile()?0:-18,duration:.20,ease:"sine.inOut"},0).to(viewport,{autoAlpha:1,duration:.12,ease:"sine.inOut"},.075).to(hero,{autoAlpha:0,duration:.07,ease:"sine.inOut"},.18);
+   }
    [.30,.48,.66,.85].forEach((at,i)=>{tl.to(stages[i],{autoAlpha:0,y:-12,duration:.075,ease:"sine.inOut"},at-.035).to(stages[i+1],{autoAlpha:1,y:0,duration:.075,ease:"sine.inOut"},at);});
    tl.to(panels[0],{autoAlpha:1,z:0,y:0,scale:1,duration:.08,ease:"sine.inOut"},.30).to(panels[0],{autoAlpha:0,z:70,y:-12,scale:1.025,duration:.055,ease:"sine.inOut"},.445)
      .to(panels[1],{autoAlpha:1,z:0,y:0,scale:1,duration:.08,ease:"sine.inOut"},.48).to(cards,{opacity:1,y:0,duration:.05,stagger:.009},.50)
