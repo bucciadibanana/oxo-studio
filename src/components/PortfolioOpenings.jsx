@@ -35,7 +35,7 @@ export function PortfolioSectionTitle({ lines, className = "portfolio-editorial-
     const title = ref.current;
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      if (title.closest("[data-museum-handoff]")) return;
+      if (title.closest("[data-museum-handoff], [data-library-handoff]")) return;
       revealLetters(title, { trigger: title, start: "top 84%", once: true });
     });
     return () => media.revert();
@@ -116,7 +116,7 @@ function useOpeningMotion() {
         y: 0, opacity: 1, duration: 0.72, stagger: 0.075, clearProps: "transform,opacity",
       }, 0.26);
 
-      if (opening.closest(".museum-z-pinned") && window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)").matches) return;
+      if (opening.closest(".museum-z-pinned") && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
       const journey = gsap.timeline({
         defaults: { ease: "none" },
         onUpdate() {
