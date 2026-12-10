@@ -29,7 +29,7 @@ function Panels(){
 export default function MuseumScrollJourney({children}){
  const root=useRef(null);
  useLayoutEffect(()=>{
-  const section=root.current, viewport=section.querySelector(".museum-z-viewport"), canvas=section.querySelector("canvas");
+  const section=root.current, viewport=section.querySelector(".museum-z-viewport"), canvas=viewport.querySelector("canvas");
   const hero=section.querySelector(".museum-opening");
   if(!hero)return;
   const heroText=hero.querySelectorAll(".portfolio-hero-heading,.portfolio-hero-copy,.portfolio-hero-footer");
