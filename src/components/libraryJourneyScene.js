@@ -132,11 +132,18 @@ export function mountLibraryJourney(canvas){
   for(const mesh of [body,back,spine,front]){const outline=new LineSegments(edgeGeometry,edgeMat);outline.scale.copy(mesh.scale);outline.position.copy(mesh.position);mesh.parent.add(outline);}
   const scanner=new Mesh(new PlaneGeometry(1.72,.016),new MeshBasicMaterial({color:0xb9f6ff,transparent:true,opacity:0,depthWrite:false,side:DoubleSide}));
   scanner.position.set(0,.55,.18);group.add(scanner);
-  const trailPositions=new Float32Array(480*3),origins=new Float32Array(480*3);
-  for(let n=0;n<480;n++){origins[n*3]=(rand()-.5)*1.5;origins[n*3+1]=(rand()-.5)*1.1;origins[n*3+2]=.2+rand()*.05;}
+  const trailPositions=new Float32Array(960*3),origins=new Float32Array(960*3);
+  for(let n=0;n<960;n++){origins[n*3]=(rand()-.5)*1.5;origins[n*3+1]=(rand()-.5)*1.1;origins[n*3+2]=.2+rand()*.05;}
   const trailGeo=new BufferGeometry();trailGeo.setAttribute("position",new Float32BufferAttribute(trailPositions,3));
   const trail=new Points(trailGeo,new PointsMaterial({color:0x9eeaff,size:.018,transparent:true,opacity:0,depthWrite:false}));group.add(trail);
-  featured.push({group,hinge,scanner,trail,origins});
+  const lightPool=new Mesh(new PlaneGeometry(2.8,2.8),new MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));
+  const haloCanvas=document.createElement("canvas");haloCanvas.width=128;haloCanvas.height=128;
+  const hc=haloCanvas.getContext("2d"),hg=hc.createRadialGradient(64,64,0,64,64,64);
+  hg.addColorStop(0,"#8bdfff50");hg.addColorStop(.38,"#68c8ef22");hg.addColorStop(1,"#68c8ef00");hc.fillStyle=hg;hc.fillRect(0,0,128,128);
+  lightPool.material.map=new CanvasTexture(haloCanvas);lightPool.position.z=-.22;group.add(lightPool);
+  const guides=new BufferGeometry();guides.setAttribute("position",new Float32BufferAttribute([-1.02,-.70,.22,-1.02,.70,.22,-1.02,.70,.22,-.82,.70,.22,1.02,-.70,.22,1.02,.70,.22,1.02,.70,.22,.82,.70,.22],3));
+  const reticle=new LineSegments(guides,new LineBasicMaterial({color:0x9eeaff,transparent:true,opacity:0,depthWrite:false}));group.add(reticle);
+  featured.push({group,hinge,scanner,trail,origins,lightPool,reticle});
  }
  const positions=[];for(let i=0;i<18000;i++){const side=rand()<.5?-1:1;positions.push(side*(.03+rand()*1.72),-1.18+rand()*2.36,.18+rand()*.05);}
  const cloudGeometry=new BufferGeometry();cloudGeometry.setAttribute("position",new Float32BufferAttribute(positions,3));
@@ -157,26 +164,32 @@ export function mountLibraryJourney(canvas){
  volume.scale.setScalar(camera.aspect<.85?Math.min(1,camera.aspect/.67):1);
  volume.rotation.y=-.22+arrival*.36;cloud.material.opacity=arrival*.7;cloud.position.z=.12+arrival*.08;
  const portrait=camera.aspect<.85,z=9-7*smooth(.17,.23,progress)-118*walk-(portrait?3:4)*arrival;
- camera.position.set(Math.sin(walk*Math.PI*5)*.09*Math.sin(walk*Math.PI),.48-.24*arrival,z);
+ const chapterFocus=[.245,.425,.605].reduce((v,start)=>Math.max(v,smooth(start,start+.05,progress)*(1-smooth(start+.14,start+.178,progress))),0);
+ const lens=(portrait?62:46)-chapterFocus*(portrait?2:4);
+ if(Math.abs(camera.fov-lens)>.01){camera.fov=lens;camera.updateProjectionMatrix();}
+ camera.position.set(Math.sin(walk*Math.PI*5)*.09*Math.sin(walk*Math.PI)*(1-.8*chapterFocus),.48-.24*arrival,z);
  camera.lookAt(new Vector3(0,.42-.32*arrival,z-10));
- featured.forEach(({group,hinge,scanner,trail,origins},i)=>{
-  const start=[.245,.425,.605][i],end=start+.22,side=i===1?-1:1;
-  const pull=smooth(start,start+.045,progress),open=smooth(start+.034,start+.068,progress);
-  const scan=MathUtils.clamp((progress-start-.068)/.035,0,1);
-  const transfer=smooth(start+.085,start+.126,progress),release=smooth(end-.04,end,progress);
-  const reach=pull*(1-release);
-  group.visible=progress>start&&progress<end;
+ featured.forEach(({group,hinge,scanner,trail,origins,lightPool,reticle},i)=>{
+  const start=[.245,.425,.605][i],end=start+.178,side=i===1?-1:1;
+  const pull=smooth(start,start+.040,progress),open=smooth(start+.025,start+.060,progress);
+  const scan=MathUtils.clamp((progress-start-.060)/.034,0,1);
+  const transfer=smooth(start+.080,start+.118,progress),release=smooth(end-.032,end,progress);
+  const reach=pull*(1-release),active=progress>start&&progress<end;
+  group.visible=active;if(!active)return;
   const fit=Math.min(1,camera.aspect/.58);
-  const target=portrait?0:-.95;
-  group.position.set(MathUtils.lerp(side*3.02,target,reach)-(portrait?0:.55)*transfer*reach,portrait?1.12:.45,z-MathUtils.lerp(5.2,3.8,reach));
-  group.rotation.set(-.04,side*Math.PI*.48*(1-reach)-.12*reach,0);
-  group.scale.setScalar(MathUtils.lerp(.46,portrait?.88*fit:1.18,reach)*(1-.18*transfer*reach));
+  const target=portrait?0:-.92;
+  const shelfZ=2-118*MathUtils.clamp((start-.23)/.67,0,1)-4.5;
+  group.position.set(MathUtils.lerp(side*3.02,target,reach)-(portrait?0:.40)*transfer*reach,portrait?1.12:.45,MathUtils.lerp(shelfZ,z-3.5,pull)+(-2.2*release));
+  group.rotation.set(-.04+.08*Math.sin(open*Math.PI),side*Math.PI*.48*(1-pull)-.08*pull+side*.35*release,0);
+  group.scale.setScalar(MathUtils.lerp(.46,portrait?.88*fit:1.28,pull)*(1-.18*transfer)*(1-.6*release));
   hinge.rotation.y=-Math.PI*.94*open*(1-release);
   scanner.position.y=.55-1.10*scan;
   scanner.material.opacity=Math.sin(Math.PI*scan)*.95*(1-release);
-  trail.material.opacity=Math.sin(Math.PI*transfer)*.9;
+  lightPool.material.opacity=.7*pull*(1-release);
+  reticle.material.opacity=.55*open*(1-transfer)*(1-release);
+  trail.material.opacity=Math.sin(Math.PI*transfer)*.85;
   const attr=trail.geometry.getAttribute("position");
-  for(let n=0;n<480;n++){const k=n*3;attr.setXYZ(n,origins[k]+transfer*(portrait?0:3.1),origins[k+1]-transfer*(portrait?1.8:0),origins[k+2]+transfer*.4);}
+  for(let n=0;n<960;n++){const k=n*3;const t=transfer;const bend=Math.sin(Math.PI*t)*(.12+Math.abs(origins[k+1])*.4);attr.setXYZ(n,origins[k]+t*(portrait?0:3.1),origins[k+1]-t*(portrait?1.8:0)+bend,origins[k+2]+t*.4+bend);}
   attr.needsUpdate=true;trail.frustumCulled=false;
  });
  renderer.render(scene,camera);}
