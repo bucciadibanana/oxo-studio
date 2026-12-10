@@ -15,7 +15,7 @@ const SITE = {
   defaultImage: "/og-default.jpg",
 
   defaultTitle:
-    "OXO Studio | Catalogazione, musei, biblioteche e arte",
+    "OXO Studio | Catalogazione, musei, biblioteche e restauro",
 
   defaultDescription:
     "Catalogazione bibliografica, gestione museale ecclesiastica e statale, gestione delle biblioteche e documentazione del patrimonio artistico e progetti di scansione 3D.",
@@ -31,7 +31,7 @@ const SITE = {
 const ROUTE_SEO = {
   "/": {
     title:
-      "OXO Studio | Catalogazione, musei, biblioteche e arte",
+      "OXO Studio | Catalogazione, musei, biblioteche e restauro",
 
     description:
       "Catalogazione bibliografica, gestione museale ecclesiastica e statale, gestione delle biblioteche e documentazione del patrimonio artistico e progetti di scansione 3D.",
@@ -103,7 +103,7 @@ const ROUTE_SEO = {
   },
 
 
-  "/portfolio/arte": { title: "Arte | OXO Studio", description: "Studio, documentazione e conservazione delle opere d’arte, rilievi 3D e diagnostica.", type: "website" },
+  "/portfolio/restauro": { title: "Restauro | Software per restauratori | OXO Studio", description: "Tracciabilità delle analisi non invasive, fascicoli conservativi, campagne diagnostiche e documentazione del restauro.", type: "website" },
   "/portfolio/biblioteche": {
     title:
       "Biblioteche e Kairos Library | OXO Studio",
