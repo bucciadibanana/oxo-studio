@@ -1686,8 +1686,7 @@ useLayoutEffect(() => {
         ====================================================== */}
         
 
-        <MuseumOpening />
-        <MuseumScrollJourney />
+        <MuseumScrollJourney><MuseumOpening /></MuseumScrollJourney>
 
 
 
