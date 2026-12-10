@@ -605,3 +605,26 @@
 }
 
 .portfolio-editorial-section[id] { scroll-margin-top: 70px; }
+
+/* Keep the full introductory word inside its grid column at every width. */
+:is(.museum-opening, .library-opening) .portfolio-hero-heading {
+  container-type: inline-size;
+}
+:is(.museum-opening, .library-opening) h1 {
+  overflow: visible;
+}
+:is(.museum-opening, .library-opening) h1 .oxo-title-line {
+  width: max-content;
+  max-width: none;
+}
+@supports (font-size: 1cqi) {
+  .museum-opening h1 { font-size: min(clamp(4.5rem, 11.4vw, 14rem), 24cqi); }
+  .library-opening h1 { font-size: min(clamp(2.7rem, 10.4vw, 12rem), 12cqi); }
+  @media (max-width: 1023px) {
+    .library-opening h1 { font-size: min(clamp(2rem, 12vw, 8rem), 12cqi); }
+  }
+  @media (max-width: 640px) {
+    .museum-opening h1 { font-size: min(clamp(4rem, 25vw, 8rem), 24cqi); }
+    .library-opening h1 { font-size: min(clamp(2.2rem, 15vw, 6.8rem), 12cqi); }
+  }
+}
