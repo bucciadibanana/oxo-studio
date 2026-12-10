@@ -2,11 +2,17 @@ import { EdgesGeometry, LineSegments, LineBasicMaterial, Scene, PerspectiveCamer
 
 import { libraryScene } from "./portfolioDepthScene";
 
+const INK = 0x070d16;
+const ELECTRIC_BLUE = 0x149cea;
+const CYAN = 0x54dcff;
+const PAGE_INK = "#eaf7ff";
+const PAGE_ACCENT = "#70dfff";
+
 export function mountLibraryJourney(canvas){
  const renderer=new WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"low-power"});
- renderer.setClearColor(0x080c14);
+ renderer.setClearColor(INK);
  const scene=new Scene(),camera=new PerspectiveCamera(45,1,.05,180);
- scene.fog=new FogExp2(0x080c14,.025);
+ scene.fog=new FogExp2(INK,.025);
  const hall=new Group();scene.add(hall);
  const entryLeft=libraryScene().object,entryRight=libraryScene().object;
  scene.add(entryLeft,entryRight);
@@ -17,7 +23,7 @@ export function mountLibraryJourney(canvas){
  const edgeGeometry=new EdgesGeometry(cube);
  const edgeMat=new LineBasicMaterial({color:0x7197aa,transparent:true,opacity:.48});
  const bookMat=new MeshBasicMaterial({color:0x182530});
- const lightMat=new MeshBasicMaterial({color:0x91cfff});
+ const lightMat=new MeshBasicMaterial({color:ELECTRIC_BLUE});
  function add(x,y,z,w,h,d,color){return {x,y,z,w,h,d,color};}
  const palette=[0xffffff,0xc0d2df,0x91b3c8,0xa7c4ce,0xd0dae0,0xadc2d7];
  let seed=8;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -56,7 +62,7 @@ export function mountLibraryJourney(canvas){
   }
   for(const side of [-1,1])archVertices.push(side*2.62,-1.76,z,side*2.62,1.1,z);
  }
- const arches=new BufferGeometry();arches.setAttribute("position",new Float32BufferAttribute(archVertices,3));hall.add(new LineSegments(arches,new LineBasicMaterial({color:0x7197aa,transparent:true,opacity:.65})));
+ const arches=new BufferGeometry();arches.setAttribute("position",new Float32BufferAttribute(archVertices,3));hall.add(new LineSegments(arches,new LineBasicMaterial({color:0x64b4d4,transparent:true,opacity:.65})));
  batch(frames,frameMat);batch(books,bookMat);batch(lights,lightMat);
  // Merge architectural outlines into two draw calls, matching the original hero.
  function outlines(items,color,opacity){
@@ -65,16 +71,43 @@ export function mountLibraryJourney(canvas){
   const g=new BufferGeometry();g.setAttribute("position",new Float32BufferAttribute(vertices,3));
   hall.add(new LineSegments(g,new LineBasicMaterial({color,transparent:true,opacity})));
  }
- outlines(frames,0x7197aa,.52);outlines(books,0x62899e,.33);
+ outlines(frames,0x71a4bd,.56);outlines(books,0x52859d,.36);
+
+ const guideMat=new MeshBasicMaterial({color:CYAN,transparent:true,opacity:.65,depthWrite:false});
+ const guides=[];
+ for(const side of [-1,1]){
+  const guide=new Mesh(cube,guideMat);
+  guide.scale.set(.026,.017,3.8);
+  guide.position.set(side*2.35,-1.75,0);
+  hall.add(guide);
+  guides.push(guide);
+ }
  const room=new Group();room.position.z=-124;scene.add(room);
  function block(x,y,z,w,h,d,mat=frameMat){const m=new Mesh(cube,mat);m.position.set(x,y,z);m.scale.set(w,h,d);room.add(m);const outline=new LineSegments(edgeGeometry,edgeMat);outline.position.copy(m.position);outline.scale.copy(m.scale);room.add(outline);}
  block(0,-1.85,0,12,.15,12);block(0,4.8,0,12,.15,12);block(0,1.4,-5.5,12,6.6,.2);
  for(const side of [-1,1])block(side*5.9,1.4,0,.2,6.6,12);
  block(0,-1.35,0,3.2,.9,1.8);
  const volume=new Group();volume.position.set(0,.1,0);room.add(volume);
- const paper=new MeshStandardMaterial({color:0xd9cbb1,roughness:.8});
- const cover=new MeshStandardMaterial({color:0x293d54,roughness:.65});
- function pageTexture(side){const c=document.createElement("canvas");c.width=768;c.height=1024;const ctx=c.getContext("2d");ctx.fillStyle="#d9cbb1";ctx.fillRect(0,0,768,1024);ctx.strokeStyle="#8d7b61";ctx.strokeRect(45,45,678,934);ctx.fillStyle="#554737";ctx.textAlign="center";ctx.font="27px Georgia";ctx.fillText(side===-1?"KAIROS ARCHIVE":"KAIROS LIBRARY",384,125);ctx.font="48px Georgia";ctx.fillText(side===-1?"MEMORIA":"CONOSCENZA",384,235);for(let i=0;i<23;i++){ctx.fillStyle="#84735e";ctx.fillRect(108,340+i*22,520-(i%5)*24,2);}return new CanvasTexture(c);}
+ const paper=new MeshStandardMaterial({color:0x58728a,roughness:.83});
+ const cover=new MeshStandardMaterial({color:0x122840,roughness:.65});
+ function pageTexture(side){
+  const c=document.createElement("canvas");c.width=768;c.height=1024;
+  const ctx=c.getContext("2d");
+  const background=ctx.createLinearGradient(0,0,768,0);
+  background.addColorStop(0,"#081525");
+  background.addColorStop(.55,"#122a40");
+  background.addColorStop(1,"#081624");
+  ctx.fillStyle=background;ctx.fillRect(0,0,768,1024);
+  ctx.strokeStyle="#4297b66b";ctx.strokeRect(45,45,678,934);
+  ctx.font="25px monospace";ctx.textAlign="center";
+  ctx.fillStyle=PAGE_ACCENT;
+  ctx.fillText(side===-1?"KAIROS ARCHIVE":"KAIROS LIBRARY",384,125);
+  ctx.fillStyle=PAGE_INK;ctx.font="48px Georgia";
+  ctx.fillText(side===-1?"MEMORIA":"CONOSCENZA",384,235);
+  ctx.fillStyle="#629db361";
+  for(let i=0;i<23;i++)ctx.fillRect(108,340+i*22,520-(i%5)*24,2);
+  const texture=new CanvasTexture(c);texture.colorSpace="srgb";return texture;
+ }
  for(const side of [-1,1]){
   const leaf=new Group();leaf.rotation.y=side*.16;leaf.position.x=side*.87;volume.add(leaf);
   const binding=new Mesh(cube,cover);binding.scale.set(1.84,2.52,.13);binding.position.z=-.12;leaf.add(binding);
@@ -92,19 +125,25 @@ export function mountLibraryJourney(canvas){
   const c=document.createElement("canvas");c.width=1280;c.height=1760;
   const ctx=c.getContext("2d"),chapter=chapters[i];
   const grad=ctx.createLinearGradient(0,0,1280,0);
-  grad.addColorStop(0,left?"#ddd4bd":"#a99d85");grad.addColorStop(.12,"#e8dfcc");grad.addColorStop(.84,"#e5dbc6");grad.addColorStop(1,left?"#a99d85":"#c8bda5");
+  grad.addColorStop(0,left?"#11263b":"#07101c");
+  grad.addColorStop(.18,"#132a40");
+  grad.addColorStop(.79,"#0d2135");
+  grad.addColorStop(1,left?"#07101c":"#10253b");
   ctx.fillStyle=grad;ctx.fillRect(0,0,1280,1760);
-  for(let n=0;n<9000;n++){ctx.fillStyle=n%2?"#51442f0b":"#ffffff12";ctx.fillRect(rand()*1280,rand()*1760,1+rand()*2,1+rand()*3);}
-  ctx.fillStyle="#75674f";ctx.font="27px monospace";ctx.fillText("OXO STUDIO   /   KAIROS ARCHIVE",100,120);
-  ctx.strokeStyle="#82735a";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(100,155);ctx.lineTo(1180,155);ctx.stroke();
-  ctx.fillStyle="#2b3c42";ctx.font="italic 76px Georgia";ctx.fillText(left?["Catalogo","Inventario","Circolazione"][i]:"Il patrimonio",100,355);
-  ctx.font="32px Georgia";ctx.fillStyle="#665941";ctx.fillText(left?chapter.sub:"Descrizione e accesso",105,415);
-  if(left&&i===0){ctx.font="italic 94px Georgia";ctx.fillStyle="#263b40";ctx.fillText("I promessi sposi",100,605,1070);ctx.font="42px Georgia";ctx.fillText("Alessandro Manzoni",105,680);ctx.font="32px Georgia";ctx.fillText("Milano, 1840",105,748);}
-  else if(left){ctx.font="italic 52px Georgia";ctx.fillStyle="#263b40";ctx.fillText(i===1?"Ogni volume, al suo posto.":"Un libro, molti lettori.",100,600,1080);}
+  for(let n=0;n<9000;n++){ctx.fillStyle=n%2?"#02132320":"#d0edff10";ctx.fillRect(rand()*1280,rand()*1760,1+rand()*2,1+rand()*3);}
+  ctx.fillStyle=PAGE_ACCENT;ctx.font="27px monospace";ctx.fillText("OXO STUDIO   /   KAIROS ARCHIVE",100,120);
+  const rule=ctx.createLinearGradient(100,0,1180,0);
+  rule.addColorStop(0,PAGE_ACCENT);rule.addColorStop(1,"#65ccec20");
+  ctx.fillStyle=rule;ctx.fillRect(100,154,1080,3);
+  ctx.strokeStyle="#4cb7e83b";ctx.strokeRect(59,76,1162,1608);
+  ctx.fillStyle=PAGE_INK;ctx.font="italic 76px Georgia";ctx.fillText(left?["Catalogo","Inventario","Circolazione"][i]:"Il patrimonio",100,355);
+  ctx.font="32px Georgia";ctx.fillStyle="#a5c3da";ctx.fillText(left?chapter.sub:"Descrizione e accesso",105,415);
+  if(left&&i===0){ctx.font="italic 94px Georgia";ctx.fillStyle=PAGE_INK;ctx.fillText("I promessi sposi",100,605,1070);ctx.font="42px Georgia";ctx.fillText("Alessandro Manzoni",105,680);ctx.font="32px Georgia";ctx.fillText("Milano, 1840",105,748);}
+  else if(left){ctx.font="italic 52px Georgia";ctx.fillStyle=PAGE_INK;ctx.fillText(i===1?"Ogni volume, al suo posto.":"Un libro, molti lettori.",100,600,1080);}
   const rows=left?chapter.rows.slice(0,3):chapter.rows;
   const base=left?905:540,step=left?182:168;
-  rows.forEach(([label,value],j)=>{const y=base+j*step;ctx.fillStyle="#516c74";ctx.font="25px monospace";ctx.fillText(label,105,y);ctx.fillStyle="#26353b";ctx.font="40px Georgia";ctx.fillText(value,105,y+58,1060);ctx.strokeStyle="#97896c88";ctx.beginPath();ctx.moveTo(105,y+91);ctx.lineTo(1175,y+91);ctx.stroke();});
-  ctx.fillStyle="#76664e";ctx.font="25px monospace";ctx.fillText("ESEMPIO DIMOSTRATIVO",100,1660);ctx.textAlign="right";ctx.fillText("0"+(i*2+(left?1:2)),1180,1660);
+  rows.forEach(([label,value],j)=>{const y=base+j*step;ctx.fillStyle=PAGE_ACCENT;ctx.font="25px monospace";ctx.fillText(label,105,y);ctx.fillStyle=PAGE_INK;ctx.font="40px Georgia";ctx.fillText(value,105,y+58,1060);ctx.strokeStyle="#578eae74";ctx.beginPath();ctx.moveTo(105,y+91);ctx.lineTo(1175,y+91);ctx.stroke();});
+  ctx.fillStyle="#9fbed5";ctx.font="25px monospace";ctx.fillText("ESEMPIO DIMOSTRATIVO",100,1660);ctx.textAlign="right";ctx.fillText("0"+(i*2+(left?1:2)),1180,1660);
   const t=new CanvasTexture(c);t.colorSpace="srgb";return t;
  }
  function curvedPage(width,height,sign){
@@ -115,27 +154,30 @@ export function mountLibraryJourney(canvas){
  const featured=[];
  for(let i=0;i<3;i++){
   const group=new Group();scene.add(group);
-  const bindingMat=new MeshBasicMaterial({color:[0x223447,0x2d293c,0x203a3b][i]});
+  const bindingMat=new MeshBasicMaterial({color:[0x102946,0x14283e,0x113440][i]});
+  const bindingEdge=new LineBasicMaterial({color:CYAN,transparent:true,opacity:.4});
+  const coverLight=new MeshBasicMaterial({color:CYAN,transparent:true,opacity:.6,depthWrite:false});
   const body=new Mesh(cube,paper);body.scale.set(.84,1.18,.15);body.position.x=.42;group.add(body);
   const back=new Mesh(cube,bindingMat);back.scale.set(.9,1.24,.045);back.position.set(.42,0,-.10);group.add(back);
   const spine=new Mesh(cube,bindingMat);spine.scale.set(.065,1.24,.21);group.add(spine);
   const hinge=new Group();hinge.position.z=.09;group.add(hinge);
   const front=new Mesh(cube,bindingMat);front.position.x=.42;front.scale.set(.9,1.24,.045);hinge.add(front);
-  const trim=new Mesh(cube,lightMat);trim.scale.set(.68,.012,.008);trim.position.set(.42,.43,.027);front.add(trim);
+  const trim=new Mesh(cube,coverLight);
+  trim.scale.set(.68,.008,.004);trim.position.set(.42,.43,.024);hinge.add(trim);
   // A printed title page appears under the opening cover.
-  const face=new Mesh(curvedPage(.80,1.12,1),new MeshStandardMaterial({map:chapterTexture(i,false),side:DoubleSide,roughness:.92}));
+  const face=new Mesh(curvedPage(.80,1.12,1),new MeshStandardMaterial({map:chapterTexture(i,false),side:DoubleSide,roughness:.92,emissive:0x0b2132,emissiveIntensity:.3}));
   face.position.set(.42,0,.081);group.add(face);
-  const inner=new Mesh(curvedPage(.80,1.12,-1),new MeshStandardMaterial({map:chapterTexture(i,true),side:DoubleSide,roughness:.92}));inner.position.set(.42,0,-.029);inner.rotation.y=Math.PI;hinge.add(inner);
+  const inner=new Mesh(curvedPage(.80,1.12,-1),new MeshStandardMaterial({map:chapterTexture(i,true),side:DoubleSide,roughness:.92,emissive:0x0b2132,emissiveIntensity:.3}));inner.position.set(.42,0,-.029);inner.rotation.y=Math.PI;hinge.add(inner);
   // Fine page edges along the fore-edge and head of the bound volume.
   const pageLines=[];for(let n=0;n<24;n++){const z=-.07+n*.006;pageLines.push(.842,-.58,z,.842,.58,z,.02,.59,z,.84,.59,z);}
-  const pg=new BufferGeometry();pg.setAttribute("position",new Float32BufferAttribute(pageLines,3));group.add(new LineSegments(pg,new LineBasicMaterial({color:0x9a8d75,transparent:true,opacity:.65})));
-  for(const mesh of [body,back,spine,front]){const outline=new LineSegments(edgeGeometry,edgeMat);outline.scale.copy(mesh.scale);outline.position.copy(mesh.position);mesh.parent.add(outline);}
-  featured.push({group,hinge});
+  const pg=new BufferGeometry();pg.setAttribute("position",new Float32BufferAttribute(pageLines,3));group.add(new LineSegments(pg,new LineBasicMaterial({color:0x89c5dd,transparent:true,opacity:.58})));
+  for(const mesh of [body,back,spine,front]){const outline=new LineSegments(edgeGeometry,bindingEdge);outline.scale.copy(mesh.scale);outline.position.copy(mesh.position);mesh.parent.add(outline);}
+  featured.push({group,hinge,bindingEdge,coverLight});
  }
  const positions=[];for(let i=0;i<18000;i++){const side=rand()<.5?-1:1;positions.push(side*(.03+rand()*1.72),-1.18+rand()*2.36,.18+rand()*.05);}
  const cloudGeometry=new BufferGeometry();cloudGeometry.setAttribute("position",new Float32BufferAttribute(positions,3));
  const cloud=new Points(cloudGeometry,new PointsMaterial({color:0x9bdcff,size:.012,transparent:true,opacity:0,depthWrite:false}));volume.add(cloud);
- scene.add(new AmbientLight(0xb9cce7,1.65));const key=new DirectionalLight(0xffe6c1,2.2);key.position.set(-3,6,5);scene.add(key);
+ scene.add(new AmbientLight(0xb9d8f5,1.65));const key=new DirectionalLight(0xccefff,2.2);key.position.set(-3,6,5);scene.add(key);
  let progress=0,visible=true;
  const smooth=(a,b,t)=>MathUtils.smoothstep(t,a,b);
  function draw(){if(!visible)return;const enter=smooth(.07,.23,progress),walk=MathUtils.clamp((progress-.23)/.67,0,1),arrival=smooth(.89,1,progress);
@@ -152,15 +194,26 @@ export function mountLibraryJourney(canvas){
  const portrait=camera.aspect<.85,z=9-7*smooth(.17,.23,progress)-118*walk-(portrait?3:4)*arrival;
  camera.position.set(Math.sin(walk*Math.PI*5)*.09*Math.sin(walk*Math.PI),.48-.24*arrival,z);
  camera.lookAt(new Vector3(0,.42-.32*arrival,z-10));
- featured.forEach(({group,hinge},i)=>{
+ const focusX=portrait?0:Math.min(.65,Math.max(0,camera.aspect-1)*.52);
+ const bookScale=portrait?1.02:Math.max(1.02,Math.min(1.65,camera.aspect*1.03));
+ const guideReveal=smooth(.19,.28,progress)*(1-smooth(.83,.9,progress));
+ guideMat.opacity=.65*guideReveal;
+ for(const guide of guides){
+  guide.visible=guideReveal>0;
+  guide.position.z=z-5.8-2.2*walk;
+ }
+ featured.forEach(({group,hinge,bindingEdge,coverLight},i)=>{
   const start=[.245,.425,.605][i], end=[.475,.655,.835][i], side=i===1?-1:1;
   const pull=smooth(start,start+.052,progress),open=smooth(start+.035,start+.085,progress),release=smooth(end-.055,end,progress);
   group.visible=progress>start&&progress<end;
-  const x=side*3.05*(1-pull)+(portrait?0:.65)*pull+side*2.9*release;
+  const x=side*3.05*(1-pull)+focusX*pull+side*2.9*release;
   group.position.set(x,(portrait?.48:.45)+.25*(1-pull)+.35*release,z-(portrait?3.5:3.1)-1.6*(1-pull)-2*release);
   group.rotation.set(-.16+.10*open,side*Math.PI*.48*(1-pull)+.04*pull+side*.8*release,side*.12*(1-pull));
-  group.scale.setScalar((portrait?1.02:1.65)*(1-.55*release));
+  group.scale.setScalar(bookScale*(1-.55*release));
   hinge.rotation.y=-Math.PI*.96*open*(1-release);
+  const activation=Math.sin(open*Math.PI)*(1-release);
+  bindingEdge.opacity=.44+.44*activation;
+  coverLight.opacity=.52+.44*activation;
  });
  renderer.render(scene,camera);}
  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,w<768?1.15:1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?62:46;camera.updateProjectionMatrix();draw();}
