@@ -156,3 +156,18 @@
  .museum-z-journey[data-phase=statue] .museum-z-captions{bottom:7%}
 }
 @media(max-height:550px) and (max-width:767px){.museum-z-stage p{display:none}.museum-z-panels{height:38svh}.museum-z-journey[data-phase=records] .museum-z-captions{bottom:calc(38svh + 60px)}}
+
+/* Continuous exhibition finale, with the artwork framed as the primary subject. */
+.museum-z-journey{--museum-finale:0}
+.museum-z-scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 57% 43%,#8bd9ed15,transparent 58%),radial-gradient(ellipse at center,transparent 40%,#0306098c 100%);opacity:var(--museum-finale)}
+.museum-z-exit-veil{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;background:#020203}
+.museum-z-journey[data-journey-active=true] .museum-z-credit{background:#020203;border-top:0;padding:16px 5vw 25px;color:#91a5b2}
+.museum-z-journey[data-phase=statue] .museum-z-overlay{background:linear-gradient(90deg,rgba(5,8,12,.54),transparent 35%)}
+.museum-z-journey[data-phase=statue] .museum-z-stage:last-child h2{font-size:clamp(2rem,4vw,5rem);letter-spacing:-.07em}
+.museum-z-journey[data-phase=statue] .museum-z-stage:last-child p{color:#d8e6ed}
+@media(min-width:768px){.museum-z-journey[data-phase=statue] .museum-z-captions{width:30%;top:36%}}
+@media(max-width:767px){
+ .museum-z-scene::after{background:radial-gradient(ellipse at 50% 42%,#8bd9ed12,transparent 58%),radial-gradient(ellipse at center,transparent 50%,#03060955 100%)}
+ .museum-z-journey[data-phase=statue] .museum-z-overlay{background:linear-gradient(180deg,#05080c66,transparent 22%,transparent 68%,#05080cc9)}
+ .museum-z-journey[data-phase=statue] .museum-z-stage:last-child h2{font-size:clamp(23px,7vw,40px)}
+}
