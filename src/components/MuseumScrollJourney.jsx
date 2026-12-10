@@ -60,11 +60,14 @@ export default function MuseumScrollJourney({children}){
      .to(panels[1],{autoAlpha:0,z:70,y:-12,scale:1.025,duration:.055,ease:"sine.inOut"},.625).to(panels[2],{autoAlpha:1,z:0,y:0,scale:1,duration:.08,ease:"sine.inOut"},.66)
      .fromTo(scan,{top:"8%"},{top:"88%",duration:.10},.70)
      .to(panels[2],{autoAlpha:0,z:70,y:-12,scale:1.025,duration:.07,ease:"sine.inOut"},.795);
-   tl.to(section.querySelector(".museum-z-exit-veil"),{opacity:1,duration:.075,ease:"sine.inOut"},.925)
-     .to([stages[4],section.querySelector(".museum-z-bottom"),section.querySelector(".museum-z-top")],{autoAlpha:0,y:-16,duration:.06,ease:"sine.inOut"},.935);
+   // Keep the David visible until the pin releases. Dissolve only as the
+   // following section physically enters the screen, never into a blank frame.
    const next=section.nextElementSibling;
    if(next?.id==="museum-destinatari") {
-    gsap.fromTo(next,{"--museum-entry":0},{"--museum-entry":1,ease:"none",scrollTrigger:{trigger:next,start:"top bottom",end:"top 30%",scrub:true}});
+    const exit=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:next,start:"top bottom",end:"top top",scrub:true,invalidateOnRefresh:true}});
+    exit.to(section.querySelector(".museum-z-exit-veil"),{opacity:1,duration:1},0)
+      .to([stages[4],section.querySelector(".museum-z-bottom"),section.querySelector(".museum-z-top")],{opacity:0,duration:.85},0)
+      .fromTo(next,{"--museum-entry":0},{"--museum-entry":1,duration:.65},0);
    }
    return()=>{section.style.removeProperty("--museum-finale");disposed=true;scene?.dispose();delete section.dataset.journeyActive;delete section.dataset.sceneReady;delete section.dataset.phase;};
   });
@@ -80,6 +83,6 @@ export default function MuseumScrollJourney({children}){
   </div>
   </div>
   <div className="museum-z-static"><p className="museum-z-kicker">01—05 / PERCORSO MUSEALE</p><h2>DAL MUSEO<br/>AL FASCICOLO.</h2><p>Identificazione dell’opera, scheda CEI, documentazione e trascrizione.</p><Panels/></div>
-  <div className="museum-z-bridge" aria-hidden="true"/>
+
  </section>;
 }
