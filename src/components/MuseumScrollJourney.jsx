@@ -26,20 +26,18 @@ function Panels(){
   <div className="museum-z-panel museum-z-extract"><header>DOCUMENTAZIONE STORICA <span>OCR / HTR</span></header><div className="museum-z-extract-grid"><div><small>01 / TRASCRIZIONE</small><p className="museum-z-extracted-text">Si registra la presenza di una statua in marmo nella sala espositiva. Si richiede un controllo dello stato conservativo.</p><span className="museum-z-review">DA REVISIONARE</span></div><div className="museum-z-paper"><small>02 / DOCUMENTO ORIGINALE</small><p>Registro delle opere</p><p>Si registra la presenza di una statua in marmo nella sala espositiva.</p><p>Si richiede un controllo dello stato conservativo.</p><i className="museum-z-scanline"/></div></div><footer>SIMULAZIONE / TESTO MODIFICABILE NEL SOFTWARE</footer></div>
  </>;
 }
-export default function MuseumScrollJourney({children}){
+export default function MuseumScrollJourney(){
  const root=useRef(null);
  useLayoutEffect(()=>{
   const section=root.current, viewport=section.querySelector(".museum-z-viewport"), canvas=section.querySelector("canvas");
-  const hero=section.querySelector(".museum-opening");
-  const heroHeading=hero.querySelector(".portfolio-hero-heading"), heroCopy=hero.querySelector(".portfolio-hero-copy"), heroFooter=hero.querySelector(".portfolio-hero-footer"), heroScene=hero.querySelector(".portfolio-hero-scene");
   const stages=Array.from(section.querySelectorAll(".museum-z-stage")), panels=Array.from(section.querySelectorAll(".museum-z-viewport .museum-z-panel"));
   const progress=section.querySelector(".museum-z-progress i"), cards=section.querySelectorAll(".museum-z-viewport .museum-z-doc"), scan=section.querySelector(".museum-z-viewport .museum-z-scanline");
   const media=gsap.matchMedia();
   media.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)",()=>{
    let disposed=false, scene, current=0, tl;
    section.dataset.journeyActive="true";
-   gsap.set(viewport,{autoAlpha:0});
-   gsap.set(stages,{autoAlpha:0,y:18});gsap.set(stages[0],{autoAlpha:0,y:0});
+
+   gsap.set(stages,{autoAlpha:0,y:18});gsap.set(stages[0],{autoAlpha:1,y:0});
    gsap.set(panels,{autoAlpha:0,z:-160,y:30});gsap.set(cards,{opacity:.2,y:12});
    import("./museumJourneyScene.js").then(({mountMuseumJourney})=>{
     if(disposed)return;
@@ -47,25 +45,22 @@ export default function MuseumScrollJourney({children}){
     catch{section.dataset.sceneReady="false";}
    }).catch(()=>{if(!disposed)section.dataset.sceneReady="false";});
    const state={progress:0};
-   tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:section,start:"top top",end:()=>"+="+Math.round(window.innerHeight*5.2),pin:section.querySelector(".museum-z-pinned"),scrub:.85,anticipatePin:1,invalidateOnRefresh:true}});
+   tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:section,start:"top top",end:()=>"+="+Math.round(window.innerHeight*4.8),pin:viewport,scrub:1.05,anticipatePin:1,invalidateOnRefresh:true}});
    tl.to(state,{progress:1,duration:1,onUpdate:()=>{current=state.progress;scene?.update(current);}},0).to(progress,{scaleX:1,duration:1},0);
-   tl.to([heroHeading,heroCopy,heroFooter],{autoAlpha:0,y:-30,duration:.10},0).to(heroScene,{scale:1.55,xPercent:-25,duration:.14,transformOrigin:"50% 50%"},0).to(viewport,{autoAlpha:1,duration:.09},.07).to(hero,{autoAlpha:0,duration:.07},.10).to(stages[0],{autoAlpha:1,y:0,duration:.05},.10);
-   [0.19,.40,.61,.80].forEach((at,i)=>{tl.to(stages[i],{autoAlpha:0,y:-16,duration:.045},at-.045).to(stages[i+1],{autoAlpha:1,y:0,duration:.055},at);});
-   tl.to(panels[0],{autoAlpha:1,z:0,y:0,duration:.09},.44).to(panels[0],{autoAlpha:0,z:100,duration:.055},.56)
-     .to(panels[1],{autoAlpha:1,z:0,y:0,duration:.07},.62).to(cards,{opacity:1,y:0,duration:.06,stagger:.013},.65)
-     .to(panels[1],{autoAlpha:0,z:100,duration:.045},.755).to(panels[2],{autoAlpha:1,z:0,y:0,duration:.07},.81)
+   [.22,.46,.66,.83].forEach((at,i)=>{tl.to(stages[i],{autoAlpha:0,y:-16,duration:.045},at-.045).to(stages[i+1],{autoAlpha:1,y:0,duration:.055},at);});
+   tl.to(panels[0],{autoAlpha:1,z:0,y:0,duration:.09},.48).to(panels[0],{autoAlpha:0,z:100,duration:.055},.60)
+     .to(panels[1],{autoAlpha:1,z:0,y:0,duration:.07},.67).to(cards,{opacity:1,y:0,duration:.06,stagger:.013},.69)
+     .to(panels[1],{autoAlpha:0,z:100,duration:.045},.78).to(panels[2],{autoAlpha:1,z:0,y:0,duration:.07},.84)
      .fromTo(scan,{top:"8%"},{top:"88%",duration:.12},.88);
    return()=>{disposed=true;scene?.dispose();delete section.dataset.journeyActive;delete section.dataset.sceneReady;};
   });
   return()=>media.revert();
  },[]);
  return <section ref={root} id="museum-journey" className="museum-z-journey" aria-label="Percorso museale e fascicolo digitale">
-  <div className="museum-z-pinned">{children}
   <div className="museum-z-viewport">
    <div className="museum-z-scene" aria-hidden="true"><canvas className="museum-z-canvas"/><div className="museum-z-fallback"><svg viewBox="0 0 300 400"><path d="M25 350H275M50 350V140H250V350M35 140L150 55L265 140Z M85 140V350M125 140V350M175 140V350M215 140V350" fill="none" stroke="#718a9f"/></svg></div></div>
    <div className="museum-z-overlay"><div className="museum-z-top"><span>OXO STUDIO / KAIROS ARCHIVE</span><span>VIRTUAL MUSEUM / 01—05</span></div><div className="museum-z-captions">{phases.map(([label,a,b,copy])=><div key={label} className="museum-z-stage"><small>{label}</small><h2>{a}<br/>{b}</h2><p>{copy}</p></div>)}</div><div className="museum-z-bottom"><span>SCORRI / ASSE Z ↓</span><div className="museum-z-progress"><i/></div><span>CEI / DOCUMENTI / ESTRAZIONE</span></div></div>
    <div className="museum-z-panels"><Panels/></div>
-  </div>
   </div>
   <div className="museum-z-static"><p className="museum-z-kicker">01—05 / PERCORSO MUSEALE</p><h2>DAL MUSEO<br/>AL FASCICOLO.</h2><p>Identificazione dell’opera, scheda CEI, documentazione e trascrizione.</p><Panels/></div>
   <p className="museum-z-credit">Statua procedurale e fascicolo dimostrativi: non costituiscono un rilievo reale o una scheda CEI validata. L’estrazione è illustrativa.</p>
