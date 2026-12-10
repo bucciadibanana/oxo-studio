@@ -448,6 +448,7 @@ useLayoutEffect(() => {
     // Transizioni delle sezioni esterne.
     page.querySelectorAll('[data-cinematic-block]').forEach(el=>{
       if(
+        el.closest('[data-museum-handoff]') ||
         interfaceRef.current?.contains(el) ||
         finalRef.current?.contains(el) ||
         el.parentElement?.closest('[data-cinematic-block]')
@@ -1694,7 +1695,7 @@ useLayoutEffect(() => {
             PER CHI
         ====================================================== */}
         <section
-          ref={usersRef} id="museum-destinatari"
+          ref={usersRef} id="museum-destinatari" data-museum-handoff
           className="portfolio-editorial-section museum-editorial kairos-section-shell relative overflow-hidden px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
           <PortfolioSectionField />
@@ -1718,7 +1719,7 @@ useLayoutEffect(() => {
               <PortfolioSectionTitle lines={["PER CHI", "È PENSATO."]} />
             </div>
 
-            <p data-text-reveal="lines" className="avant-legato-font max-w-[620px] text-xl leading-snug text-gray-300 md:text-3xl">
+            <p data-museum-handoff-copy className="avant-legato-font max-w-[620px] text-xl leading-snug text-gray-300 md:text-3xl">
               Un ambiente di lavoro per musei ecclesiastici e statali, sedi conservatrici ed enti coinvolti nella documentazione del patrimonio.
             </p>
           </div>
