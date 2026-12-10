@@ -130,7 +130,13 @@ export function mountLibraryJourney(canvas){
   const pageLines=[];for(let n=0;n<24;n++){const z=-.07+n*.006;pageLines.push(.842,-.58,z,.842,.58,z,.02,.59,z,.84,.59,z);}
   const pg=new BufferGeometry();pg.setAttribute("position",new Float32BufferAttribute(pageLines,3));group.add(new LineSegments(pg,new LineBasicMaterial({color:0x9a8d75,transparent:true,opacity:.65})));
   for(const mesh of [body,back,spine,front]){const outline=new LineSegments(edgeGeometry,edgeMat);outline.scale.copy(mesh.scale);outline.position.copy(mesh.position);mesh.parent.add(outline);}
-  featured.push({group,hinge});
+  const scanner=new Mesh(new PlaneGeometry(1.72,.016),new MeshBasicMaterial({color:0xb9f6ff,transparent:true,opacity:0,depthWrite:false,side:DoubleSide}));
+  scanner.position.set(0,.55,.18);group.add(scanner);
+  const trailPositions=new Float32Array(480*3),origins=new Float32Array(480*3);
+  for(let n=0;n<480;n++){origins[n*3]=(rand()-.5)*1.5;origins[n*3+1]=(rand()-.5)*1.1;origins[n*3+2]=.2+rand()*.05;}
+  const trailGeo=new BufferGeometry();trailGeo.setAttribute("position",new Float32BufferAttribute(trailPositions,3));
+  const trail=new Points(trailGeo,new PointsMaterial({color:0x9eeaff,size:.018,transparent:true,opacity:0,depthWrite:false}));group.add(trail);
+  featured.push({group,hinge,scanner,trail,origins});
  }
  const positions=[];for(let i=0;i<18000;i++){const side=rand()<.5?-1:1;positions.push(side*(.03+rand()*1.72),-1.18+rand()*2.36,.18+rand()*.05);}
  const cloudGeometry=new BufferGeometry();cloudGeometry.setAttribute("position",new Float32BufferAttribute(positions,3));
@@ -153,17 +159,25 @@ export function mountLibraryJourney(canvas){
  const portrait=camera.aspect<.85,z=9-7*smooth(.17,.23,progress)-118*walk-(portrait?3:4)*arrival;
  camera.position.set(Math.sin(walk*Math.PI*5)*.09*Math.sin(walk*Math.PI),.48-.24*arrival,z);
  camera.lookAt(new Vector3(0,.42-.32*arrival,z-10));
- featured.forEach(({group,hinge},i)=>{
-  const start=[.245,.425,.605][i],end=[.475,.655,.835][i],side=i===1?-1:1;
-  const pull=smooth(start,start+.065,progress),release=smooth(end-.045,end,progress);
+ featured.forEach(({group,hinge,scanner,trail,origins},i)=>{
+  const start=[.245,.425,.605][i],end=start+.22,side=i===1?-1:1;
+  const pull=smooth(start,start+.045,progress),open=smooth(start+.034,start+.068,progress);
+  const scan=MathUtils.clamp((progress-start-.068)/.035,0,1);
+  const transfer=smooth(start+.085,start+.126,progress),release=smooth(end-.04,end,progress);
   const reach=pull*(1-release);
   group.visible=progress>start&&progress<end;
   const fit=Math.min(1,camera.aspect/.58);
-  const target=portrait?-.34:-1.55;
-  group.position.set(MathUtils.lerp(side*3.02,target,reach),portrait?1.18:.45,z-MathUtils.lerp(5.2,3.8,reach));
+  const target=portrait?0:-.95;
+  group.position.set(MathUtils.lerp(side*3.02,target,reach)-(portrait?0:.55)*transfer*reach,portrait?1.12:.45,z-MathUtils.lerp(5.2,3.8,reach));
   group.rotation.set(-.04,side*Math.PI*.48*(1-reach)-.12*reach,0);
-  group.scale.setScalar(MathUtils.lerp(.46,portrait?.75*fit:1.04,reach));
-  hinge.rotation.y=0;
+  group.scale.setScalar(MathUtils.lerp(.46,portrait?.88*fit:1.18,reach)*(1-.18*transfer*reach));
+  hinge.rotation.y=-Math.PI*.94*open*(1-release);
+  scanner.position.y=.55-1.10*scan;
+  scanner.material.opacity=Math.sin(Math.PI*scan)*.95*(1-release);
+  trail.material.opacity=Math.sin(Math.PI*transfer)*.9;
+  const attr=trail.geometry.getAttribute("position");
+  for(let n=0;n<480;n++){const k=n*3;attr.setXYZ(n,origins[k]+transfer*(portrait?0:3.1),origins[k+1]-transfer*(portrait?1.8:0),origins[k+2]+transfer*.4);}
+  attr.needsUpdate=true;trail.frustumCulled=false;
  });
  renderer.render(scene,camera);}
  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,w<768?1.4:1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?62:46;camera.updateProjectionMatrix();draw();}
