@@ -7,7 +7,9 @@
  * Fotografie di riferimento: non attestano dotazioni o attività di OXO.
  */
 import { StudioCurtains, StudioPortals, StudioProgress } from "../../components/StudioHeroScene.jsx";
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import SeoMetaTags from '../../components/SeoMetaTags';
+import '../../styles/avant-legato.css';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -422,6 +424,7 @@ function useSezioniScultoreo(ref, fullWidth) {
  * fullWidth=false: disattiva l'espansione fuori dal contenitore del genitore.
  */
 export default function Scultoreo({ embedded = true, fullWidth = true }) {
+  const [activeMethod, setActiveMethod] = useState(0);
   const pageRef = useRef(null);
   const heroRef = useRef(null);
   useSezioniScultoreo(pageRef, fullWidth);
@@ -437,34 +440,33 @@ export default function Scultoreo({ embedded = true, fullWidth = true }) {
       className={`oxo-scultoreo${fullWidth ? ' osc-full-width' : ''}`}
       aria-labelledby="scultoreo-titolo"
     >
+      <SeoMetaTags title="Restauro | Software per restauratori | OXO Studio" description="Software per la tracciabilità delle analisi non invasive, fascicoli conservativi, campagne diagnostiche e documentazione del restauro." />
       <style>{SCULTOREO_CSS}</style>
 
-      <section ref={heroRef} className="osc-hero" aria-label="Studio e conservazione delle sculture">
+      <section ref={heroRef} className="osc-hero" aria-label="Software per restauratori e conservazione">
         <div className="osc-light" aria-hidden="true" />
         <StudioCurtains prefix="osc" />
 
         <div className="osc-copy">
-          <p className="osc-enter osc-eyebrow">OXO STUDIO / ARTE</p>
-          <Heading className="osc-title" id="scultoreo-titolo" aria-label="Arte. Studio e conservazione.">
+          <p className="osc-enter osc-eyebrow">OXO STUDIO / RESTAURO / KAIROS</p>
+          <Heading className="osc-title" id="scultoreo-titolo" aria-label="Restauro. Diagnostica e tracciabilità.">
             <span className="osc-word" aria-hidden="true">
-              <span className="osc-outline">FORMA.</span>
+              <span className="osc-outline">RESTAURO</span>
               {[0, 1, 2].map((n) => (
                 <span
                   key={n}
                   className="osc-slice"
                   style={{ clipPath: `inset(${n * 33.333}% 0 ${(2 - n) * 33.333}% 0)` }}
-                >FORMA.</span>
+                >RESTAURO</span>
               ))}
             </span>
-            <span className="osc-enter osc-subtitle" aria-hidden="true">STUDIO E<br />CONSERVAZIONE.</span>
+            <span className="osc-enter osc-subtitle" aria-hidden="true">DIAGNOSTICA E<br />TRACCIABILITÀ.</span>
           </Heading>
           <p className="osc-enter osc-description">
-            Scanner, luce e analisi dei materiali per documentare le sculture
-            e seguirne lo stato nel tempo. Un percorso di studio al fianco
-            di conservatori e restauratori.
+            Un ambiente digitale progettato per restauratori e laboratori: collega ogni analisi non invasiva all’opera, alla zona esaminata, alla campagna diagnostica e alla storia degli interventi.
           </p>
-          <a className="osc-enter osc-link" href="#scultoreo-strumenti">
-            Esplora gli strumenti <span aria-hidden="true">↗</span>
+          <a className="osc-enter osc-link" href="#restauro-software">
+            Esplora il software <span aria-hidden="true">↗</span>
           </a>
         </div>
 
@@ -483,14 +485,52 @@ export default function Scultoreo({ embedded = true, fullWidth = true }) {
               ))}
             </div>
           </div>
-          <p className="osc-scene-note">SCANSIONE / OSSERVAZIONE / CONSERVAZIONE</p>
+          <p className="osc-scene-note">ACQUISIZIONE / RISCONTRO / STORIA CONSERVATIVA</p>
         </div>
 
         <div className="osc-footer">
-          <p>ARTE · STUDIO · CURA DELLE OPERE</p>
+          <p>RESTAURO · DIAGNOSTICA · TRACCIABILITÀ</p>
           <span>SCORRI PER ESPLORARE ↓</span>
           <StudioProgress prefix="osc" />
         </div>
+      </section>
+
+      <section id="restauro-software" className="osc-care restauro-software" aria-labelledby="restauro-software-title">
+        <p className="osc-eyebrow" data-osc-reveal>01 / SOFTWARE PER RESTAURATORI</p>
+        <h2 id="restauro-software-title" data-osc-reveal>OGNI ANALISI.<br /><span>UNA PROVENIENZA.</span></h2>
+        <p className="osc-care-lead">Una proposta di ambiente di lavoro per ricondurre dati, immagini, spettri e relazioni alla stessa opera, senza perdere il contesto scientifico della misura.</p>
+        <div className="restauro-demo">
+          <div className="restauro-demo-head"><span>FASCICOLO DIGITALE / ESEMPIO</span><span>DEMO CONCETTUALE</span></div>
+          <div className="restauro-demo-grid">
+            <div className="restauro-methods" role="group" aria-label="Tecniche diagnostiche">
+              {['Fluorescenza UV', 'Riflettografia IR', 'XRF', 'Termografia', 'Raman / FTIR'].map((method, index) => (
+                <button type="button" key={method} aria-pressed={activeMethod === index} onClick={() => setActiveMethod(index)}><small>0{index+1}</small>{method}<span>↗</span></button>
+              ))}
+            </div>
+            <div className="restauro-map" aria-hidden="true">
+              <svg viewBox="0 0 360 270" fill="none">
+                <path d="M92 232V44H268V232Z M106 218V58H254V218Z" stroke="#718496" />
+                <path d="M120 198Q120 100 180 75Q240 100 240 198Z M132 186Q180 140 228 186 M180 75V198" stroke="#91a8ba" />
+                {[0,1,2,3,4].map((n)=><g key={n}><circle cx={138+n*21} cy={105+(n%3)*36} r={n===activeMethod?14:7} stroke={n===activeMethod?"#35d8ff":"#718496"} fill={n===activeMethod?"#35d8ff30":"#101922"}/><circle cx={138+n*21} cy={105+(n%3)*36} r="2" fill="#35d8ff"/></g>)}
+                <path d="M20 24H340M20 246H340M35 10V260M325 10V260" stroke="#718496" strokeDasharray="3 7" opacity=".5"/>
+              </svg>
+              <span>MAPPA DI RIFERIMENTO / ZONA 0{activeMethod+1}</span>
+            </div>
+            <div className="restauro-record" aria-live="polite">
+              <small>RECORD DIAGNOSTICO / SIMULAZIONE</small>
+              <h3>{['Fluorescenza UV','Riflettografia IR','Fluorescenza X (XRF)','Termografia','Spettroscopia Raman / FTIR'][activeMethod]}</h3>
+              <dl>{[['Opera','Bene dimostrativo'],['Campagna','Diagnostica iniziale'],['Zona','0'+(activeMethod+1)],['Dato originale',['Immagine UV','Immagine IR','Spettro XRF','Termogramma','Spettro'][activeMethod]],['Metadati','Data, operatore, strumento, parametri'],['Validazione','Interpretazione del professionista']].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+            </div>
+          </div>
+        </div>
+        <div className="osc-care-columns">
+          {[
+            ['Identità del bene','Anagrafica, materiali, tecnica, ubicazione e documentazione storica in un fascicolo di riferimento.'],
+            ['Provenienza delle analisi','Campagna, data, operatore, strumentazione, parametri, punto o area di misura e file originali.'],
+            ['Storia del restauro','Osservazioni, ipotesi distinte dai risultati, interventi, fotografie prima/durante/dopo e controlli successivi.']
+          ].map(([title,copy],index)=><div key={title} data-osc-reveal><span className="osc-step-number">0{index+1}</span><h4>{title}</h4><p>{copy}</p></div>)}
+        </div>
+        <p className="osc-care-note">Interfaccia illustrativa delle funzionalità proposte, non una piattaforma diagnostica operativa. Il software organizza le evidenze e non sostituisce le analisi strumentali o la valutazione del restauratore. Raman e FTIR sono non invasivi solo nelle modalità appropriate.</p>
       </section>
 
       <p className="osc-reference">
@@ -525,7 +565,7 @@ export default function Scultoreo({ embedded = true, fullWidth = true }) {
               </header>
               <div className="osc-story-copy" data-osc-copy>
                 <p>{item.testo}</p>
-                <h4>Per la cura dell’opera</h4>
+                <h4>Collegamento alla storia conservativa</h4>
                 <p>{item.cura}</p>
                 <details className="osc-limits">
                   <summary>Criteri di interpretazione</summary>
@@ -550,11 +590,10 @@ export default function Scultoreo({ embedded = true, fullWidth = true }) {
         <span className="osc-care-ghost" aria-hidden="true">CONSERVARE.</span>
         <p className="osc-eyebrow" data-osc-reveal>CONSERVAZIONE PREVENTIVA / MANUTENZIONE PROGRAMMATA</p>
         <CareHeading id="scultoreo-cura" data-osc-reveal>
-          NON SOLO ACQUISIRE.<br /><span>TORNARE A OSSERVARE.</span>
+          NON SOLO ANALIZZARE.<br /><span>RENDERE OGNI DATO RINTRACCIABILE.</span>
         </CareHeading>
         <p className="osc-care-lead" data-osc-reveal>
-          Lo studio dei materiali e la storia conservativa guidano il programma dei controlli.
-          Frequenza e priorità dipendono dal bene, dalla sua collocazione e dai rischi rilevati.
+          Il fascicolo digitale è progettato per mantenere la relazione fra stato iniziale, campagne diagnostiche, valutazioni del restauratore, interventi e controlli successivi. La responsabilità interpretativa resta al professionista.
         </p>
         <div className="osc-care-columns">
           {CONTROLLI.map(([title, text], index) => (
@@ -572,7 +611,7 @@ export default function Scultoreo({ embedded = true, fullWidth = true }) {
           La scelta di una tecnica non equivale alla sua disponibilità già operativa presso OXO.
         </p>
         <Link to="/contatti" className="osc-contact">
-          Parliamo della tua opera <span aria-hidden="true">↗</span>
+          Richiedi una presentazione <span aria-hidden="true">↗</span>
         </Link>
       </section>
     </Root>
@@ -787,5 +826,31 @@ const SCULTOREO_CSS = String.raw`
   .oxo-scultoreo .osc-slice{will-change:auto}
   .oxo-scultoreo .osc-curtains,.oxo-scultoreo .osc-light{display:none}
 }
+
+
+/* Restauro: preserve the OXO type system and keep the full title visible. */
+.oxo-scultoreo .osc-copy{container-type:inline-size}
+.oxo-scultoreo .osc-word{font-family:var(--oxo-avant-font,inherit);font-size:clamp(2rem,7vw,10rem);overflow:visible}
+.oxo-scultoreo .osc-word span{font-family:inherit}
+@supports(font-size:1cqi){.oxo-scultoreo .osc-word{font-size:min(clamp(2rem,10vw,10rem),14cqi)}}
+.restauro-software{scroll-margin-top:70px}
+.restauro-demo{margin:40px 0;border:1px solid #71849655;background:#0a1119}
+.restauro-demo-head{display:flex;justify-content:space-between;gap:12px;padding:18px;border-bottom:1px solid #71849655;font:11px/1.5 monospace;color:#76d9ed}
+.restauro-demo-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.15fr) minmax(0,1.1fr)}
+.restauro-methods{display:flex;flex-direction:column;border-right:1px solid #71849655}
+.restauro-methods button{display:flex;align-items:center;gap:10px;text-align:left;min-height:60px;padding:14px;background:transparent;color:#c9cbd4;border:0;border-bottom:1px solid #71849633;cursor:pointer;font-size:13px}
+.restauro-methods button span{margin-left:auto}
+.restauro-methods button[aria-pressed=true]{color:#35d8ff;background:#35d8ff13;border-left:2px solid #35d8ff}
+.restauro-methods button:focus-visible{outline:2px solid #35d8ff;outline-offset:-3px}
+.restauro-map{display:grid;place-items:center;align-content:center;padding:20px;min-width:0;background:radial-gradient(ellipse,#243948,#0a1119)}
+.restauro-map svg{width:100%;max-width:420px}
+.restauro-map span,.restauro-record small{font:10px/1.5 monospace;color:#76d9ed}
+.restauro-record{padding:22px;border-left:1px solid #71849655;min-width:0}
+.oxo-scultoreo .restauro-record h3{font-size:clamp(18px,2vw,28px);line-height:1.15;margin:12px 0}
+.restauro-record dl{margin:0}
+.restauro-record dl div{display:grid;gap:2px;padding:9px 0;border-top:1px solid #71849633}
+.restauro-record dt{color:#92a8b8;font-size:10px;text-transform:uppercase}
+.restauro-record dd{margin:0;color:#e3e7ed;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:850px){.restauro-demo-grid{grid-template-columns:1fr}.restauro-methods{border:0}.restauro-record{border:0;border-top:1px solid #71849655}}
 
 `;
