@@ -65,15 +65,15 @@ const CAPABILITIES = [
   {
     "id": "04",
     "code": "ARTE_4",
-    "title": "ARTE",
-    "eyebrow": "SCULTURE / RILIEVI / CONSERVAZIONE",
-    "copy": "Documentazione e studio delle opere d’arte: sculture, dipinti, rilievi e scansioni 3D, analisi diagnostiche non invasive delle superfici pittoriche e organizzazione della storia conservativa. Schede, fotografie, modelli tridimensionali, dati diagnostici e relazioni per la conoscenza, la conservazione e il monitoraggio nel tempo.",
-    "link": "/portfolio/arte",
+    "title": "RESTAURO",
+    "eyebrow": "DIAGNOSTICA / TRACCIABILITÀ / CONSERVAZIONE",
+    "copy": "Software progettato per restauratori e laboratori: tracciabilità delle analisi non invasive, campagne diagnostiche, localizzazione delle misure, dati originali e fascicoli conservativi. Ogni evidenza viene ricondotta all’opera e alla storia degli interventi.",
+    "link": "/portfolio/restauro",
     "accent": "#ff4fd8",
     "soft": "#ff4fd829",
     "tags": [
-      "SCULTURE",
-      "RILIEVI",
+      "DIAGNOSTICA",
+      "TRACCIABILITÀ",
       "CONSERVAZIONE"
     ],
     "background": "radial-gradient(circle at 78% 22%, #ff4fd829, transparent 40%), linear-gradient(145deg,#07141c,#050507)"
@@ -160,22 +160,22 @@ const PROJECTS = [
   {
     "id": "03",
     "code": "ARTE_4",
-    "title": "ARTE",
-    "eyebrow": "SCULTURE / RILIEVI / CONSERVAZIONE",
-    "copy": "Documentazione e studio delle opere d’arte: sculture, dipinti, rilievi e scansioni 3D, analisi diagnostiche non invasive delle superfici pittoriche e organizzazione della storia conservativa. Schede, fotografie, modelli tridimensionali, dati diagnostici e relazioni per la conoscenza, la conservazione e il monitoraggio nel tempo.",
-    "link": "/portfolio/arte",
+    "title": "RESTAURO",
+    "eyebrow": "DIAGNOSTICA / TRACCIABILITÀ / CONSERVAZIONE",
+    "copy": "Software progettato per restauratori e laboratori: tracciabilità delle analisi non invasive, campagne diagnostiche, localizzazione delle misure, dati originali e fascicoli conservativi. Ogni evidenza viene ricondotta all’opera e alla storia degli interventi.",
+    "link": "/portfolio/restauro",
     "accent": "#ff4fd8",
     "soft": "#ff4fd829",
     "tags": [
-      "SCULTURE",
-      "RILIEVI",
+      "DIAGNOSTICA",
+      "TRACCIABILITÀ",
       "CONSERVAZIONE"
     ],
     "background": "radial-gradient(circle at 78% 22%, #ff4fd829, transparent 40%), linear-gradient(145deg,#07141c,#050507)",
-    "category": "SCULTURE / RILIEVI / CONSERVAZIONE",
-    "statement": "LA FORMA NEL TEMPO.",
-    "description": "Documentazione e studio delle opere d’arte: sculture, dipinti, rilievi e scansioni 3D, analisi diagnostiche non invasive delle superfici pittoriche e organizzazione della storia conservativa. Schede, fotografie, modelli tridimensionali, dati diagnostici e relazioni per la conoscenza, la conservazione e il monitoraggio nel tempo.",
-    "meta": "SCULTURE / RILIEVI / CONSERVAZIONE",
+    "category": "DIAGNOSTICA / TRACCIABILITÀ / CONSERVAZIONE",
+    "statement": "OGNI ANALISI, UNA PROVENIENZA.",
+    "description": "Software progettato per restauratori e laboratori: tracciabilità delle analisi non invasive, campagne diagnostiche, localizzazione delle misure, dati originali e fascicoli conservativi. Ogni evidenza viene ricondotta all’opera e alla storia degli interventi.",
+    "meta": "DIAGNOSTICA / TRACCIABILITÀ / CONSERVAZIONE",
     "video": null,
     "accentSoft": "#ff4fd829",
     "objectPosition": "center center",
@@ -183,11 +183,11 @@ const PROJECTS = [
     "specs": [
       [
         "AMBITO",
-        "ARTE"
+        "RESTAURO"
       ],
       [
         "ATTIVITÀ",
-        "SCULTURE / RILIEVI / CONSERVAZIONE"
+        "DIAGNOSTICA / TRACCIABILITÀ / CONSERVAZIONE"
       ],
       [
         "OBIETTIVO",
@@ -200,7 +200,7 @@ const PROJECTS = [
 const SIGNAL_ROWS = [
   "CATALOGAZIONE — BIBLIOTECHE — MUSEI —",
   "CEI / BeWeB — MiC / ICCD —",
-  "BIBLIOTECHE — ARTE — RILIEVI 3D —",
+  "BIBLIOTECHE — RESTAURO — RILIEVI 3D —",
   "RICERCA — DOCUMENTAZIONE — CONSERVAZIONE —"
 ];
 
@@ -1895,7 +1895,7 @@ export default function Home() {
 
   return (
     <>
-      <SeoMetaTags title="OXO Studio | Catalogazione, musei, biblioteche e arte" description="Catalogazione bibliografica, gestione museale ecclesiastica e statale, gestione delle biblioteche e documentazione del patrimonio artistico e progetti di scansione 3D." />
+      <SeoMetaTags title="OXO Studio | Catalogazione, musei, biblioteche e restauro" description="Catalogazione bibliografica, gestione museale ecclesiastica e statale, gestione delle biblioteche e documentazione del patrimonio artistico e progetti di scansione 3D." />
 
       <main
         ref={pageRef}
@@ -2754,7 +2754,7 @@ export default function Home() {
                 data-home-v2-meta
                 className="avant-legato-font mb-3 text-[9px] uppercase tracking-[0.38em] text-cyan-300 md:text-xs"
               >
-                Catalogazione / Musei / Biblioteche / Arte
+                Catalogazione / Musei / Biblioteche / Restauro
               </p>
 
               <div className="relative py-[0.6vw] md:py-[0.4vw]">
@@ -2807,7 +2807,7 @@ export default function Home() {
               data-home-v2-meta
               className="avant-legato-font max-w-[980px] text-xl leading-snug text-gray-200 md:text-3xl lg:text-[2.55rem]"
             >
-              Lavoriamo sul patrimonio culturale: catalogazione bibliografica, gestione museale ecclesiastica e statale, biblioteche, arte e documentazione conservativa.
+              Lavoriamo sul patrimonio culturale: catalogazione bibliografica, gestione museale ecclesiastica e statale, biblioteche, restauro e documentazione conservativa.
             </p>
 
             <p
@@ -3163,7 +3163,7 @@ export default function Home() {
                 data-project-header-text
                 className="avant-legato-font max-w-[640px] text-xl leading-snug text-gray-300 md:text-3xl"
               >
-                Kairos Archive, biblioteche e arte: dalla catalogazione alla documentazione delle opere e allo studio della loro conservazione.
+                Kairos Archive, biblioteche e restauro: dalla catalogazione alla documentazione delle opere e allo studio della loro conservazione.
               </p>
             </div>
           </div>
@@ -3592,7 +3592,7 @@ export default function Home() {
 
           <div className="relative z-10 w-full">
             <div className="mb-8 flex items-center justify-between border-b border-white/20 pb-5 text-[9px] uppercase tracking-[0.31em] text-white/38 md:text-[11px]">
-              <span>CATALOGAZIONE / BIBLIOTECHE / ARTE</span>
+              <span>CATALOGAZIONE / BIBLIOTECHE / RESTAURO</span>
               <span>OXO STUDIO / 2026</span>
             </div>
 
@@ -3619,7 +3619,7 @@ export default function Home() {
                 </p>
 
                 <p className="avant-legato-font mt-4 text-[10px] uppercase tracking-[0.32em] text-cyan-300/70 md:text-xs">
-                  SBN / MARC 21 / Z39.50 / BID / METADATI / BIBLIOTECHE / ARTE
+                  SBN / MARC 21 / Z39.50 / BID / METADATI / BIBLIOTECHE / RESTAURO
                 </p>
               </div>
 
