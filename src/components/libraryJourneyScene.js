@@ -66,47 +66,54 @@ export function mountLibraryJourney(canvas){
   hall.add(new LineSegments(g,new LineBasicMaterial({color,transparent:true,opacity})));
  }
  outlines(frames,0x7197aa,.52);outlines(books,0x62899e,.33);
- const room=new Group();room.position.z=-124;scene.add(room);
- function block(x,y,z,w,h,d,mat=frameMat){const m=new Mesh(cube,mat);m.position.set(x,y,z);m.scale.set(w,h,d);room.add(m);const outline=new LineSegments(edgeGeometry,edgeMat);outline.position.copy(m.position);outline.scale.copy(m.scale);room.add(outline);}
- block(0,-1.85,0,12,.15,12);block(0,4.8,0,12,.15,12);block(0,1.4,-5.5,12,6.6,.2);
- for(const side of [-1,1])block(side*5.9,1.4,0,.2,6.6,12);
- block(0,-1.35,0,3.2,.9,1.8);
- const volume=new Group();volume.position.set(0,.1,0);room.add(volume);
- const paper=new MeshStandardMaterial({color:0xd9cbb1,roughness:.8});
- const cover=new MeshStandardMaterial({color:0x293d54,roughness:.65});
- function pageTexture(side){const c=document.createElement("canvas");c.width=768;c.height=1024;const ctx=c.getContext("2d");ctx.fillStyle="#d9cbb1";ctx.fillRect(0,0,768,1024);ctx.strokeStyle="#8d7b61";ctx.strokeRect(45,45,678,934);ctx.fillStyle="#554737";ctx.textAlign="center";ctx.font="27px Georgia";ctx.fillText(side===-1?"KAIROS ARCHIVE":"KAIROS LIBRARY",384,125);ctx.font="48px Georgia";ctx.fillText(side===-1?"MEMORIA":"CONOSCENZA",384,235);for(let i=0;i<23;i++){ctx.fillStyle="#84735e";ctx.fillRect(108,340+i*22,520-(i%5)*24,2);}return new CanvasTexture(c);}
+ // The corridor opens into a monumental, inhabited reading hall.
+ const room=new Group();room.position.z=-132;scene.add(room);
+ const roomBoxes=[];
+ function block(x,y,z,w,h,d,mat=frameMat){roomBoxes.push({x,y,z,w,h,d,mat});}
+ block(0,-1.85,0,16,.15,26);
+ block(0,7.2,0,16,.16,26);
+ block(0,2.7,-13,16,9,.2);
  for(const side of [-1,1]){
-  const leaf=new Group();leaf.rotation.y=side*.16;leaf.position.x=side*.87;volume.add(leaf);
-  const binding=new Mesh(cube,cover);binding.scale.set(1.84,2.52,.13);binding.position.z=-.12;leaf.add(binding);
-  const stack=new Mesh(cube,paper);stack.scale.set(1.72,2.4,.17);leaf.add(stack);
-  const face=new Mesh(new PlaneGeometry(1.68,2.36),new MeshStandardMaterial({map:pageTexture(side),side:DoubleSide}));face.position.z=.09;leaf.add(face);
- }
- // Each chapter has its own articulated physical book. Camera-relative
- // placement keeps the object legible while the corridor keeps moving.
- // Three permanent architectural reading bays, not flying objects.
- const bays=[];
- const bayColors=[0x75b9dc,0xa7a0d4,0x77c8bb];
- for(let i=0;i<3;i++){
-  const group=new Group(),side=i===1?-1:1;
-  const start=[.245,.425,.605][i];
-  const anchor=2-118*MathUtils.clamp((start+.092-.23)/.67,0,1)-7;
-  group.position.set(side*2.52,.25,anchor);group.rotation.y=-side*Math.PI/2;scene.add(group);
-  const c=bayColors[i],mat=new LineBasicMaterial({color:c,transparent:true,opacity:.7});
-  const lines=[];
-  for(const [w,h] of [[3.5,3.8],[3.3,3.6]]){
-   const x=w/2,y=h/2;lines.push(-x,-y,0,x,-y,0,x,-y,0,x,y,0,x,y,0,-x,y,0,-x,y,0,-x,-y,0);
+  block(side*7.9,2.7,0,.2,9,26);
+  for(let n=0;n<6;n++){
+   const z=10-n*4.2;
+   block(side*6.8,2.4,z,.45,8.5,.45);
+   for(let level=0;level<9;level++){
+    const y=-1.52+level*.90;
+    block(side*7.1,y,z-1.8,1.1,.10,3.8);
+    for(let k=0;k<11;k++){
+     const h=.46+rand()*.28;
+     block(side*7.05,y+.05+h/2,z-.2-k*.31,.7,h,.23,bookMat);
+    }
+   }
+   // Long reading desks leave the central axis unobstructed.
+   if(n<5){block(side*3.4,-.92,z-1.2,2.4,.12,2.8);
+    for(const dx of [-.95,.95])for(const dz of [-1.1,1.1])block(side*3.4+dx,-1.38,z-1.2+dz,.10,.9,.10);
+    for(const dz of [-.75,.75])block(side*3.4,-.80,z-1.2+dz,.6,.11,.44,bookMat);
+    block(side*3.4,-.20,z-1.2,.045,1.35,.045);
+    block(side*3.4,.46,z-1.2,.85,.045,.30,lightMat);}
   }
-  for(let n=0;n<9;n++){const y=-1.38+n*.345;lines.push(-1.35,y,.05,1.35,y,.05);}
-  const g=new BufferGeometry();g.setAttribute("position",new Float32BufferAttribute(lines,3));
-  group.add(new LineSegments(g,mat));
-  const field=new Mesh(new PlaneGeometry(3.4,3.7),new MeshBasicMaterial({color:0x101c28,transparent:true,opacity:.85,side:DoubleSide}));field.position.z=-.01;group.add(field);
-  const scan=new Mesh(new PlaneGeometry(3.25,.025),new MeshBasicMaterial({color:c,transparent:true,opacity:0,depthWrite:false,side:DoubleSide}));scan.position.z=.06;group.add(scan);
-  bays.push({group,mat,scan,side,start});
+  block(side*5.65,2.5,0,.10,.10,25,lightMat);
  }
- const positions=[];for(let i=0;i<18000;i++){const side=rand()<.5?-1:1;positions.push(side*(.03+rand()*1.72),-1.18+rand()*2.36,.18+rand()*.05);}
- const cloudGeometry=new BufferGeometry();cloudGeometry.setAttribute("position",new Float32BufferAttribute(positions,3));
- const cloud=new Points(cloudGeometry,new PointsMaterial({color:0x9bdcff,size:.012,transparent:true,opacity:0,depthWrite:false}));volume.add(cloud);
- scene.add(new AmbientLight(0xb9cce7,1.65));const key=new DirectionalLight(0xffe6c1,2.2);key.position.set(-3,6,5);scene.add(key);
+ const roomEdges=[],ep=edgeGeometry.getAttribute("position");
+ for(const mat of [frameMat,bookMat,lightMat]){
+  const data=roomBoxes.filter(v=>v.mat===mat),mesh=new InstancedMesh(cube,mat,data.length);
+  data.forEach((v,i)=>{dummy.position.set(v.x,v.y,v.z);dummy.scale.set(v.w,v.h,v.d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+   for(let j=0;j<ep.count;j++)roomEdges.push(v.x+ep.getX(j)*v.w,v.y+ep.getY(j)*v.h,v.z+ep.getZ(j)*v.d);
+  });mesh.computeBoundingSphere();room.add(mesh);
+ }
+ const roomEdgeGeometry=new BufferGeometry();roomEdgeGeometry.setAttribute("position",new Float32BufferAttribute(roomEdges,3));room.add(new LineSegments(roomEdgeGeometry,edgeMat));
+ // Vaulted ceiling ribs and a luminous vanishing point behind the shelves.
+ const ribs=[];
+ for(let z=11;z>=-12;z-=3.8){
+  for(const radius of [7,7.25])for(let n=0;n<56;n++){
+   const a=Math.PI*n/56,b=Math.PI*(n+1)/56;
+   ribs.push(Math.cos(a)*radius,.0+Math.sin(a)*radius,z,Math.cos(b)*radius,Math.sin(b)*radius,z);
+  }
+ }
+ const ribGeometry=new BufferGeometry();ribGeometry.setAttribute("position",new Float32BufferAttribute(ribs,3));
+ room.add(new LineSegments(ribGeometry,new LineBasicMaterial({color:0x7197aa,transparent:true,opacity:.55})));
+ const rear=libraryScene().object;rear.position.set(0,.35,-11.8);rear.scale.setScalar(1.7);room.add(rear);
  let progress=0,visible=true;
  const smooth=(a,b,t)=>MathUtils.smoothstep(t,a,b);
  function draw(){if(!visible)return;const enter=smooth(.07,.23,progress),walk=MathUtils.clamp((progress-.23)/.67,0,1),arrival=smooth(.89,1,progress);
@@ -118,24 +125,14 @@ export function mountLibraryJourney(canvas){
   obj.scale.setScalar(1-.17*align);
  }
  for(const m of entryMaterials){m.transparent=true;m.opacity=m.userData.entryOpacity*(1-dissolve);}
- hall.visible=progress>=.19;room.visible=progress>.65;volume.visible=progress>.86;
- volume.scale.setScalar(camera.aspect<.85?Math.min(1,camera.aspect/.67):1);
- volume.rotation.y=-.22+arrival*.36;cloud.material.opacity=arrival*.7;cloud.position.z=.12+arrival*.08;
- const portrait=camera.aspect<.85,z=9-7*smooth(.17,.23,progress)-118*walk-(portrait?3:4)*arrival;
+ hall.visible=progress>=.19;room.visible=progress>.65;
+ const portrait=camera.aspect<.85,z=9-7*smooth(.17,.23,progress)-118*walk-13*arrival;
  const chapterFocus=[.245,.425,.605].reduce((v,start)=>Math.max(v,smooth(start,start+.05,progress)*(1-smooth(start+.14,start+.178,progress))),0);
  const lens=(portrait?62:46)-chapterFocus*(portrait?2:5);
  if(Math.abs(camera.fov-lens)>.01){camera.fov=lens;camera.updateProjectionMatrix();}
  camera.position.set(Math.sin(walk*Math.PI*5)*.09*Math.sin(walk*Math.PI)*(1-.8*chapterFocus),.48-.24*arrival,z);
- const turn=bays.reduce((v,b)=>v+b.side*smooth(b.start,b.start+.05,progress)*(1-smooth(b.start+.13,b.start+.178,progress)),0);
- camera.lookAt(new Vector3(turn*(portrait?.65:2.1),.42-.32*arrival,z-10));
- const tone=new Color(0x080c14);for(const bay of bays){const f=smooth(bay.start,bay.start+.05,progress)*(1-smooth(bay.start+.13,bay.start+.178,progress));tone.lerp(new Color(bay.side<0?0x181325:0x0b2028),f*.55);}scene.fog.color.copy(tone);renderer.setClearColor(tone);
- bays.forEach(({group,mat,scan,start})=>{
-  const focus=smooth(start,start+.045,progress)*(1-smooth(start+.145,start+.178,progress));
-  group.visible=progress>start-.05&&progress<start+.19;
-  mat.opacity=.18+.72*focus;
-  scan.position.y=1.6-3.2*MathUtils.clamp((progress-start-.035)/.085,0,1);
-  scan.material.opacity=focus*.85;
- });
+ camera.lookAt(new Vector3(0,.42+1.9*arrival,z-10));
+ const tone=new Color(0x080c14).lerp(new Color(0x101e29),arrival*.65);scene.fog.color.copy(tone);renderer.setClearColor(tone);
  renderer.render(scene,camera);}
  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,w<768?1.4:1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?62:46;camera.updateProjectionMatrix();draw();}
  const ro=new ResizeObserver(resize);ro.observe(canvas);const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)draw();});io.observe(canvas);resize();
