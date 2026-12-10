@@ -207,3 +207,42 @@
   padding-top:clamp(24px,4svh,48px);
 }
 .museum-z-journey[data-journey-active=true] + #museum-destinatari::after{display:none}
+
+/* Phone-first opening: reserve a real, uninterrupted stage for the architecture. */
+@media(max-width:767px){
+ .museum-z-journey[data-journey-active=true] .portfolio-opening:is(.museum-opening,.library-opening){
+  box-sizing:border-box;display:grid;grid-template-areas:"heading" "copy" "scene";
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);
+  align-content:stretch;align-items:start;gap:clamp(7px,1.5svh,14px);
+  padding:max(70px,calc(env(safe-area-inset-top) + 60px)) 18px max(66px,calc(env(safe-area-inset-bottom) + 56px));
+  height:100%;min-height:0;
+ }
+ .museum-z-journey .portfolio-opening .portfolio-hero-heading{align-self:start}
+ .museum-z-journey .portfolio-opening .opening-label{font-size:clamp(8px,2.4vw,11px);letter-spacing:.08em}
+ .museum-z-journey .museum-opening h1{font-size:min(22vw,13svh);margin-top:.10em}
+ .museum-z-journey .library-opening h1{font-size:min(12vw,8svh);margin-top:.10em}
+ .museum-z-journey .portfolio-opening .portfolio-title-subtitle{font-size:clamp(18px,5.4vw,28px);max-width:100%;line-height:1.04}
+ .museum-z-journey .portfolio-opening .opening-description{font-size:clamp(12px,3.3vw,15px);line-height:1.35;margin:7px 0;max-width:100%}
+ .museum-z-journey .portfolio-opening .opening-link{min-height:36px;font-size:11px;padding:4px 0}
+ .museum-z-journey .portfolio-opening .portfolio-hero-footer{inset:auto 18px max(8px,env(safe-area-inset-bottom));padding-top:6px;gap:6px}
+ .museum-z-journey .portfolio-opening .portfolio-hero-footer a{font-size:9px;letter-spacing:.04em}
+ .museum-z-journey[data-journey-active=true] .portfolio-opening .portfolio-hero-scene,
+ .museum-z-journey[data-journey-active=true] .portfolio-opening .portfolio-hero-depth{height:100%;min-height:0;max-width:none;overflow:visible}
+ .museum-z-journey[data-journey-active=true] .portfolio-opening .architecture-scene{height:100%;min-height:0;overflow:visible;background:none}
+ .museum-z-journey .architecture-scene::before,.museum-z-journey .architecture-scene::after{display:none}
+ .museum-z-journey[data-journey-active=true] .library-opening-spread{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;height:100%;min-height:0;border:0;perspective:none}
+ .museum-z-journey .library-opening-spread .architecture-scene{grid-row:1;grid-column:1}
+ .museum-z-journey .library-opening-copy{grid-row:2;grid-column:1;padding:0;background:none;transform-style:flat}
+ .museum-z-journey .library-opening-copy .library-page-content{min-height:0;display:none}
+ .museum-z-journey .library-opening-links{margin:0;gap:14px;justify-content:center}
+ .museum-z-journey .library-opening-links button{font-size:11px;min-height:44px}
+ .museum-z-journey[data-phase=entrance] .museum-z-overlay{background:linear-gradient(180deg,#05080c66,transparent 23%,transparent 62%,#05080cce)}
+ .museum-z-journey[data-phase=entrance] .museum-z-captions{top:auto;bottom:max(66px,calc(env(safe-area-inset-bottom) + 54px));left:18px;right:18px;width:auto}
+ .museum-z-journey[data-phase=entrance] .museum-z-stage h2{font-size:clamp(27px,8vw,42px)}
+}
+@media(max-width:767px) and (max-height:620px){
+ .museum-z-journey[data-journey-active=true] .portfolio-opening:is(.museum-opening,.library-opening){padding-top:60px;gap:5px}
+ .museum-z-journey .portfolio-opening .portfolio-hero-copy .opening-description{margin:4px 0;font-size:11px}
+ .museum-z-journey .portfolio-opening .portfolio-title-subtitle{font-size:17px}
+ .museum-z-journey .portfolio-opening .opening-link{min-height:30px}
+}
