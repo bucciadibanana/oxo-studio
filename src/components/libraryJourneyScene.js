@@ -34,6 +34,7 @@ export function mountLibraryJourney(canvas){
  frames.push(add(0,-1.85,-59,8,.15,120),add(0,4.2,-59,8,.15,120));
  for(let i=0;i<61;i++)lights.push(add(0,-1.76,-i*1.95,5.4,.012,.018));
  function batch(data,material){const mesh=new InstancedMesh(cube,material,data.length);data.forEach((v,i)=>{dummy.position.set(v.x,v.y,v.z);dummy.scale.set(v.w,v.h,v.d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);if(v.color!==undefined)mesh.setColorAt(i,new Color(v.color));});mesh.computeBoundingSphere();hall.add(mesh);}
+ for(const z of [1,-.8,-3.6]){for(const side of [-1,1]){frames.push(add(side*3.1,.95,z,.7,5.5,.7));lights.push(add(side*2.7,.95,z,.025,5.2,.035));}frames.push(add(0,3.8,z,6.8,.46,.7));lights.push(add(0,3.54,z,5.5,.025,.04));}
  batch(frames,frameMat);batch(books,bookMat);batch(lights,lightMat);
  const room=new Group();room.position.z=-124;scene.add(room);
  function block(x,y,z,w,h,d,mat=frameMat){const m=new Mesh(cube,mat);m.position.set(x,y,z);m.scale.set(w,h,d);room.add(m);}
@@ -50,20 +51,48 @@ export function mountLibraryJourney(canvas){
   const stack=new Mesh(cube,paper);stack.scale.set(1.72,2.4,.17);leaf.add(stack);
   const face=new Mesh(new PlaneGeometry(1.68,2.36),new MeshStandardMaterial({map:pageTexture(side),side:DoubleSide}));face.position.z=.09;leaf.add(face);
  }
+ // Each chapter has its own articulated physical book. Camera-relative
+ // placement keeps the object legible while the corridor keeps moving.
+ const featured=[];
+ for(let i=0;i<3;i++){
+  const group=new Group();scene.add(group);
+  const bindingMat=new MeshStandardMaterial({color:[0x344e79,0x64516e,0x34615e][i],roughness:.65});
+  const body=new Mesh(cube,paper);body.scale.set(.84,1.18,.15);body.position.x=.42;group.add(body);
+  const back=new Mesh(cube,bindingMat);back.scale.set(.9,1.24,.045);back.position.set(.42,0,-.10);group.add(back);
+  const spine=new Mesh(cube,bindingMat);spine.scale.set(.065,1.24,.21);group.add(spine);
+  const hinge=new Group();hinge.position.z=.09;group.add(hinge);
+  const front=new Mesh(cube,bindingMat);front.position.x=.42;front.scale.set(.9,1.24,.045);hinge.add(front);
+  const trim=new Mesh(cube,lightMat);trim.scale.set(.68,.012,.008);trim.position.set(.42,.43,.027);front.add(trim);
+  // A printed title page appears under the opening cover.
+  const face=new Mesh(new PlaneGeometry(.80,1.12),new MeshStandardMaterial({map:pageTexture(i===2?1:-1),side:DoubleSide}));
+  face.position.set(.42,0,.079);group.add(face);
+  featured.push({group,hinge});
+ }
  const positions=[];for(let i=0;i<18000;i++){const side=rand()<.5?-1:1;positions.push(side*(.03+rand()*1.72),-1.18+rand()*2.36,.18+rand()*.05);}
  const cloudGeometry=new BufferGeometry();cloudGeometry.setAttribute("position",new Float32BufferAttribute(positions,3));
  const cloud=new Points(cloudGeometry,new PointsMaterial({color:0x9bdcff,size:.012,transparent:true,opacity:0,depthWrite:false}));volume.add(cloud);
  scene.add(new AmbientLight(0xb9cce7,1.65));const key=new DirectionalLight(0xffe6c1,2.2);key.position.set(-3,6,5);scene.add(key);
  let progress=0,visible=true;
  const smooth=(a,b,t)=>MathUtils.smoothstep(t,a,b);
- function draw(){if(!visible)return;const enter=smooth(.04,.23,progress),walk=MathUtils.clamp((progress-.21)/.69,0,1),arrival=smooth(.89,1,progress);
+ function draw(){if(!visible)return;const enter=smooth(.035,.23,progress),walk=MathUtils.clamp((progress-.23)/.67,0,1),arrival=smooth(.89,1,progress);
  entrance.object.visible=progress<.24;entrance.object.rotation.set(.23*(1-enter),-.43*(1-enter),0);entrance.object.position.z=1.5;
  const fade=1-smooth(.16,.24,progress);entrance.object.traverse(n=>{if(n.material){const list=Array.isArray(n.material)?n.material:[n.material];list.forEach(m=>{if(m.userData.originalOpacity===undefined)m.userData.originalOpacity=m.opacity;m.transparent=true;m.opacity=m.userData.originalOpacity*fade;});}});
- hall.visible=progress>.10;room.visible=progress>.65;volume.visible=progress>.86;
+ hall.visible=progress>.065;room.visible=progress>.65;volume.visible=progress>.86;
  volume.rotation.y=-.22+arrival*.36;cloud.material.opacity=arrival*.7;cloud.position.z=.12+arrival*.08;
  const portrait=camera.aspect<.85,z=12-10*enter-118*walk-(portrait?3:4)*arrival;
  camera.position.set(Math.sin(walk*Math.PI*5)*.09*Math.sin(walk*Math.PI),.48-.24*arrival,z);
- camera.lookAt(new Vector3(0,.42-.32*arrival,z-10));renderer.render(scene,camera);}
+ camera.lookAt(new Vector3(0,.42-.32*arrival,z-10));
+ featured.forEach(({group,hinge},i)=>{
+  const start=[.245,.425,.605][i], end=[.475,.655,.835][i], side=i===1?-1:1;
+  const pull=smooth(start,start+.052,progress),open=smooth(start+.035,start+.085,progress),release=smooth(end-.055,end,progress);
+  group.visible=progress>start&&progress<end;
+  const x=side*3.05*(1-pull)+(portrait?-.34:-.48)*pull+side*2.9*release;
+  group.position.set(x,(portrait?1.12:.45)+.25*(1-pull)+.35*release,z-3.1-1.6*(1-pull)-2*release);
+  group.rotation.set(-.08,side*Math.PI*.48*(1-pull)+.12*pull+side*.8*release,side*.12*(1-pull));
+  group.scale.setScalar((portrait?.72:1.04)*(1-.55*release));
+  hinge.rotation.y=-Math.PI*.82*open*(1-release);
+ });
+ renderer.render(scene,camera);}
  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,w<768?1.15:1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?62:46;camera.updateProjectionMatrix();draw();}
  const ro=new ResizeObserver(resize);ro.observe(canvas);const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)draw();});io.observe(canvas);resize();
  return {update(v){progress=v;draw();},dispose(){ro.disconnect();io.disconnect();const gs=new Set(),ms=new Set();scene.traverse(n=>{if(n.geometry)gs.add(n.geometry);if(n.material)(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>ms.add(m));});gs.forEach(g=>g.dispose());ms.forEach(m=>{m.map?.dispose();m.dispose();});renderer.dispose();}};
