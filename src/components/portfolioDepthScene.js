@@ -295,14 +295,16 @@ export function mountPortfolioDepth(canvas, theme, animated) {
     if(libraryWing){
       const turn=easeRange(handoff,.045,.095);
       const split=easeRange(handoff,.095,.19);
+      const portrait=window.matchMedia("(max-width: 767px)").matches;
+      const separation=portrait?2.45:3.35;
       const align=easeRange(handoff,.095,.19);
       const rx=object.rotation.x*(1-turn)+.08*turn;
       const ry=object.rotation.y*(1-turn)-.12*turn;
       object.rotation.set(rx*(1-align),ry*(1-align)+Math.PI*.5*align,0);
-      object.position.x=3.35*split;
+      object.position.x=separation*split;
       libraryWing.object.visible=handoff>.095;
       libraryWing.object.position.copy(object.position);
-      libraryWing.object.position.x=-3.35*split;
+      libraryWing.object.position.x=-separation*split;
       libraryWing.object.rotation.set(rx*(1-align),ry*(1-align)-Math.PI*.5*align,0);
       libraryWing.update(progress,mode);
     }
