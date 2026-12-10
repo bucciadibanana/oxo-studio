@@ -263,6 +263,11 @@ export function mountPortfolioDepth(canvas, theme, animated) {
   const composition = compositions[theme];
   const { object, update, extraMaterials = [] } = composition.create();
   scene.add(object);
+  // The actual header model stays on screen throughout the library split.
+  const libraryWing = theme === "library" ? composition.create() : null;
+  let handoff = 0;
+  if (libraryWing) { libraryWing.object.visible = false; scene.add(libraryWing.object); }
+  const easeRange = (v,a,b) => {const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
 
   let visible = true;
   let frameId = 0;
@@ -287,6 +292,20 @@ export function mountPortfolioDepth(canvas, theme, animated) {
       composition.y + x * 0.48 + progress * composition.turn,
       composition.z + progress * 0.09
     );
+    if(libraryWing){
+      const turn=easeRange(handoff,.045,.095);
+      const split=easeRange(handoff,.095,.19);
+      const align=easeRange(handoff,.095,.19);
+      const rx=object.rotation.x*(1-turn)+.08*turn;
+      const ry=object.rotation.y*(1-turn)-.12*turn;
+      object.rotation.set(rx*(1-align),ry*(1-align)+Math.PI*.5*align,0);
+      object.position.x=3.35*split;
+      libraryWing.object.visible=handoff>.095;
+      libraryWing.object.position.copy(object.position);
+      libraryWing.object.position.x=-3.35*split;
+      libraryWing.object.rotation.set(rx*(1-align),ry*(1-align)-Math.PI*.5*align,0);
+      libraryWing.update(progress,mode);
+    }
     const scan = scanStartedAt === null ? (scanComplete ? 1 : null) : Math.max(0, Math.min(1, (now - scanStartedAt) / 1680));
     update(progress, mode, scan);
     renderer.render(scene, camera);
@@ -320,6 +339,8 @@ export function mountPortfolioDepth(canvas, theme, animated) {
     progress = event.detail;
     schedule();
   }
+
+  function followHandoff(event) { handoff=Number(event.detail)||0; schedule(); }
 
   function followMode(event) {
     targetMode = event.detail;
@@ -360,6 +381,7 @@ export function mountPortfolioDepth(canvas, theme, animated) {
     pointerArea.addEventListener("pointerleave", centerPointer);
   }
   canvas.addEventListener("portfolio:mode", followMode);
+  if(libraryWing)canvas.addEventListener("library:handoff",followHandoff);
   resize();
   canvas.dataset.webgl = "ready";
 
@@ -369,10 +391,11 @@ export function mountPortfolioDepth(canvas, theme, animated) {
     visibilityObserver.disconnect();
     opening.removeEventListener("portfolio:travel", followScroll);
     canvas.removeEventListener("portfolio:mode", followMode);
+    canvas.removeEventListener("library:handoff",followHandoff);
     pointerArea.removeEventListener("pointermove", followPointer);
     pointerArea.removeEventListener("pointerleave", centerPointer);
     const geometries = new Set();
-    const materials = new Set(extraMaterials);
+    const materials = new Set([...extraMaterials,...(libraryWing?.extraMaterials||[])]);
     scene.traverse((node) => {
       if (node.geometry) geometries.add(node.geometry);
       if (node.material) materials.add(node.material);
