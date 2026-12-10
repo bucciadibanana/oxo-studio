@@ -63,6 +63,24 @@ export function mountLibraryJourney(canvas){
  }
  // Each chapter has its own articulated physical book. Camera-relative
  // placement keeps the object legible while the corridor keeps moving.
+ const chapters=[
+  {title:"CATALOGO",sub:"MARC 21 / SBN",rows:[["100","Manzoni, Alessandro"],["245","I promessi sposi"],["264","Milano, 1840"],["300","Descrizione fisica"],["RISCONTRO","SBN / Z39.50"],["STATO","Da revisionare"]]},
+  {title:"INVENTARIO",sub:"GESTIONE DELLE RACCOLTE",rows:[["01","Numero di ingresso"],["02","Sala / scaffale"],["03","Collocazione"],["04","Localizzazione SBN"],["05","Consistenza"],["06","Esportazioni"]]},
+  {title:"CIRCOLAZIONE",sub:"KAIROS LIBRARY",rows:[["01","Prestiti registrati"],["02","Calendario restituzioni"],["03","Disponibilità"],["04","Ricerca nel catalogo"],["05","Prenotazioni"],["06","Prestiti personali"]]}
+ ];
+ function chapterTexture(i,left){
+  const c=document.createElement("canvas");c.width=1024;c.height=1440;
+  const ctx=c.getContext("2d"),chapter=chapters[i];
+  const bg=ctx.createLinearGradient(0,0,1024,0);bg.addColorStop(0,left?"#182331":"#101923");bg.addColorStop(1,left?"#101923":"#182331");ctx.fillStyle=bg;ctx.fillRect(0,0,1024,1440);
+  ctx.strokeStyle="#53798e";ctx.lineWidth=2;ctx.strokeRect(35,35,954,1370);
+  ctx.fillStyle="#89d9ee";ctx.font="27px monospace";ctx.fillText("OXO / KAIROS  •  0"+(i+1),75,102);
+  ctx.fillStyle="#e2edf5";ctx.font="bold 54px sans-serif";ctx.fillText(left?chapter.title:"SCHEDA DIGITALE",75,205);
+  ctx.fillStyle="#91afc8";ctx.font="30px sans-serif";ctx.fillText(left?chapter.sub:"DATI DIMOSTRATIVI",75,260);
+  const rows=left?chapter.rows.slice(0,3):chapter.rows.slice(3);
+  rows.forEach(([label,value],j)=>{const y=365+j*275;ctx.strokeStyle="#527286";ctx.strokeRect(75,y,874,225);ctx.fillStyle="#89d9ee";ctx.font="30px monospace";ctx.fillText(label,105,y+60);ctx.fillStyle="#edf4f9";ctx.font="40px sans-serif";ctx.fillText(value,105,y+138,810);});
+  ctx.fillStyle="#91afc8";ctx.font="24px monospace";ctx.fillText("KAIROS ARCHIVE / DEMO",75,1350);
+  const t=new CanvasTexture(c);t.colorSpace="srgb";return t;
+ }
  const featured=[];
  for(let i=0;i<3;i++){
   const group=new Group();scene.add(group);
@@ -74,8 +92,10 @@ export function mountLibraryJourney(canvas){
   const front=new Mesh(cube,bindingMat);front.position.x=.42;front.scale.set(.9,1.24,.045);hinge.add(front);
   const trim=new Mesh(cube,lightMat);trim.scale.set(.68,.012,.008);trim.position.set(.42,.43,.027);front.add(trim);
   // A printed title page appears under the opening cover.
-  const face=new Mesh(new PlaneGeometry(.80,1.12),new MeshStandardMaterial({map:pageTexture(i===2?1:-1),side:DoubleSide}));
+  const face=new Mesh(new PlaneGeometry(.80,1.12),new MeshStandardMaterial({map:chapterTexture(i,false),side:DoubleSide}));
   face.position.set(.42,0,.079);group.add(face);
+  const inner=new Mesh(new PlaneGeometry(.80,1.12),new MeshBasicMaterial({map:chapterTexture(i,true),side:DoubleSide}));inner.position.set(.42,0,-.025);inner.rotation.y=Math.PI;hinge.add(inner);
+  face.material=new MeshBasicMaterial({map:face.material.map,side:DoubleSide});
   for(const mesh of [body,back,spine,front]){const outline=new LineSegments(edgeGeometry,edgeMat);outline.scale.copy(mesh.scale);outline.position.copy(mesh.position);mesh.parent.add(outline);}
   featured.push({group,hinge});
  }
@@ -97,11 +117,11 @@ export function mountLibraryJourney(canvas){
   const start=[.245,.425,.605][i], end=[.475,.655,.835][i], side=i===1?-1:1;
   const pull=smooth(start,start+.052,progress),open=smooth(start+.035,start+.085,progress),release=smooth(end-.055,end,progress);
   group.visible=progress>start&&progress<end;
-  const x=side*3.05*(1-pull)+(portrait?-.34:-.48)*pull+side*2.9*release;
-  group.position.set(x,(portrait?1.12:.45)+.25*(1-pull)+.35*release,z-3.1-1.6*(1-pull)-2*release);
+  const x=side*3.05*(1-pull)+(portrait?0:.65)*pull+side*2.9*release;
+  group.position.set(x,(portrait?.48:.45)+.25*(1-pull)+.35*release,z-(portrait?3.5:3.1)-1.6*(1-pull)-2*release);
   group.rotation.set(-.08,side*Math.PI*.48*(1-pull)+.12*pull+side*.8*release,side*.12*(1-pull));
-  group.scale.setScalar((portrait?.72:1.04)*(1-.55*release));
-  hinge.rotation.y=-Math.PI*.82*open*(1-release);
+  group.scale.setScalar((portrait?1.02:1.65)*(1-.55*release));
+  hinge.rotation.y=-Math.PI*.98*open*(1-release);
  });
  renderer.render(scene,camera);}
  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,w<768?1.15:1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?62:46;camera.updateProjectionMatrix();draw();}
