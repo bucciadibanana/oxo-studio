@@ -14,10 +14,10 @@ const documents = [
 ];
 const phases=[
   ["01 / INGRESSO","ENTRA","NEL MUSEO.","Attraversa il portico e percorri il corridoio fino alla sala espositiva."],
-  ["02 / OPERA","DALLA MATERIA","ALLA SCHEDA.","Una statua dimostrativa, rappresentata da una nuvola di punti tridimensionali."],
-  ["03 / CEI","IDENTITÀ.","CONTESTO.","La scheda CEI collega identificazione, descrizione, materiali, cronologia e collocazione."],
-  ["04 / ALLEGATI","OGNI FONTE.","COLLEGATA.","Il fascicolo raccoglie la documentazione relativa alla stessa opera."],
-  ["05 / ESTRAZIONE","DAL DOCUMENTO","AL DATO.","OCR e HTR supportano la trascrizione, con confronto dell’originale e revisione del professionista."],
+  ["02 / CEI","IDENTITÀ.","CONTESTO.","La scheda CEI collega identificazione, descrizione, materiali, cronologia e collocazione."],
+  ["03 / ALLEGATI","OGNI FONTE.","COLLEGATA.","Il fascicolo raccoglie la documentazione relativa alla stessa opera."],
+  ["04 / ESTRAZIONE","DAL DOCUMENTO","AL DATO.","OCR e HTR supportano la trascrizione, con confronto dell’originale e revisione del professionista."],
+  ["05 / OPERA","LA MATERIA.","LA MEMORIA.","Una scultura rinascimentale in nuvola di punti conclude il percorso."],
 ];
 function Panels(){
  return <>
@@ -49,14 +49,15 @@ export default function MuseumScrollJourney({children}){
     catch{section.dataset.sceneReady="false";}
    }).catch(()=>{if(!disposed)section.dataset.sceneReady="false";});
    const state={progress:0};
-   tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:section,start:"top top",end:()=>"+="+Math.round(window.innerHeight*6.4),pin:section.querySelector(".museum-z-pinned"),scrub:.85,anticipatePin:1,invalidateOnRefresh:true}});
+   tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:section,start:"top top",end:()=>"+="+Math.round(window.innerHeight*7.8),pin:section.querySelector(".museum-z-pinned"),scrub:.85,anticipatePin:1,invalidateOnRefresh:true}});
    tl.to(state,{progress:1,duration:1,onUpdate:()=>{current=state.progress;scene?.update(current);}},0).to(progress,{scaleX:1,duration:1},0);
    tl.to(heroText,{autoAlpha:0,y:-25,duration:.10},.015).to(heroScene,{scale:1.6,xPercent:-18,duration:.15},0).to(viewport,{autoAlpha:1,duration:.09},.085).to(hero,{autoAlpha:0,duration:.06},.16);
-   [.39,.58,.73,.87].forEach((at,i)=>{tl.to(stages[i],{autoAlpha:0,y:-16,duration:.045},at-.045).to(stages[i+1],{autoAlpha:1,y:0,duration:.055},at);});
-   tl.to(panels[0],{autoAlpha:1,z:0,y:0,duration:.09},.59).to(panels[0],{autoAlpha:0,z:100,duration:.055},.755)
-     .to(panels[1],{autoAlpha:1,z:0,y:0,duration:.07},.735).to(cards,{opacity:1,y:0,duration:.06,stagger:.013},.69)
-     .to(panels[1],{autoAlpha:0,z:100,duration:.045},.83).to(panels[2],{autoAlpha:1,z:0,y:0,duration:.07},.875)
-     .fromTo(scan,{top:"8%"},{top:"88%",duration:.08},.92);
+   [.30,.48,.66,.85].forEach((at,i)=>{tl.to(stages[i],{autoAlpha:0,y:-16,duration:.045},at-.045).to(stages[i+1],{autoAlpha:1,y:0,duration:.055},at);});
+   tl.to(panels[0],{autoAlpha:1,z:0,y:0,duration:.055},.30).to(panels[0],{autoAlpha:0,z:100,duration:.04},.445)
+     .to(panels[1],{autoAlpha:1,z:0,y:0,duration:.055},.48).to(cards,{opacity:1,y:0,duration:.05,stagger:.009},.50)
+     .to(panels[1],{autoAlpha:0,z:100,duration:.04},.625).to(panels[2],{autoAlpha:1,z:0,y:0,duration:.055},.66)
+     .fromTo(scan,{top:"8%"},{top:"88%",duration:.10},.70)
+     .to(panels[2],{autoAlpha:0,z:100,duration:.045},.81);
    return()=>{disposed=true;scene?.dispose();delete section.dataset.journeyActive;delete section.dataset.sceneReady;};
   });
   return()=>media.revert();
