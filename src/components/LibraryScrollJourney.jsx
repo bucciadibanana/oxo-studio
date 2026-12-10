@@ -54,15 +54,15 @@ export default function LibraryScrollJourney({children}){
     catch{section.dataset.sceneReady="false";}
    }).catch(()=>{if(!disposed)section.dataset.sceneReady="false";});
    const state={progress:0};
-   tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:section,start:"top top",end:()=>"+="+Math.round(window.innerHeight*(mobile()?9.5:11)),pin:section.querySelector(".museum-z-pinned"),scrub:0.85,anticipatePin:1,invalidateOnRefresh:true}});
+   tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:section,start:"top top",end:()=>"+="+Math.round(section.querySelector(".museum-z-pinned").offsetHeight*(mobile()?9.5:11)),pin:section.querySelector(".museum-z-pinned"),scrub:0.85,anticipatePin:1,invalidateOnRefresh:true}});
    tl.to(state,{progress:1,duration:1,onUpdate:()=>{current=state.progress;section.dataset.phase=current>=.85?"statue":current>=.30?"records":"entrance";section.style.setProperty("--museum-finale",String(gsap.utils.clamp(0,1,(current-.81)/.14)));heroCanvas?.dispatchEvent(new CustomEvent("library:handoff",{detail:current}));scene?.update(current);}},0).to(progress,{scaleX:1,duration:1},0);
    // First move the existing header model to the centre and enlarge it.
    // Only after this zoom hand the architecture over to the split scene.
-   const modelRect=()=>heroModel.getBoundingClientRect();
+   const modelRect=()=>{const r=heroModel.getBoundingClientRect();const scale=Number(gsap.getProperty(heroModel,"scaleX"))||1;return {left:r.left-Number(gsap.getProperty(heroModel,"x")||0)+(r.width-r.width/scale)/2,top:r.top-Number(gsap.getProperty(heroModel,"y")||0)+(r.height-r.height/scale)/2,width:r.width/scale,height:r.height/scale};};
    const centreX=()=>{const r=modelRect(),v=viewport.getBoundingClientRect();return v.left+v.width/2-r.left-r.width/2;};
    const centreY=()=>{const r=modelRect(),v=viewport.getBoundingClientRect();return v.top+v.height/2-r.top-r.height/2;};
    tl.to(heroText,{autoAlpha:0,y:-18,duration:.045,ease:"sine.inOut"},0)
-     .to(heroModel,{x:centreX,y:centreY,scale:()=>mobile()?1.65:1.85,transformOrigin:"50% 50%",duration:.065,ease:"sine.inOut"},0)
+     .to(heroModel,{x:centreX,y:centreY,scale:()=>mobile()?1.3:1.85,transformOrigin:"50% 50%",duration:.065,ease:"sine.inOut"},0)
      .set(viewport,{autoAlpha:1},.21)
      .set(hero,{autoAlpha:0},.21)
      .to(stages[0],{autoAlpha:1,y:0,duration:.045,ease:"power3.out"},.23);
