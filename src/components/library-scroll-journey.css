@@ -12,3 +12,9 @@
 .library-z-journey[data-journey-active=true] .library-opening .portfolio-hero-scene,.library-z-journey[data-journey-active=true] .library-opening .portfolio-hero-depth,.library-z-journey[data-journey-active=true] .library-opening .architecture-scene{height:100%;min-height:0}
 .library-z-journey .library-opening-spread{min-height:0;height:100%}
 }
+
+/* The visible cards live on the book pages; HTML remains available to screen readers
+   and is restored visually if the 3D renderer fails. */
+.library-z-journey[data-scene-ready=true] .library-accessible-panels{position:absolute!important;width:1px!important;height:1px!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+@media(min-width:768px){.library-z-journey[data-scene-ready=true][data-phase=records] .museum-z-captions{width:26%;left:5vw}}
+@media(max-width:767px){.library-z-journey[data-scene-ready=true][data-phase=records] .museum-z-captions{bottom:8%;width:auto}}
