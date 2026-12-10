@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import SeoMetaTags from "../components/SeoMetaTags";
+import { animateStudioIntro, StudioAction, StudioFinalTitle } from "../components/StudioPageUI";
 import "../styles/avant-legato.css";
 
 
@@ -201,32 +202,7 @@ export default function ChiSiamo() {
         hero.querySelectorAll("[data-about-meta]")
       );
 
-      gsap.fromTo(
-        heroLetters,
-        { yPercent: 125, rotateX: -80, opacity: 0 },
-        {
-          yPercent: 0,
-          rotateX: 0,
-          opacity: 1,
-          duration: 1.25,
-          stagger: 0.026,
-          ease: "power4.out",
-          delay: 0.12,
-        }
-      );
-
-      gsap.fromTo(
-        heroMeta,
-        { y: 30, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          stagger: 0.1,
-          ease: "power3.out",
-          delay: 0.58,
-        }
-      );
+      animateStudioIntro(heroLetters, heroMeta);
 
       gsap.to(hero.querySelector("[data-hero-title]"), {
         yPercent: 18,
@@ -1264,27 +1240,7 @@ export default function ChiSiamo() {
         }
       );
 
-      const finalLetters = gsap.utils.toArray(
-        finalSection.querySelectorAll("[data-final-letter]")
-      );
 
-      gsap.fromTo(
-        finalLetters,
-        { yPercent: 120, rotateX: -75, opacity: 0 },
-        {
-          yPercent: 0,
-          rotateX: 0,
-          opacity: 1,
-          duration: 1.1,
-          stagger: 0.025,
-          ease: "power4.out",
-          scrollTrigger: {
-            trigger: finalSection,
-            start: "top 67%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
     }, page);
 
     const refresh = () => {
@@ -1427,7 +1383,7 @@ export default function ChiSiamo() {
 
       <main
         ref={pageRef}
-        className="oxo-about-avant relative overflow-x-hidden bg-[#030303] text-white"
+        className="studio-page oxo-about-avant relative overflow-x-hidden bg-[#030303] text-white"
       >
         <style>{`
           /* AVANT LEGATO SAFE:
@@ -2194,7 +2150,7 @@ export default function ChiSiamo() {
 
         <section
           ref={heroRef}
-          className="oxo-flow-safe oxo-flow-hero-safe oxo-about-noise relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-6 pb-8 pt-7 md:px-10 md:pb-10 md:pt-9 lg:px-[4vw] lg:pb-[4vh] lg:pt-[3.5vh]"
+          className="studio-hero oxo-flow-safe oxo-flow-hero-safe oxo-about-noise relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-6 pb-8 pt-7 md:px-10 md:pb-10 md:pt-9 lg:px-[4vw] lg:pb-[4vh] lg:pt-[3.5vh]"
         >
           <div className="oxo-about-grid pointer-events-none absolute inset-0" />
 
@@ -2350,7 +2306,7 @@ export default function ChiSiamo() {
           <div className="relative z-10 flex flex-col gap-7 border-t border-white/20 pt-6 md:flex-row md:items-end md:justify-between">
             <p
               data-about-meta
-              className="avant-legato-font max-w-[870px] text-xl leading-snug text-gray-200 md:text-3xl lg:text-[2.35rem]"
+              className="studio-lead avant-legato-font text-gray-200"
             >
               Uniamo competenze bibliografiche e ingegneria software per
               trasformare catalogazione, metadatazione e gestione documentale
@@ -2516,7 +2472,7 @@ export default function ChiSiamo() {
 
                       <p
                         data-field-copy
-                        className="avant-legato-font mt-5 max-w-[760px] text-xl leading-snug text-gray-300 md:text-3xl"
+                        className="studio-description avant-legato-font mt-5 max-w-[760px] text-xl leading-snug text-gray-300 md:text-3xl"
                       >
                         {phase.copy}
                       </p>
@@ -2550,7 +2506,7 @@ export default function ChiSiamo() {
 
         <section
           ref={teamRef}
-          className="oxo-flow-safe oxo-flow-team-safe relative overflow-hidden bg-[#020203] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
+          className="studio-section oxo-flow-safe oxo-flow-team-safe relative overflow-hidden bg-[#020203] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
           <div className="oxo-flow-glow top-[-18vh] bg-[radial-gradient(circle,rgba(255,79,216,.36),rgba(139,92,246,.12)_45%,transparent_72%)]" />
           <div className="oxo-about-grid pointer-events-none absolute inset-0 opacity-55" />
@@ -2565,7 +2521,7 @@ export default function ChiSiamo() {
               </h2>
             </div>
 
-            <p className="avant-legato-font max-w-[620px] text-lg leading-snug text-gray-300 md:text-2xl">
+            <p className="studio-description avant-legato-font max-w-[620px] text-lg leading-snug text-gray-300 md:text-2xl">
               Competenze diverse, una sola direzione: trasformare dati,
               documenti e processi complessi in sistemi digitali affidabili,
               consultabili e riconoscibili.
@@ -2720,7 +2676,7 @@ export default function ChiSiamo() {
 
         <section
           ref={processRef}
-          className="oxo-flow-safe oxo-flow-process-safe relative overflow-hidden bg-[#020203] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
+          className="studio-section oxo-flow-safe oxo-flow-process-safe relative overflow-hidden bg-[#020203] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
           <div className="oxo-flow-glow top-[-18vh] bg-[radial-gradient(circle,rgba(139,92,246,.30),rgba(53,216,255,.10)_48%,transparent_72%)]" />
           <div className="oxo-about-grid pointer-events-none absolute inset-0 opacity-55" />
@@ -2753,7 +2709,7 @@ export default function ChiSiamo() {
                     <h3 className="oxo-process-title avant-legato-font text-[9vw] uppercase leading-[0.8] tracking-[-0.055em] transition-transform duration-500 ease-out md:text-[5.6vw] lg:text-[4.4vw]">
                       {step.title}
                     </h3>
-                    <p className="avant-legato-font mt-4 max-w-[640px] text-base leading-snug text-gray-400 md:text-xl">
+                    <p className="studio-description avant-legato-font mt-4 max-w-[640px] text-base leading-snug text-gray-400 md:text-xl">
                       {step.copy}
                     </p>
                   </div>
@@ -2769,7 +2725,7 @@ export default function ChiSiamo() {
 
         <section
           ref={finalRef}
-          className="oxo-flow-safe oxo-flow-final-safe oxo-about-noise relative flex min-h-[92svh] items-end overflow-hidden bg-[#020203] px-6 pb-10 pt-28 md:px-10 md:pb-14 lg:px-[4vw] lg:pb-[5vh]"
+          className="studio-final oxo-flow-safe oxo-flow-final-safe oxo-about-noise relative flex min-h-[92svh] items-end overflow-hidden bg-[#020203] px-6 pb-10 pt-28 md:px-10 md:pb-14 lg:px-[4vw] lg:pb-[5vh]"
         >
           <div className="oxo-flow-glow top-[-20vh] bg-[radial-gradient(circle,rgba(53,216,255,.28),rgba(139,92,246,.10)_46%,transparent_72%)]" />
           <div className="oxo-about-grid pointer-events-none absolute inset-0 opacity-65" />
@@ -2789,29 +2745,15 @@ export default function ChiSiamo() {
               <span>OXO STUDIO / 2026</span>
             </div>
 
-            <h2 className="avant-legato-font ombra2 overflow-hidden text-[12.2vw] uppercase leading-[0.72] tracking-[-0.075em] md:text-[9vw] lg:text-[8vw]">
-              <SplitLetters text="STRUTTURIAMOLO" attribute="data-final-letter" />
-            </h2>
+            <StudioFinalTitle text="STRUTTURIAMOLO" />
 
-            <div className="mt-8 flex flex-col gap-7 border-t border-white/20 pt-6 md:flex-row md:items-end md:justify-between">
-              <p className="avant-legato-font max-w-[760px] text-xl leading-snug text-gray-300 md:text-3xl">
+            <div className="studio-final-row mt-8 border-t border-white/20 pt-6">
+              <p className="studio-description avant-legato-font max-w-[760px] text-xl leading-snug text-gray-300 md:text-3xl">
                 Hai un catalogo, un archivio o un flusso documentale da
                 rendere più veloce, verificabile e realmente digitale?
               </p>
 
-              <Link
-                to="/contatti"
-                data-magnetic
-                className="oxo-final-cta avant-legato-font relative z-20 inline-flex w-fit items-center gap-5 border border-white/35 bg-white/[0.035] px-5 py-4 text-sm uppercase tracking-[0.28em] text-white opacity-100 md:px-6 md:py-4 md:text-base"
-              >
-                <span>
-                  Trasformiamolo in sistema
-                </span>
-
-                <span className="text-xl transition-transform duration-300 group-hover:translate-x-1">
-                  ↗
-                </span>
-              </Link>
+              <StudioAction to="/contatti">TRASFORMIAMOLO IN SISTEMA</StudioAction>
             </div>
           </div>
         </section>
