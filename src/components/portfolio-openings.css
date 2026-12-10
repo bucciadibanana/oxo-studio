@@ -628,3 +628,50 @@
     .library-opening h1 { font-size: min(clamp(2.2rem, 15vw, 6.8rem), 12cqi); }
   }
 }
+
+/* Restoration shares the same portfolio grid, type and motion system. */
+.restoration-opening{--opening-tone:var(--kairos-cyan);--opening-accent:var(--opening-tone);grid-template-areas:"heading heading" "copy scene";grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);background:radial-gradient(ellipse at 75% 65%,#15232c,transparent 65%),linear-gradient(135deg,#0c1218,#06090d 58%)}
+.restoration-opening .portfolio-hero-heading{container-type:inline-size}
+.restoration-opening h1{font-size:clamp(2rem,11vw,13rem);letter-spacing:-.08em;overflow:visible}
+@supports(font-size:1cqi){.restoration-opening h1{font-size:min(clamp(2rem,11vw,13rem),14cqi)}}
+.restoration-stage{position:relative;min-width:0;border-block:1px solid #92b3c837;background:radial-gradient(ellipse at 50% 50%,#172b39,#080e14);padding:16px;perspective:1200px}
+.restoration-object{position:relative;height:clamp(250px,32vw,460px);transform-style:preserve-3d;transform:rotateX(calc(13deg + (var(--pointer-y,.5) - .5)*12deg)) rotateY(calc(-17deg + (var(--pointer-x,.5) - .5)*18deg));transition:transform .35s ease-out}
+.restoration-layer{position:absolute;inset:8% 15%;display:grid;place-items:center;border:1px solid #718a9f55;background:#14212c22;color:#829faf;transform:translate3d(calc((var(--layer) - 1.5)*30px),calc((var(--layer) - 1.5)*-10px),calc(var(--layer)*42px))}
+.restoration-layer svg{height:100%;width:100%;max-height:350px}
+.restoration-scan{position:absolute;inset:15% 23%;border-top:1px solid #35d8ff;transform:translateY(calc(var(--mode)*45px)) translateZ(140px);box-shadow:0 -8px 24px #35d8ff38;pointer-events:none;transition:transform .5s}
+.restoration-stage-label{display:flex;justify-content:space-between;gap:8px;font:10px/1.5 monospace;color:#9eb9c9;padding:12px 0}
+.restoration-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #92b3c837}
+.restoration-opening .restoration-controls button{border-right:1px solid #92b3c837;font:600 clamp(9px,1vw,12px)/1.3 var(--opening-font);color:#becdd7}
+.restoration-opening .restoration-controls button[aria-pressed=true]{background:var(--opening-accent);color:#091820}
+.restoration-editorial{--editorial-accent:#35d8ff;--editorial-bg:#080f16;color:#f4f4f1}
+.restoration-editorial .portfolio-editorial-title{font-size:clamp(1.7rem,6.6vw,7.5rem)}
+.restoration-editorial .portfolio-editorial-title .oxo-title-line{overflow:visible}
+.restoration-section{position:relative;overflow:hidden;padding:clamp(70px,13vh,150px) clamp(20px,5vw,104px)}
+.restoration-section-head{position:relative;z-index:1;display:grid;grid-template-columns:1.2fr .8fr;align-items:end;gap:24px;padding-bottom:32px;border-bottom:1px solid #92b3c837;margin-bottom:42px}
+.restoration-section-head p{font:400 clamp(1rem,1.8vw,1.6rem)/1.5 var(--oxo-avant-font);color:#c9cbd4}
+.restoration-section-head .portfolio-editorial-label{font:600 11px/1.6 monospace;letter-spacing:.22em;margin-bottom:22px}
+.restoration-rows{position:relative;z-index:1}
+.restoration-row{display:grid;grid-template-columns:55px minmax(0,1fr) minmax(0,.75fr);gap:20px;align-items:center;padding:28px 0;border-bottom:1px solid #92b3c837}
+.restoration-row h3{font:400 clamp(1.2rem,3vw,3rem)/1 var(--oxo-avant-font);letter-spacing:-.045em;text-transform:uppercase;margin:0}
+.restoration-row p{font:400 1rem/1.6 var(--oxo-avant-font);color:#c9cbd4;margin:0}
+.restoration-row>span{font:11px monospace;color:#35d8ff}
+.restoration-dashboard{position:relative;z-index:1;background:#080e14;border:1px solid #92b3c837}
+.restoration-dashboard-bar{padding:18px;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #92b3c837;font:11px/1.5 monospace;color:#76d9ed}
+.restoration-dashboard-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1fr)}
+.restoration-dashboard button{display:flex;justify-content:space-between;gap:8px;width:100%;padding:20px 14px;text-align:left;background:transparent;color:#c9cbd4;border:0;border-bottom:1px solid #92b3c837;cursor:pointer;font:400 14px/1.5 var(--oxo-avant-font)}
+.restoration-dashboard button[aria-pressed=true]{background:#35d8ff18;color:#35d8ff;border-left:2px solid #35d8ff}
+.restoration-dashboard button:focus-visible{outline:2px solid #35d8ff;outline-offset:-3px}
+.restoration-map-panel{display:grid;align-content:center;justify-items:center;min-height:320px;padding:20px;background:radial-gradient(ellipse,#20323f,#080e14);border-inline:1px solid #92b3c837}
+.restoration-map-panel svg{width:100%;max-width:380px}
+.restoration-map-panel small{font:11px monospace;color:#76d9ed}
+.restoration-record{padding:22px;min-width:0}
+.restoration-record h3{font:400 1.6rem/1.2 var(--oxo-avant-font);margin:0 0 20px}
+.restoration-record dl{margin:0}
+.restoration-record dl div{padding:10px 0;border-top:1px solid #92b3c837}
+.restoration-record dt{font:10px monospace;text-transform:uppercase;color:#92a8b8}
+.restoration-record dd{margin:5px 0 0;font:400 14px/1.4 var(--oxo-avant-font);overflow-wrap:anywhere}
+.restoration-note{position:relative;z-index:1;color:#aab8c3;font:400 .9rem/1.6 var(--oxo-avant-font);margin-top:22px}
+.restoration-cta{position:relative;z-index:1;display:inline-flex;gap:24px;padding:18px 22px;margin-top:30px;border:1px solid #92b3c87a;color:white;text-decoration:none;font:400 1rem var(--oxo-avant-font)}
+@media(max-width:1023px){.restoration-opening{grid-template-areas:"heading" "copy" "scene";grid-template-columns:minmax(0,1fr)}.restoration-section-head{grid-template-columns:1fr}.restoration-dashboard-grid{grid-template-columns:1fr 1fr}.restoration-record{grid-column:1/-1;border-top:1px solid #92b3c837}}
+@media(max-width:640px){.restoration-row{grid-template-columns:30px 1fr;gap:12px}.restoration-row p{grid-column:2}.restoration-dashboard-grid{grid-template-columns:1fr}.restoration-map-panel{border-inline:0}.restoration-stage-label,.restoration-dashboard-bar{font-size:9px}.restoration-layer{inset:12% 18%}.restoration-editorial .portfolio-editorial-title{font-size:6.7vw}}
+@media(prefers-reduced-motion:reduce){.restoration-object,.restoration-scan{transition:none}}
