@@ -39,13 +39,6 @@ export default function MuseumScrollJourney({children}){
   const media=gsap.matchMedia();
   media.add("(prefers-reduced-motion: no-preference)",()=>{
    let disposed=false, scene, current=0, tl;
-   let refreshFrame=0;
-   let lastOverlap=-1;
-   let finalRefreshDone=false;
-   const scheduleRefresh=()=>{
-    if(refreshFrame||disposed)return;
-    refreshFrame=requestAnimationFrame(()=>{refreshFrame=0;if(!disposed)ScrollTrigger.refresh();});
-   };
    const mobile=()=>window.matchMedia("(max-width: 767px)").matches;
    section.dataset.journeyActive="true";
 
@@ -58,7 +51,7 @@ export default function MuseumScrollJourney({children}){
     catch{section.dataset.sceneReady="false";}
    }).catch(()=>{if(!disposed)section.dataset.sceneReady="false";});
    const state={progress:0};
-   tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:section,start:"top top",end:()=>"+="+Math.round(window.innerHeight*(mobile()?9.5:11)),pin:section.querySelector(".museum-z-pinned"),scrub:1.15,anticipatePin:1,invalidateOnRefresh:true}});
+   tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:section,start:"top top",end:()=>"+="+Math.round(window.innerHeight*(mobile()?9.5:11)),pin:section.querySelector(".museum-z-pinned"),scrub:0.85,anticipatePin:1,invalidateOnRefresh:true}});
    tl.to(state,{progress:1,duration:1,onUpdate:()=>{current=state.progress;section.dataset.phase=current>=.85?"statue":current>=.30?"records":"entrance";section.style.setProperty("--museum-finale",String(gsap.utils.clamp(0,1,(current-.81)/.14)));scene?.update(current);}},0).to(progress,{scaleX:1,duration:1},0);
    tl.to(heroText,{autoAlpha:0,y:-18,duration:.115,ease:"sine.inOut"},.005).to(heroScene,{scale:()=>mobile()?1.85:2.4,xPercent:()=>mobile()?0:-18,duration:.20,ease:"sine.inOut"},0).to(viewport,{autoAlpha:1,duration:.12,ease:"sine.inOut"},.075).to(hero,{autoAlpha:0,duration:.07,ease:"sine.inOut"},.18);
    [.30,.48,.66,.85].forEach((at,i)=>{tl.to(stages[i],{autoAlpha:0,y:-12,duration:.075,ease:"sine.inOut"},at-.035).to(stages[i+1],{autoAlpha:1,y:0,duration:.075,ease:"sine.inOut"},at);});
@@ -81,28 +74,11 @@ export default function MuseumScrollJourney({children}){
     gsap.set([copy,label].filter(Boolean),{y:20,opacity:0});
     tl.to(letters,{yPercent:0,rotateX:0,opacity:1,duration:.032,stagger:{amount:.024},ease:"power4.out"},.944)
       .to([copy,label].filter(Boolean),{y:0,opacity:1,duration:.035,ease:"power3.out"},.955);
-    const lift={value:0};
-    const applyLift=()=>{
-     section.style.setProperty("--museum-overlap",lift.value+"px");
-     // During the handoff the actual document positions move by almost a viewport.
-     // Correct cached start/end positions of all downstream scroll triggers without
-     // refreshing the pinned timeline on every animation frame.
-     const delta=lastOverlap<0?lift.value:lift.value-lastOverlap;
-     lastOverlap=lift.value;
-     if(Math.abs(delta)>.001){
-      ScrollTrigger.getAll().forEach(st=>{
-       const target=st.trigger;
-       if(st===tl.scrollTrigger||!target||!(target===next||next.contains(target)||(next.compareDocumentPosition(target)&Node.DOCUMENT_POSITION_FOLLOWING)))return;
-       if(st.isActive||st.progress>=1)return;
-       st.setPositions(st.start-delta,st.end-delta);
-      });
-     }
-     if(current>=.999&&!finalRefreshDone){finalRefreshDone=true;scheduleRefresh();}
-     else if(current<.925){finalRefreshDone=false;}
-    };
-    tl.to(lift,{value:()=>section.querySelector(".museum-z-pinned").offsetHeight*.96,duration:.075,ease:"none",onUpdate:applyLift},.925);
+    // The overlap is reserved in CSS from the outset. Native scrolling
+    // brings the next section into the pinned frame; trigger positions stay fixed.
+
    }
-   return()=>{cancelAnimationFrame(refreshFrame);section.style.removeProperty("--museum-finale");section.style.removeProperty("--museum-overlap");disposed=true;scene?.dispose();delete section.dataset.journeyActive;delete section.dataset.sceneReady;delete section.dataset.phase;};
+   return()=>{section.style.removeProperty("--museum-finale");disposed=true;scene?.dispose();delete section.dataset.journeyActive;delete section.dataset.sceneReady;delete section.dataset.phase;};
   });
   return()=>media.revert();
  },[]);
