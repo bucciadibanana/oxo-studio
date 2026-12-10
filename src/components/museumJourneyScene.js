@@ -88,11 +88,11 @@ function gallery(){
   const mesh=new Mesh(g,surface);mesh.position.set(x,y,z);group.add(mesh);
   const lines=new LineSegments(new EdgesGeometry(g),material);lines.position.copy(mesh.position);group.add(lines);
  }
- block(0,-1.92,-49,7,.16,99,edge,floor);
- block(0,3.8,-49,7,.15,99);
+ block(0,-1.92,-69,7,.16,139,edge,floor);
+ block(0,3.8,-69,7,.15,139);
  for(const side of [-1,1]){
-  block(side*3.48,.9,-49,.14,5.6,99);
-  for(let i=0;i<34;i++){
+  block(side*3.48,.9,-69,.14,5.6,139);
+  for(let i=0;i<48;i++){
    const z=-2-i*2.85;
    block(side*2.85,.88,z,.36,5.4,.42);
    block(side*2.85,-1.61,z,.72,.44,.84);
@@ -100,25 +100,25 @@ function gallery(){
    block(side*3.18,.55,z-1.1,.10,1.9,1.30,light);
    block(side*2.98,2.95,z-.9,.055,.05,.95,light,glow);
   }
-  block(side*2.7,3.35,-49,.035,.035,98,light,glow);
-  block(side*2.65,-1.81,-49,.018,.018,98,edge);
-  block(side*1.1,-1.80,-49,.018,.018,98,light,glow);
-  for(let i=0;i<34;i++){const z=-2-i*2.85;block(side*2.87,2.25,z,.46,.035,.56,light,glow);}
+  block(side*2.7,3.35,-69,.035,.035,138,light,glow);
+  block(side*2.65,-1.81,-69,.018,.018,138,edge);
+  block(side*1.1,-1.80,-69,.018,.018,138,light,glow);
+  for(let i=0;i<48;i++){const z=-2-i*2.85;block(side*2.87,2.25,z,.46,.035,.56,light,glow);}
  }
- for(let i=0;i<51;i++)block(0,-1.81,-i*1.95,6.65,.018,.025,edge);
- for(let i=0;i<34;i++)block(0,3.34,-2-i*2.85,6,.22,.35);
+ for(let i=0;i<71;i++)block(0,-1.81,-i*1.95,6.65,.018,.025,edge);
+ for(let i=0;i<48;i++)block(0,3.34,-2-i*2.85,6,.22,.35);
  // The gallery opens into a wider terminal exhibition bay.
- block(0,-1.92,-102,10,.16,8,edge,floor);
- block(0,4.4,-102,10,.15,8);
- for(const side of [-1,1])block(side*4.98,1.1,-102,.15,6.4,8);
- block(0,1.1,-106,10,6.4,.16);
- block(0,-1.72,-102,2.5,.28,2.1,light);
+ block(0,-1.92,-145,10,.16,14,edge,floor);
+ block(0,4.4,-145,10,.15,14);
+ for(const side of [-1,1])block(side*4.98,1.1,-145,.15,6.4,14);
+ block(0,1.1,-149,10,6.4,.16);
+ block(0,-1.72,-145,2.5,.28,2.1,light);
  return group;
 }
 export function mountMuseumJourney(canvas){
   const renderer=new WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
   renderer.setClearColor(0,0);
-  const scene=new Scene(), camera=new PerspectiveCamera(42,1,.05,160);
+  const scene=new Scene(), camera=new PerspectiveCamera(42,1,.05,200);
   scene.fog=new FogExp2(0x080f16,.024);
   const architecture=museumScene();
   scene.add(architecture.object);
@@ -134,20 +134,20 @@ export function mountMuseumJourney(canvas){
   const smooth=(a,b,t)=>MathUtils.smoothstep(t,a,b);
   function draw(){
     if(!visible)return;
-    const enter=smooth(.08,.20,progress), walk=MathUtils.clamp((progress-.17)/.71,0,1), reveal=smooth(.84,.94,progress), arrival=smooth(.88,1,progress);
+    const enter=smooth(.08,.20,progress), walk=MathUtils.clamp((progress-.17)/.74,0,1), reveal=smooth(.90,.97,progress), arrival=smooth(.91,1,progress);
     architecture.object.visible=progress<.23;
     const architectureFade=1-smooth(.16,.23,progress);
     architecture.object.traverse(node=>{if(node.material){const ms=Array.isArray(node.material)?node.material:[node.material];ms.forEach(m=>{if(m.userData.journeyOpacity===undefined)m.userData.journeyOpacity=m.opacity;m.transparent=true;m.opacity=m.userData.journeyOpacity*architectureFade;});}});
     architecture.object.rotation.set(.16*(1-enter),-.52*(1-enter),.015*(1-enter));
     architecture.object.position.set(0,0,1.5);
     corridor.visible=progress>.13;
-    statue.visible=progress>.84;
+    statue.visible=progress>.90;
     const portrait=camera.aspect<.85;
-    statue.position.set(portrait?0:.65,-.12,-102);
+    statue.position.set(portrait?0:.65,-.12,-145);
     statue.rotation.y=-.32+arrival*.48;
     cloud.material.opacity=reveal;
     base.material.opacity=reveal*.65;
-    const cameraZ=12-10*enter-96.0*walk-(portrait ? .4 : 2.0)*arrival;
+    const cameraZ=12-10*enter-135*walk-(portrait ? 6.4 : 8)*arrival;
     const envelope=Math.sin(walk*Math.PI);
     const sway=Math.sin(walk*Math.PI*5)*(portrait?.08:.23)*envelope;
     const drift=Math.sin(walk*Math.PI*12)*.045*envelope;
