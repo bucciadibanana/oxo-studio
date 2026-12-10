@@ -457,17 +457,6 @@ function ReaderDashboard(){return <div data-ui-frame className="kairos-ui-shell 
 function Mobile(){return <div data-ui-frame className="kairos-ui-shell kairos-real-dashboard relative mx-auto w-full max-w-[340px] overflow-hidden rounded-[36px] border-[7px] border-[#38383e]"><div className="block"><aside className="hidden"><div className="border-b border-white/10 p-4 text-sm font-semibold">▥ Kairos Library</div><div className="p-3 text-[10px] text-white/50">Biblioteca<div className="mt-2 border border-white/10 bg-[#0b0b0c] p-2 text-white">Biblioteca dimostrativa　⌄</div></div>{readerMenu.map(([icon,label],i)=><div data-ui-row key={label} className={"kd-nav-item flex items-center gap-3 px-3 py-2 text-[10px] "+(i===0?"kd-nav-active":"")}><span>{icon}</span>{label}</div>)}</aside><div className="min-w-0 max-h-[690px] overflow-y-auto kd-scrollbar"><div className="kd-topbar flex items-center justify-between gap-2 px-4 py-4 text-[11px]"><span>▦　Dashboard</span><span className="hidden text-white/55 sm:block">♧　◐　 Select a theme: Mono　 ●</span></div><div className="p-2"><div data-ui-panel className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-[#19191d] to-[#171717] p-3" style={{borderBottomColor:"#6655ed"}}><span className="text-[10px] text-white/50">▥ Biblioteca dimostrativa　/　Area lettori</span><h3 className="relative z-10 mt-4 text-xl font-semibold">Benvenuto, lettore.</h3><p className="relative z-10 mt-2 max-w-xl text-[11px] leading-relaxed text-white/55">La tua biblioteca, le tue letture e i tuoi interessi. Scopri il patrimonio e trova la tua prossima opera.</p><div className="relative z-10 mt-4 flex flex-wrap gap-2 text-[10px]"><span className="bg-[#777] px-3 py-2">▣ Esplora il catalogo ↗</span><span className="border border-white/15 px-3 py-2">▦ Il mio calendario</span></div><span aria-hidden="true" className="pointer-events-none absolute -bottom-10 right-5 rotate-6 text-[140px] leading-none text-white/[.035]">▥</span></div><div className="mt-4 grid grid-cols-2 gap-2">{readerStats.map(([icon,label,value,desc,color])=><article data-ui-panel key={label} className="kd-card min-h-[86px] p-2" style={{borderBottom:"2px solid "+color}}><div className="flex justify-between text-[10px]" style={{color}}><span>{icon}</span><span>↗</span></div><p className="mt-3 text-[9px] text-white/55">{label}</p><p className="mt-1 text-2xl font-semibold">{value}</p><p className="mt-2 text-[9px] text-white/45">{desc}</p></article>)}</div><div className="mt-4 grid gap-3"><section data-ui-panel className="kd-panel rounded-xl p-4" style={{borderBottom:"2px solid #20bbd9"}}><h4 className="text-sm font-semibold">▦ La tua agenda</h4><p className="mt-2 text-[10px] text-white/50">Prossimi ritiri e restituzioni.</p>{[["26","NOV","Il nome della rosa","Ritiro in biblioteca","#e6a600"],["15","DIC","Le città invisibili","Restituzione","#3888ef"]].map(([day,month,title,desc,color])=><div data-ui-row key={title} className="mt-3 flex gap-3 border border-white/10 p-3"><div style={{color}}><p className="text-lg leading-none">{day}</p><p className="text-[9px]">{month}</p></div><div><p className="text-[10px]">{title}</p><p className="mt-1 text-[9px] text-white/50">{desc}</p></div></div>)}</section><section data-ui-panel className="kd-panel rounded-xl p-4" style={{borderBottom:"2px solid #9262ee"}}><h4 className="text-sm font-semibold">✧ Il tuo profilo di lettura</h4><p className="mt-2 text-[10px] text-white/50">Le preferenze guidano i tuoi consigli.</p>{[["Generi",["Arte","Filosofia","Narrativa","Storia"]],["Autori",["Italo Calvino"]],["Argomenti",["Letteratura","Cultura","Scienza"]]].map(([label,tags])=><div key={label} className="mt-3"><p className="mb-1 text-[9px] text-white/50">{label}</p><div className="flex flex-wrap gap-1">{tags.map(tag=><span key={tag} className="bg-white/10 px-1.5 py-1 text-[9px]">{tag}</span>)}</div></div>)}<p className="mt-4 border-t border-white/10 pt-3 text-[10px]">Scopri le opere affini ↗</p></section></div><section data-ui-panel className="mt-5"><h4 className="text-sm font-semibold">Consigliati per te</h4><p className="mt-1 text-[10px] text-white/50">Opere affini ai tuoi interessi, con priorità a quelle disponibili.</p><div className="mt-3 grid grid-cols-2 gap-2">{books.map(title=><div key={title} className="kd-card p-3 text-[10px]"><span className="text-white/45">▥　Disponibile</span><p className="mt-3">{title}</p></div>)}</div></section></div><div className="sticky bottom-0 flex justify-around border-t border-white/10 bg-[#171717] py-3 text-[8px]">{[["▦","Home"],["▥","Catalogo"],["♡","Preferiti"],["▤","Prestiti"],["♙","Profilo"]].map(([icon,label])=><span key={label} className="flex flex-col items-center gap-1"><span className="text-base">{icon}</span>{label}</span>)}</div></div></div></div>}
 
 
-function SplitLetters({ text, attribute = "data-kairos-letter" }) {
-  return text.split("").map((char, index) => (
-    <span
-      key={`${char}-${index}`}
-      {...{ [attribute]: "" }}
-      className="inline-block whitespace-pre"
-    >
-      {char === " " ? "\u00A0" : char}
-    </span>
-  ));
-}
 
 
 
@@ -2127,20 +2116,7 @@ useLayoutEffect(() => {
               02 / INTERFACCIA
             </p>
 
-            <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.72] tracking-[-0.08em] md:text-[9vw] lg:text-[7vw] [perspective:1000px]">
-              <span className="block overflow-hidden pb-[0.08em]">
-                <SplitLetters
-                  text="IL TUO"
-                  attribute="data-interface-letter"
-                />
-              </span>
-              <span className="block overflow-hidden pb-[0.08em]">
-                <SplitLetters
-                  text="PATRIMONIO."
-                  attribute="data-interface-letter"
-                />
-              </span>
-            </h2>
+            <PortfolioSectionTitle className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.72] tracking-[-0.08em] md:text-[9vw] lg:text-[7vw] [perspective:1000px]" lines={["IL TUO","PATRIMONIO."]} />
           </div>
 
           <div
@@ -2213,7 +2189,7 @@ useLayoutEffect(() => {
           </div>
         </section>
 
-        <section id="kairos-library-lettori" className="portfolio-panel-anchor kairos-section-shell relative bg-[#020203]"><div data-cinematic-block className="relative z-10 px-6 py-24 md:px-10 lg:px-[5vw]"><p className="mb-5 text-[10px] uppercase tracking-[.4em] text-violet-400">03 / KAIROS LIBRARY</p><h2 data-text-reveal="letters" className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.8] tracking-[-.08em] md:text-[9vw] lg:text-[7vw]">LA TUA.<br/>BIBLIOTECA.</h2><p data-text-reveal="lines" className="avant-legato-font mt-10 max-w-3xl text-xl text-gray-300 md:text-3xl">Esplora il catalogo, scopri le affinità e consulta prestiti, prenotazioni e preferiti.</p></div><div data-interface-stage className="kairos-noise relative border-y border-white/12 p-3 md:p-8 lg:p-[3vw]"><ReaderDashboard/></div><div className="relative grid items-center gap-10 px-6 py-24 md:grid-cols-2 lg:px-[5vw]"><div data-cinematic-block><p className="mb-5 text-[10px] uppercase tracking-[.4em] text-violet-400">KAIROS LIBRARY / MOBILE</p><h2 data-text-reveal="letters" className="avant-legato-font ombra2 text-[11vw] uppercase leading-[.85] tracking-[-.08em] md:text-[5.8vw]">SEMPRE.<br/>CON TE.</h2><p data-text-reveal="lines" className="avant-legato-font mt-8 text-xl text-gray-300 md:text-2xl">La stessa dashboard personale, adattata allo smartphone: agenda, prestiti, profilo di lettura e opere consigliate.</p><a href="https://library.kairosarchive.com/kairos_library" className="avant-legato-font mt-8 inline-flex border border-white/30 px-5 py-4 text-sm uppercase tracking-[.2em] text-white">Accedi a Kairos Library ↗</a></div><div data-interface-stage className="relative"><Mobile/></div></div></section>
+        <section id="kairos-library-lettori" className="portfolio-panel-anchor kairos-section-shell relative bg-[#020203]"><div data-cinematic-block className="relative z-10 px-6 py-24 md:px-10 lg:px-[5vw]"><p className="mb-5 text-[10px] uppercase tracking-[.4em] text-violet-400">03 / KAIROS LIBRARY</p><PortfolioSectionTitle className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.8] tracking-[-.08em] md:text-[9vw] lg:text-[7vw]" lines={["LA TUA.","BIBLIOTECA."]} /><p data-text-reveal="lines" className="avant-legato-font mt-10 max-w-3xl text-xl text-gray-300 md:text-3xl">Esplora il catalogo, scopri le affinità e consulta prestiti, prenotazioni e preferiti.</p></div><div data-interface-stage className="kairos-noise relative border-y border-white/12 p-3 md:p-8 lg:p-[3vw]"><ReaderDashboard/></div><div className="relative grid items-center gap-10 px-6 py-24 md:grid-cols-2 lg:px-[5vw]"><div data-cinematic-block><p className="mb-5 text-[10px] uppercase tracking-[.4em] text-violet-400">KAIROS LIBRARY / MOBILE</p><PortfolioSectionTitle className="avant-legato-font ombra2 text-[11vw] uppercase leading-[.85] tracking-[-.08em] md:text-[5.8vw]" lines={["SEMPRE.","CON TE."]} /><p data-text-reveal="lines" className="avant-legato-font mt-8 text-xl text-gray-300 md:text-2xl">La stessa dashboard personale, adattata allo smartphone: agenda, prestiti, profilo di lettura e opere consigliate.</p><a href="https://library.kairosarchive.com/kairos_library" className="avant-legato-font mt-8 inline-flex border border-white/30 px-5 py-4 text-sm uppercase tracking-[.2em] text-white">Accedi a Kairos Library ↗</a></div><div data-interface-stage className="relative"><Mobile/></div></div></section>
 {/* =====================================================
             TECH
         ====================================================== */}
@@ -2321,20 +2297,7 @@ useLayoutEffect(() => {
               <span>PATRIMONIO / CONDIVISO</span>
             </div>
 
-            <h2 className="avant-legato-font ombra2 overflow-hidden text-[12.2vw] uppercase leading-[.69] tracking-[-0.09em] md:text-[12vw] lg:text-[9.6vw] [perspective:1000px]">
-              <span className="block overflow-hidden pb-[0.08em]">
-                <SplitLetters
-                  text="VALORIZZA."
-                  attribute="data-final-kairos-letter"
-                />
-              </span>
-              <span className="block overflow-hidden pb-[0.08em]">
-                <SplitLetters
-                  text="CONSERVA."
-                  attribute="data-final-kairos-letter"
-                />
-              </span>
-            </h2>
+            <PortfolioSectionTitle className="avant-legato-font ombra2  text-[12.2vw] uppercase leading-[.69] tracking-[-0.09em] md:text-[12vw] lg:text-[9.6vw] [perspective:1000px]" lines={["VALORIZZA.","CONSERVA."]} />
 
             <div className="mt-8 flex flex-col gap-7 border-t border-white/18 pt-6 md:flex-row md:items-end md:justify-between">
               <p
