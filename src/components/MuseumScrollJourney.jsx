@@ -60,15 +60,18 @@ export default function MuseumScrollJourney({children}){
      .to(panels[1],{autoAlpha:0,z:70,y:-12,scale:1.025,duration:.055,ease:"sine.inOut"},.625).to(panels[2],{autoAlpha:1,z:0,y:0,scale:1,duration:.08,ease:"sine.inOut"},.66)
      .fromTo(scan,{top:"8%"},{top:"88%",duration:.10},.70)
      .to(panels[2],{autoAlpha:0,z:70,y:-12,scale:1.025,duration:.07,ease:"sine.inOut"},.795);
-   // Release the pin before the dissolve: the actual next section scrolls
-   // into view while the outgoing David is still visible.
+   // Preserve the approved dissolve in the original pinned timeline.
+   // Bring the real recipients section upward over the outgoing viewport
+   // at the same time. Its layout position is preserved after the handoff.
    const next=section.nextElementSibling;
+   tl.to(section.querySelector(".museum-z-exit-veil"),{opacity:1,duration:.075,ease:"sine.inOut"},.925)
+     .to([stages[4],section.querySelector(".museum-z-bottom"),section.querySelector(".museum-z-top")],{autoAlpha:0,y:-16,duration:.06,ease:"sine.inOut"},.935);
    if(next?.id==="museum-destinatari"){
-    const exit=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:next,start:"top bottom",end:"top top",scrub:true,invalidateOnRefresh:true,refreshPriority:-1}});
-    exit.to(section.querySelector(".museum-z-exit-veil"),{opacity:1,duration:1,ease:"sine.inOut"},0)
-      .to([stages[4],section.querySelector(".museum-z-bottom"),section.querySelector(".museum-z-top")],{opacity:0,y:-16,duration:.85,ease:"sine.inOut"},0);
+    const lift={value:0};
+    const applyLift=()=>section.style.setProperty("--museum-overlap",lift.value+"px");
+    tl.to(lift,{value:()=>section.querySelector(".museum-z-pinned").offsetHeight*.96,duration:.075,ease:"none",onUpdate:applyLift},.925);
    }
-   return()=>{section.style.removeProperty("--museum-finale");disposed=true;scene?.dispose();delete section.dataset.journeyActive;delete section.dataset.sceneReady;delete section.dataset.phase;};
+   return()=>{section.style.removeProperty("--museum-finale");section.style.removeProperty("--museum-overlap");disposed=true;scene?.dispose();delete section.dataset.journeyActive;delete section.dataset.sceneReady;delete section.dataset.phase;};
   });
   return()=>media.revert();
  },[]);
