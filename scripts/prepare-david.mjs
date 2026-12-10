@@ -6,7 +6,9 @@ const target=new URL("../public/models/david-points.bin",import.meta.url);
 try { const data=await readFile(target); if(data.length===120000*16)process.exit(0); } catch {}
 const response=await fetch(source,{headers:{"User-Agent":"OXO-Studio-David-point-cloud/1.0 (https://oxostudio.it)"},signal:AbortSignal.timeout(90000)});
 if(!response.ok)throw Error("David source: "+response.status);
-const mesh=new STLLoader().parse(await response.arrayBuffer());
+const bytes=await response.arrayBuffer();
+if(bytes.byteLength!==59997484)throw Error("Unexpected David STL size");
+const mesh=new STLLoader().parse(bytes);
 mesh.computeBoundingBox();
 const box=mesh.boundingBox, size=box.getSize(new Vector3()), center=box.getCenter(new Vector3());
 const up=size.z>size.y&&size.z>size.x?2:1;
