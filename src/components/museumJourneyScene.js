@@ -125,6 +125,14 @@ export function mountMuseumJourney(canvas){
   const corridor=gallery();scene.add(corridor);
   const statue=new Group();
   const cloud=sculpture();statue.add(cloud);
+  let disposed=false;
+  fetch("/models/david-points.bin").then(r=>{if(!r.ok)throw Error("David unavailable");return r.arrayBuffer();}).then(buffer=>{
+    if(disposed||buffer.byteLength!==120000*16)return;
+    const source=new Float32Array(buffer), count=canvas.clientWidth<768?60000:120000;
+    const positions=new Float32Array(count*3), colors=new Float32Array(count*3);
+    for(let i=0;i<count;i++){const j=i*4,k=i*3;positions[k]=source[j];positions[k+1]=source[j+1];positions[k+2]=source[j+2];const shade=source[j+3];colors[k]=shade*.75;colors[k+1]=shade*.90;colors[k+2]=shade;}
+    const geometry=new BufferGeometry();geometry.setAttribute("position",new Float32BufferAttribute(positions,3));geometry.setAttribute("color",new Float32BufferAttribute(colors,3));cloud.geometry.dispose();cloud.geometry=geometry;cloud.material.size=.009;draw();
+  }).catch(()=>{});
   const baseGeometry=new BoxGeometry(1.05,.17,.85);
   const baseEdges=new EdgesGeometry(baseGeometry);baseGeometry.dispose();
   const base=new LineSegments(baseEdges,new LineBasicMaterial({color:0x89b2c7,transparent:true,opacity:.65}));
@@ -162,5 +170,5 @@ export function mountMuseumJourney(canvas){
   const ro=new ResizeObserver(resize);ro.observe(canvas);
   const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)draw();});io.observe(canvas);
   resize();
-  return {update(value){progress=value;draw();},dispose(){ro.disconnect();io.disconnect();const materials=new Set(), geometries=new Set();scene.traverse(node=>{if(node.geometry)geometries.add(node.geometry);if(node.material)materials.add(node.material);});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());renderer.dispose();}};
+  return {update(value){progress=value;draw();},dispose(){disposed=true;ro.disconnect();io.disconnect();const materials=new Set(), geometries=new Set();scene.traverse(node=>{if(node.geometry)geometries.add(node.geometry);if(node.material)materials.add(node.material);});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());renderer.dispose();}};
 }
