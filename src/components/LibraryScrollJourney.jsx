@@ -54,12 +54,12 @@ export default function LibraryScrollJourney({children}){
    const state={progress:0};
    tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:section,start:"top top",end:()=>"+="+Math.round(window.innerHeight*(mobile()?9.5:11)),pin:section.querySelector(".museum-z-pinned"),scrub:0.85,anticipatePin:1,invalidateOnRefresh:true}});
    tl.to(state,{progress:1,duration:1,onUpdate:()=>{current=state.progress;section.dataset.phase=current>=.85?"statue":current>=.30?"records":"entrance";section.style.setProperty("--museum-finale",String(gsap.utils.clamp(0,1,(current-.81)/.14)));scene?.update(current);}},0).to(progress,{scaleX:1,duration:1},0);
-   tl.to(heroText,{autoAlpha:0,y:-18,duration:.115,ease:"sine.inOut"},.005).to(heroScene,{scale:()=>mobile()?1.85:2.4,xPercent:()=>mobile()?0:-18,duration:.20,ease:"sine.inOut"},0).to(viewport,{autoAlpha:1,duration:.12,ease:"sine.inOut"},.075).to(hero,{autoAlpha:0,duration:.07,ease:"sine.inOut"},.18);
+   tl.to(heroText,{autoAlpha:0,y:-18,duration:.12,ease:"sine.inOut"},.005).to(heroScene,{scale:()=>mobile()?2.1:2.6,xPercent:()=>mobile()?0:-12,duration:.21,ease:"sine.inOut"},0).to(viewport,{autoAlpha:1,duration:.13,ease:"sine.inOut"},.065).to(hero,{autoAlpha:0,duration:.08,ease:"sine.inOut"},.15);
    [.30,.48,.66,.85].forEach((at,i)=>{tl.to(stages[i],{autoAlpha:0,y:-12,duration:.075,ease:"sine.inOut"},at-.035).to(stages[i+1],{autoAlpha:1,y:0,duration:.075,ease:"sine.inOut"},at);});
-   tl.to(panels[0],{autoAlpha:1,z:0,y:0,scale:1,duration:.08,ease:"sine.inOut"},.30).to(panels[0],{autoAlpha:0,z:70,y:-12,scale:1.025,duration:.055,ease:"sine.inOut"},.445)
-     .to(panels[1],{autoAlpha:1,z:0,y:0,scale:1,duration:.08,ease:"sine.inOut"},.48).to(cards,{opacity:1,y:0,duration:.05,stagger:.009},.50)
-     .to(panels[1],{autoAlpha:0,z:70,y:-12,scale:1.025,duration:.055,ease:"sine.inOut"},.625).to(panels[2],{autoAlpha:1,z:0,y:0,scale:1,duration:.08,ease:"sine.inOut"},.66)
-     .fromTo(scan,{top:"8%"},{top:"88%",duration:.10},.70)
+   tl.to(panels[0],{autoAlpha:1,z:0,y:0,scale:1,duration:.08,ease:"sine.inOut"},.33).to(panels[0],{autoAlpha:0,z:70,y:-12,scale:1.025,duration:.055,ease:"sine.inOut"},.445)
+     .to(panels[1],{autoAlpha:1,z:0,y:0,scale:1,duration:.08,ease:"sine.inOut"},.51).to(cards,{opacity:1,y:0,duration:.05,stagger:.009},.53)
+     .to(panels[1],{autoAlpha:0,z:70,y:-12,scale:1.025,duration:.055,ease:"sine.inOut"},.625).to(panels[2],{autoAlpha:1,z:0,y:0,scale:1,duration:.08,ease:"sine.inOut"},.69)
+     .fromTo(scan,{top:"8%"},{top:"88%",duration:.10},.73)
      .to(panels[2],{autoAlpha:0,z:70,y:-12,scale:1.025,duration:.07,ease:"sine.inOut"},.795);
    // Preserve the approved dissolve in the original pinned timeline.
    // Bring the real recipients section upward over the outgoing viewport
