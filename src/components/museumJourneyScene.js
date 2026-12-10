@@ -93,18 +93,21 @@ export function mountMuseumJourney(canvas){
   const smooth=(a,b,t)=>MathUtils.smoothstep(t,a,b);
   function draw(){
     if(!visible)return;
-    const enter=smooth(.07,.24,progress), reveal=smooth(.20,.35,progress), side=smooth(.40,.48,progress);
-    architecture.object.visible=progress<.32;
+    const enter=smooth(0,.25,progress), reveal=smooth(.18,.31,progress), side=smooth(.43,.51,progress);
+    architecture.object.visible=progress<.33;
+    const architectureFade=1-smooth(.20,.33,progress);
+    architecture.object.traverse(node=>{if(node.material){const materials=Array.isArray(node.material)?node.material:[node.material];materials.forEach(m=>{if(m.userData.journeyOpacity===undefined)m.userData.journeyOpacity=m.opacity;m.transparent=true;m.opacity=m.userData.journeyOpacity*architectureFade;});}});
     architecture.object.rotation.set(.16*(1-enter),-.52*(1-enter),.015*(1-enter));
     architecture.object.scale.setScalar(1+enter*.48);
     architecture.object.position.set(0,0,0);
-    architecture.update(enter);
+    // Opacity is controlled by the continuous transition above.
     statue.visible=progress>.18;
-    statue.position.set(-1.7*side,-.04,-1.2+reveal*1.2);
-    statue.rotation.y=-.38+smooth(.20,.42,progress)*.85;
-    cloud.material.opacity=reveal*(1-.38*smooth(.62,.85,progress));
-    base.material.opacity=reveal*.65;
-    camera.position.set(0,.2*(1-enter),12-6.5*enter+1.1*side);
+    statue.position.set(1.05*(1-side)-.32*side,-.04,-1.2+reveal*1.2);
+    statue.scale.setScalar(1.03+.16*reveal-.17*side);
+    statue.rotation.y=-.38+smooth(.20,.45,progress)*.85;
+    cloud.material.opacity=reveal*(1-.90*smooth(.47,.59,progress));
+    base.material.opacity=reveal*.65*(1-smooth(.47,.59,progress));
+    camera.position.set(0,.2*(1-enter),12-6.2*enter+1.1*side);
     camera.lookAt(new Vector3(0,.25*(1-enter),0));
     renderer.render(scene,camera);
   }
