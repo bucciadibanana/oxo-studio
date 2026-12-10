@@ -28,7 +28,7 @@ function TitleLetters({ text }) {
 
 TitleLetters.propTypes = { text: PropTypes.string.isRequired };
 
-export function PortfolioSectionTitle({ lines }) {
+export function PortfolioSectionTitle({ lines, className = "portfolio-editorial-title ombra2" }) {
   const ref = useRef(null);
 
   useLayoutEffect(() => {
@@ -41,13 +41,13 @@ export function PortfolioSectionTitle({ lines }) {
   }, []);
 
   return (
-    <h2 ref={ref} className="portfolio-editorial-title ombra2" aria-label={lines.join(" ")}>
+    <h2 ref={ref} className={className} aria-label={lines.join(" ")}>
       {lines.map(line => <TitleLetters text={line} key={line} />)}
     </h2>
   );
 }
 
-PortfolioSectionTitle.propTypes = { lines: PropTypes.arrayOf(PropTypes.string).isRequired };
+PortfolioSectionTitle.propTypes = { lines: PropTypes.arrayOf(PropTypes.string).isRequired, className: PropTypes.string };
 
 export function PortfolioSectionField() {
   const ref = useRef(null);
