@@ -88,3 +88,10 @@
 @media(max-width:1023px){.museum-z-panels{right:3vw;width:51%}.museum-z-doc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.museum-z-doc{min-height:88px;gap:4px}.museum-z-doc-lines{display:none}.museum-z-captions{left:4vw;width:40%}}
 @media(max-width:767px){.museum-z-static .museum-z-panel dl,.museum-z-extract-grid{grid-template-columns:1fr}.museum-z-static .museum-z-doc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.museum-z-static .museum-z-doc-grid{grid-template-columns:1fr}}
+
+/* One pinned stage: the original hero and the interior sequence overlap. */
+.museum-z-pinned{position:relative}
+.museum-z-journey[data-journey-active=true] .museum-z-pinned{height:max(100svh,540px);overflow:hidden}
+.museum-z-journey[data-journey-active=true] .museum-z-pinned>.museum-opening{position:absolute;inset:0;min-height:0;height:100%;z-index:2}
+.museum-z-journey[data-journey-active=true] .museum-z-viewport{position:absolute;inset:0;height:100%;z-index:3}
+.museum-z-journey[data-journey-active=true] .museum-z-viewport[style*="visibility: hidden"]{pointer-events:none}
