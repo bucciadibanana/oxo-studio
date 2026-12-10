@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import SeoMetaTags from "../components/SeoMetaTags";
 import StudiogustoText from "../components/StudiogustoText";
+import { animateStudioIntro, StudioAction } from "../components/StudioPageUI";
 import "../styles/avant-legato.css";
 
 
@@ -292,37 +293,7 @@ export default function Home() {
       );
       const heroBrainEntry = hero.querySelector("[data-hero-brain-entry]");
 
-      gsap.fromTo(
-        heroLetters,
-        {
-          yPercent: 145,
-          rotateX: -88,
-          opacity: 0,
-          transformOrigin: "50% 100%",
-        },
-        {
-          yPercent: 0,
-          rotateX: 0,
-          opacity: 1,
-          duration: 1.22,
-          stagger: 0.018,
-          ease: "power4.out",
-          delay: 0.06,
-        }
-      );
-
-      gsap.fromTo(
-        heroMeta,
-        { y: 30, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.82,
-          stagger: 0.09,
-          ease: "power3.out",
-          delay: 0.48,
-        }
-      );
+      animateStudioIntro(heroLetters, heroMeta);
 
       gsap.fromTo(
         heroPaths,
@@ -1899,7 +1870,7 @@ export default function Home() {
 
       <main
         ref={pageRef}
-        className="oxo-home-avant relative overflow-x-hidden bg-[#020203] text-white"
+        className="studio-page oxo-home-avant relative overflow-x-hidden bg-[#020203] text-white"
       >
         <style>{`
           /* AVANT LEGATO SAFE:
@@ -2694,7 +2665,7 @@ export default function Home() {
         >
         <section
           ref={heroRef}
-          className="oxo-v2-noise absolute inset-0 z-20 flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-5 pb-7 pt-[90px] md:px-9 md:pb-10 lg:px-[3vw] lg:pb-[4vh]"
+          className="studio-hero oxo-v2-noise absolute inset-0 z-20 flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-5 pb-7 pt-[90px] md:px-9 md:pb-10 lg:px-[3vw] lg:pb-[4vh]"
         >
           <div className="oxo-v2-grid pointer-events-none absolute inset-0" />
 
@@ -2805,7 +2776,7 @@ export default function Home() {
           >
             <p
               data-home-v2-meta
-              className="avant-legato-font max-w-[980px] text-xl leading-snug text-gray-200 md:text-3xl lg:text-[2.55rem]"
+              className="studio-lead avant-legato-font text-gray-200"
             >
               Lavoriamo sul patrimonio culturale: catalogazione bibliografica, gestione museale ecclesiastica e statale, biblioteche, restauro e documentazione conservativa.
             </p>
@@ -3391,16 +3362,7 @@ export default function Home() {
                     {project.description}
                   </p>
 
-                  <Link
-                    to={project.link}
-                    onClick={(event) => event.stopPropagation()}
-                    className="avant-legato-font group mt-8 inline-flex items-center gap-5 border-b border-white/70 pb-2 text-sm uppercase tracking-[0.28em] md:mt-10 md:text-base"
-                  >
-                    <span>Apri il sistema</span>
-                    <span className="transition-transform duration-300 group-hover:translate-x-2">
-                      →
-                    </span>
-                  </Link>
+                  <StudioAction to={project.link} onClick={(event) => event.stopPropagation()} variant="inline" className="mt-8 md:mt-10">Apri il sistema</StudioAction>
                 </div>
 
                 <div
@@ -3480,7 +3442,7 @@ export default function Home() {
 
         <section
           ref={finalRef}
-          className="oxo-v2-noise relative flex min-h-[100svh] items-end overflow-hidden bg-black px-6 pb-10 pt-28 md:px-10 md:pb-14 lg:px-[4vw] lg:pb-[5vh]"
+          className="studio-final oxo-v2-noise relative flex min-h-[100svh] items-end overflow-hidden bg-black px-6 pb-10 pt-28 md:px-10 md:pb-14 lg:px-[4vw] lg:pb-[5vh]"
         >
           <div className="oxo-v2-grid pointer-events-none absolute inset-0 opacity-70" />
 
@@ -3623,24 +3585,7 @@ export default function Home() {
                 </p>
               </div>
 
-              <Link
-                to="/contatti"
-                data-magnetic
-                className="oxo-final-cta avant-legato-font group relative z-20 inline-flex w-full items-center justify-between gap-5 overflow-hidden border border-cyan-300/45 bg-cyan-300/[0.045] px-5 py-5 text-sm uppercase tracking-[0.22em] text-white opacity-100 sm:w-fit md:px-7 md:py-5 md:text-base"
-              >
-                <span className="relative z-10">
-                  TRASFORMIAMOLO IN SISTEMA
-                </span>
-
-                <span className="relative z-10 text-2xl transition-transform duration-500 group-hover:translate-x-2 group-hover:-rotate-45">
-                  ↗
-                </span>
-
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-[-35%] w-[28%] -skew-x-[18deg] bg-gradient-to-r from-transparent via-cyan-300/20 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[520%]"
-                />
-              </Link>
+              <StudioAction to="/contatti">TRASFORMIAMOLO IN SISTEMA</StudioAction>
             </div>
           </div>
         </section>
