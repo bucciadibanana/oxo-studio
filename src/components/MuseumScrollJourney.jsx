@@ -67,6 +67,13 @@ export default function MuseumScrollJourney({children}){
    tl.to(section.querySelector(".museum-z-exit-veil"),{opacity:1,duration:.075,ease:"sine.inOut"},.925)
      .to([stages[4],section.querySelector(".museum-z-bottom"),section.querySelector(".museum-z-top")],{autoAlpha:0,y:-16,duration:.06,ease:"sine.inOut"},.935);
    if(next?.id==="museum-destinatari"){
+    const letters=next.querySelectorAll("h2 [data-oxo-letter]");
+    const copy=next.querySelector("[data-museum-handoff-copy]");
+    const label=next.querySelector(".portfolio-editorial-label");
+    gsap.set(letters,{yPercent:-145,rotateX:88,opacity:0,transformOrigin:"50% 0%"});
+    gsap.set([copy,label].filter(Boolean),{y:20,opacity:0});
+    tl.to(letters,{yPercent:0,rotateX:0,opacity:1,duration:.032,stagger:{amount:.024},ease:"power4.out"},.944)
+      .to([copy,label].filter(Boolean),{y:0,opacity:1,duration:.035,ease:"power3.out"},.955);
     const lift={value:0};
     const applyLift=()=>section.style.setProperty("--museum-overlap",lift.value+"px");
     tl.to(lift,{value:()=>section.querySelector(".museum-z-pinned").offsetHeight*.96,duration:.075,ease:"none",onUpdate:applyLift},.925);
