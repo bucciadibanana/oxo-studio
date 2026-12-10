@@ -1,0 +1,14 @@
+.library-z-journey[data-journey-active=true] .museum-z-pinned>.library-opening{position:absolute;inset:0;min-height:0;height:100%;z-index:2}
+.library-z-journey[data-journey-active=true]{margin-bottom:-96svh;background:#10121e;overflow-anchor:none}
+.library-z-journey .museum-z-viewport{background:#080c14}
+.library-z-journey .museum-z-scene{background:radial-gradient(ellipse at center,#252d43,#080c14 80%)}
+.library-z-journey .museum-z-exit-veil{background:linear-gradient(180deg,#121625,#10121e)}
+.library-z-journey .museum-z-progress i{background:#a5baff}
+.library-z-journey .museum-z-stage small,.library-z-journey .museum-z-panel header{color:#b4c5ff}
+.library-z-journey .museum-z-panel{background:linear-gradient(135deg,#232c42f2,#101521f2);border-color:#9eb4ef55}
+.library-z-journey[data-journey-active=true]+#library-destinatari{position:relative;z-index:6;padding-top:clamp(24px,4svh,48px);border-top:0}
+@media(max-width:767px){
+.library-z-journey[data-journey-active=true] .library-opening{min-height:0;height:100%;padding-top:65px;padding-bottom:12px;gap:8px;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
+.library-z-journey[data-journey-active=true] .library-opening .portfolio-hero-scene,.library-z-journey[data-journey-active=true] .library-opening .portfolio-hero-depth,.library-z-journey[data-journey-active=true] .library-opening .architecture-scene{height:100%;min-height:0}
+.library-z-journey .library-opening-spread{min-height:0;height:100%}
+}
