@@ -105,3 +105,13 @@
 .museum-z-top,.museum-z-bottom{letter-spacing:.18em}
 @media(min-width:768px) and (max-width:1023px){.museum-z-captions{width:37%;left:4vw}.museum-z-panels{right:4vw;width:51%}.museum-z-panel header{font-size:9px}}
 @media(max-height:650px) and (min-width:768px){.museum-z-panel{padding:10px}.museum-z-doc{min-height:80px;gap:4px}.museum-z-doc-lines{display:none}.museum-z-panel dl div{padding:6px 4px}.museum-z-extract-grid>div{min-height:150px}.museum-z-captions{top:28%}}
+
+/* Continuous header-to-gallery experience, with a single scroll pin. */
+.museum-z-pinned{position:relative}
+.museum-z-journey[data-journey-active=true] .museum-z-pinned{height:max(100svh,540px);overflow:hidden}
+.museum-z-journey[data-journey-active=true] .museum-z-pinned>.museum-opening{position:absolute;inset:0;min-height:0;height:100%;z-index:2}
+.museum-z-journey[data-journey-active=true] .museum-z-viewport{position:absolute;inset:0;height:100%;z-index:3}
+.museum-z-journey[data-journey-active=true] .museum-z-viewport[style*="visibility: hidden"]{pointer-events:none}
+.museum-z-scene{background:radial-gradient(ellipse at 50% 45%,#283e4a,#0c131b 55%,#05080c 90%)}
+.museum-z-overlay{background:linear-gradient(90deg,#05080cde 0%,#05080c99 20%,transparent 44%);pointer-events:none}
+.museum-z-stage:first-child p{max-width:24ch}
