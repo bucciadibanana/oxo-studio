@@ -193,3 +193,16 @@
 }
 .museum-z-journey[data-journey-active=true] + #museum-destinatari::after{display:none}
 .museum-z-journey[data-journey-active=true] .museum-z-bridge{display:none;height:0}
+
+/* Collapse the outgoing section's layout footprint as the green veil fades in.
+   The real following section rises into the pinned frame, without a blank hold. */
+.museum-z-journey[data-journey-active=true] {
+  margin-bottom:calc(-1 * var(--museum-overlap, 0px));
+}
+.museum-z-journey[data-journey-active=true] + #museum-destinatari {
+  position:relative;
+  z-index:6;
+  margin-top:0;
+  padding-top:clamp(24px,4svh,48px);
+}
+.museum-z-journey[data-journey-active=true] + #museum-destinatari::after{display:none}
