@@ -35,6 +35,7 @@ export function PortfolioSectionTitle({ lines, className = "portfolio-editorial-
     const title = ref.current;
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
+      if (title.closest("[data-museum-handoff]")) return;
       revealLetters(title, { trigger: title, start: "top 84%", once: true });
     });
     return () => media.revert();
