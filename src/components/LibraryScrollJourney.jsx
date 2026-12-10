@@ -67,13 +67,15 @@ export default function LibraryScrollJourney({children}){
      .set(hero,{autoAlpha:0},.21)
      .to(stages[0],{autoAlpha:1,y:0,duration:.045,ease:"power3.out"},.23);
    [.30,.48,.66,.85].forEach((at,i)=>{tl.to(stages[i],{autoAlpha:0,y:-12,duration:.075,ease:"sine.inOut"},at-.035).to(stages[i+1],{autoAlpha:1,y:0,duration:.075,ease:"sine.inOut"},at);});
-   // Cards are rendered on the actual articulated WebGL pages.
-   // Keep the HTML equivalent for assistive technology and the WebGL fallback.
-   tl.to(panels[0],{autoAlpha:1,z:0,y:0,scale:1,duration:.06},.33).to(panels[0],{autoAlpha:0,duration:.04},.445)
-     .to(panels[1],{autoAlpha:1,z:0,y:0,scale:1,duration:.06},.51).to(cards,{opacity:1,y:0,duration:.04,stagger:.006},.53)
-     .to(panels[1],{autoAlpha:0,duration:.04},.625).to(panels[2],{autoAlpha:1,z:0,y:0,scale:1,duration:.06},.69)
-     .fromTo(scan,{top:"8%"},{top:"88%",duration:.10},.73)
-     .to(panels[2],{autoAlpha:0,duration:.04},.795);
+   // Each card is revealed along the projected data stream from the scanned book.
+   panels.forEach((panel,i)=>{
+    const start=[.245,.425,.605][i];
+    gsap.set(panel,{autoAlpha:0,z:-110,y:mobile()?-30:0,x:mobile()?0:-42,scale:.88,clipPath:mobile()?"inset(0 0 100% 0)":"inset(0 100% 0 0)"});
+    tl.to(panel,{autoAlpha:1,z:0,y:0,x:0,scale:1,clipPath:"inset(0 0 0 0)",duration:.04,ease:"sine.inOut"},start+.096)
+      .to(panel,{autoAlpha:0,z:-35,scale:.98,duration:.025,ease:"sine.inOut"},start+.188);
+   });
+   tl.to(cards,{opacity:1,y:0,duration:.035,stagger:.004},.54);
+   tl.fromTo(scan,{top:"8%"},{top:"88%",duration:.065},.73);
    // Preserve the approved dissolve in the original pinned timeline.
    // Bring the real recipients section upward over the outgoing viewport
    // at the same time. Its layout position is preserved after the handoff.
