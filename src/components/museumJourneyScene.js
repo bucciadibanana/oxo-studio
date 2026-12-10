@@ -1,4 +1,4 @@
-import { Mesh, MeshBasicMaterial, Scene, PerspectiveCamera, WebGLRenderer, Group, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial, Color, Vector3, MathUtils, BoxGeometry, EdgesGeometry, LineSegments, LineBasicMaterial } from "three";
+import { FogExp2, Mesh, MeshBasicMaterial, Scene, PerspectiveCamera, WebGLRenderer, Group, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial, Color, Vector3, MathUtils, BoxGeometry, EdgesGeometry, LineSegments, LineBasicMaterial } from "three";
 import { museumScene } from "./portfolioDepthScene";
 
 // A hand-shaped procedural Renaissance study in contrapposto, not a scan of David.
@@ -78,36 +78,46 @@ function sculpture() {
 }
 function gallery(){
  const group=new Group();
- const stone=new MeshBasicMaterial({color:0x101b23,transparent:true,opacity:.94});
- const edge=new LineBasicMaterial({color:0x7197aa,transparent:true,opacity:.50});
- const light=new LineBasicMaterial({color:0xa0e7f2,transparent:true,opacity:.75});
- function block(x,y,z,w,h,d,material=edge){
+ const stone=new MeshBasicMaterial({color:0x142029});
+ const floor=new MeshBasicMaterial({color:0x0b141c});
+ const edge=new LineBasicMaterial({color:0x7197aa,transparent:true,opacity:.48});
+ const light=new LineBasicMaterial({color:0xa0e7f2,transparent:true,opacity:.82});
+ const glow=new MeshBasicMaterial({color:0x86cbdc,transparent:true,opacity:.68});
+ function block(x,y,z,w,h,d,material=edge,surface=stone){
   const g=new BoxGeometry(w,h,d);
-  const mesh=new Mesh(g,stone);mesh.position.set(x,y,z);group.add(mesh);
+  const mesh=new Mesh(g,surface);mesh.position.set(x,y,z);group.add(mesh);
   const lines=new LineSegments(new EdgesGeometry(g),material);lines.position.copy(mesh.position);group.add(lines);
  }
- block(0,-1.92,-12,7,.16,25);
- block(0,3.8,-12,7,.15,25);
+ block(0,-1.92,-22,7,.16,45,edge,floor);
+ block(0,3.8,-22,7,.15,45);
  for(const side of [-1,1]){
-  block(side*3.48,.9,-12,.14,5.6,25);
-  for(let i=0;i<8;i++){
+  block(side*3.48,.9,-22,.14,5.6,45);
+  for(let i=0;i<14;i++){
    const z=-2-i*2.7;
-   block(side*2.85,.88,z,.28,5.4,.36);
-   block(side*2.85,-1.61,z,.62,.44,.74);
-   block(side*2.85,3.4,z,.75,.32,.82);
+   block(side*2.85,.88,z,.36,5.4,.42);
+   block(side*2.85,-1.61,z,.72,.44,.84);
+   block(side*2.85,3.4,z,.82,.32,.88);
    block(side*3.18,.55,z-1.1,.10,1.9,1.30,light);
+   block(side*2.98,2.95,z-.9,.055,.05,.95,light,glow);
   }
-  block(side*2.7,3.35,-12,.035,.035,24,light);
+  block(side*2.7,3.35,-22,.035,.035,44,light,glow);
+  block(side*2.65,-1.81,-22,.018,.018,44,edge);
  }
- for(let i=0;i<12;i++)block(0,-1.81,-i*2.1,6.65,.018,.025,light);
- for(let i=0;i<8;i++)block(0,3.34,-2-i*2.7,6,.22,.35);
- block(0,.8,-24,7,5.6,.16);
+ for(let i=0;i<23;i++)block(0,-1.81,-i*1.95,6.65,.018,.025,edge);
+ for(let i=0;i<14;i++)block(0,3.34,-2-i*2.7,6,.22,.35);
+ // The gallery opens into a wider terminal exhibition bay.
+ block(0,-1.92,-46,10,.16,8,edge,floor);
+ block(0,4.4,-46,10,.15,8);
+ for(const side of [-1,1])block(side*4.98,1.1,-46,.15,6.4,8);
+ block(0,1.1,-50,10,6.4,.16);
+ block(0,-1.72,-46,2.5,.28,2.1,light);
  return group;
 }
 export function mountMuseumJourney(canvas){
   const renderer=new WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
   renderer.setClearColor(0,0);
-  const scene=new Scene(), camera=new PerspectiveCamera(38,1,.05,80);
+  const scene=new Scene(), camera=new PerspectiveCamera(42,1,.05,100);
+  scene.fog=new FogExp2(0x080f16,.038);
   const architecture=museumScene();
   scene.add(architecture.object);
   const corridor=gallery();scene.add(corridor);
@@ -122,7 +132,7 @@ export function mountMuseumJourney(canvas){
   const smooth=(a,b,t)=>MathUtils.smoothstep(t,a,b);
   function draw(){
     if(!visible)return;
-    const enter=smooth(.08,.20,progress), walk=smooth(.16,.39,progress), reveal=smooth(.36,.44,progress), side=smooth(.54,.60,progress), finish=smooth(.66,.73,progress);
+    const enter=smooth(.08,.20,progress), walk=smooth(.15,.43,progress), reveal=smooth(.37,.45,progress), side=smooth(.54,.60,progress), finish=smooth(.66,.73,progress);
     architecture.object.visible=progress<.23;
     const architectureFade=1-smooth(.16,.23,progress);
     architecture.object.traverse(node=>{if(node.material){const ms=Array.isArray(node.material)?node.material:[node.material];ms.forEach(m=>{if(m.userData.journeyOpacity===undefined)m.userData.journeyOpacity=m.opacity;m.transparent=true;m.opacity=m.userData.journeyOpacity*architectureFade;});}});
@@ -130,12 +140,13 @@ export function mountMuseumJourney(canvas){
     architecture.object.position.set(0,0,1.5);
     corridor.visible=progress>.13;
     statue.visible=progress>.34;
-    statue.position.set(1.05*(1-side)-.85*side,-.26,-21.6);
+    statue.position.set(1.05*(1-side)-.85*side,-.12,-46);
     statue.rotation.y=-.30+smooth(.39,.55,progress)*.60;
     cloud.material.opacity=reveal*(1-.96*finish);
     base.material.opacity=reveal*.65*(1-finish);
-    const cameraZ=12-10*enter-18.0*walk+1.6*side;
-    camera.position.set(0,.55,cameraZ);
+    const cameraZ=12-10*enter-42.0*walk+1.6*side;
+    const sway=Math.sin(walk*Math.PI*4)*.11*Math.sin(walk*Math.PI);
+    camera.position.set(sway,.55+Math.sin(walk*Math.PI*6)*.035,cameraZ);
     camera.lookAt(new Vector3(0,.55-.35*smooth(.35,.44,progress),cameraZ-10));
     renderer.render(scene,camera);
   }
