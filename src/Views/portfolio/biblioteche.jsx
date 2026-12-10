@@ -4,6 +4,7 @@
 // OXO_MUSEI_V4_INSTALLATO
 // OXO_MUSEI_STILE_KAIROS: copia dedicata, originale non modificato.
 import { LibraryOpening, PortfolioSectionField, PortfolioSectionTitle } from "../../components/PortfolioOpenings.jsx";
+import LibraryScrollJourney from "../../components/LibraryScrollJourney.jsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
@@ -789,6 +790,7 @@ useLayoutEffect(() => {
     page.querySelectorAll('[data-cinematic-block]').forEach(el=>{
       if(
         
+        el.closest('[data-library-handoff]') ||
         finalRef.current?.contains(el) ||
         el.parentElement?.closest('[data-cinematic-block]')
       ) return;
@@ -2026,7 +2028,7 @@ useLayoutEffect(() => {
         ====================================================== */}
         
 
-        <LibraryOpening />
+        <LibraryScrollJourney><LibraryOpening /></LibraryScrollJourney>
 
 
 
@@ -2034,7 +2036,7 @@ useLayoutEffect(() => {
             PER CHI
         ====================================================== */}
         <section
-          ref={usersRef} id="library-destinatari"
+          ref={usersRef} id="library-destinatari" data-library-handoff
           className="portfolio-editorial-section library-editorial kairos-section-shell relative overflow-hidden px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
           <PortfolioSectionField />
@@ -2058,7 +2060,7 @@ useLayoutEffect(() => {
               <PortfolioSectionTitle lines={["PER CHI", "È PENSATO."]} />
             </div>
 
-            <p className="avant-legato-font max-w-[620px] text-xl leading-snug text-gray-300 md:text-3xl">
+            <p data-library-handoff-copy className="avant-legato-font max-w-[620px] text-xl leading-snug text-gray-300 md:text-3xl">
               Un ambiente di lavoro per biblioteche, bibliotecari e istituti culturali, con servizi digitali dedicati ai lettori.
             </p>
           </div>
