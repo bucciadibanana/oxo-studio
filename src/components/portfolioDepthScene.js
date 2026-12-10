@@ -136,7 +136,7 @@ function addFlutes(parent, material, x, z) {
   parent.add(new LineSegments(new BufferGeometry().setFromPoints(segments), material));
 }
 
-function museumScene() {
+export function museumScene() {
   const object = new Group();
   const materials = architectureMaterials();
   for (let step = 0; step < 3; step += 1) {
