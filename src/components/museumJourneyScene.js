@@ -1,4 +1,4 @@
-import { Scene, PerspectiveCamera, WebGLRenderer, Group, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial, Color, Vector3, MathUtils, BoxGeometry, EdgesGeometry, LineSegments, LineBasicMaterial } from "three";
+import { Mesh, MeshBasicMaterial, Scene, PerspectiveCamera, WebGLRenderer, Group, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial, Color, Vector3, MathUtils, BoxGeometry, EdgesGeometry, LineSegments, LineBasicMaterial } from "three";
 import { museumScene } from "./portfolioDepthScene";
 
 // A hand-shaped procedural Renaissance study in contrapposto, not a scan of David.
@@ -76,12 +76,41 @@ function sculpture() {
   geometry.setAttribute("color",new Float32BufferAttribute(colors,3));
   return new Points(geometry,new PointsMaterial({size:.0125,vertexColors:true,transparent:true,opacity:1,depthWrite:false,sizeAttenuation:true}));
 }
+function gallery(){
+ const group=new Group();
+ const stone=new MeshBasicMaterial({color:0x101b23,transparent:true,opacity:.94});
+ const edge=new LineBasicMaterial({color:0x7197aa,transparent:true,opacity:.50});
+ const light=new LineBasicMaterial({color:0xa0e7f2,transparent:true,opacity:.75});
+ function block(x,y,z,w,h,d,material=edge){
+  const g=new BoxGeometry(w,h,d);
+  const mesh=new Mesh(g,stone);mesh.position.set(x,y,z);group.add(mesh);
+  const lines=new LineSegments(new EdgesGeometry(g),material);lines.position.copy(mesh.position);group.add(lines);
+ }
+ block(0,-1.92,-12,7,.16,25);
+ block(0,3.8,-12,7,.15,25);
+ for(const side of [-1,1]){
+  block(side*3.48,.9,-12,.14,5.6,25);
+  for(let i=0;i<8;i++){
+   const z=-2-i*2.7;
+   block(side*2.85,.88,z,.28,5.4,.36);
+   block(side*2.85,-1.61,z,.62,.44,.74);
+   block(side*2.85,3.4,z,.75,.32,.82);
+   block(side*3.18,.55,z-1.1,.10,1.9,1.30,light);
+  }
+  block(side*2.7,3.35,-12,.035,.035,24,light);
+ }
+ for(let i=0;i<12;i++)block(0,-1.81,-i*2.1,6.65,.018,.025,light);
+ for(let i=0;i<8;i++)block(0,3.34,-2-i*2.7,6,.22,.35);
+ block(0,.8,-24,7,5.6,.16);
+ return group;
+}
 export function mountMuseumJourney(canvas){
   const renderer=new WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
   renderer.setClearColor(0,0);
   const scene=new Scene(), camera=new PerspectiveCamera(38,1,.05,80);
   const architecture=museumScene();
   scene.add(architecture.object);
+  const corridor=gallery();scene.add(corridor);
   const statue=new Group();
   const cloud=sculpture();statue.add(cloud);
   const baseGeometry=new BoxGeometry(1.05,.17,.85);
@@ -93,22 +122,21 @@ export function mountMuseumJourney(canvas){
   const smooth=(a,b,t)=>MathUtils.smoothstep(t,a,b);
   function draw(){
     if(!visible)return;
-    const enter=smooth(0,.25,progress), reveal=smooth(.18,.31,progress), side=smooth(.43,.51,progress);
-    architecture.object.visible=progress<.33;
-    const architectureFade=1-smooth(.20,.33,progress);
-    architecture.object.traverse(node=>{if(node.material){const materials=Array.isArray(node.material)?node.material:[node.material];materials.forEach(m=>{if(m.userData.journeyOpacity===undefined)m.userData.journeyOpacity=m.opacity;m.transparent=true;m.opacity=m.userData.journeyOpacity*architectureFade;});}});
+    const enter=smooth(.08,.20,progress), walk=smooth(.16,.39,progress), reveal=smooth(.36,.44,progress), side=smooth(.54,.60,progress), finish=smooth(.66,.73,progress);
+    architecture.object.visible=progress<.23;
+    const architectureFade=1-smooth(.16,.23,progress);
+    architecture.object.traverse(node=>{if(node.material){const ms=Array.isArray(node.material)?node.material:[node.material];ms.forEach(m=>{if(m.userData.journeyOpacity===undefined)m.userData.journeyOpacity=m.opacity;m.transparent=true;m.opacity=m.userData.journeyOpacity*architectureFade;});}});
     architecture.object.rotation.set(.16*(1-enter),-.52*(1-enter),.015*(1-enter));
-    architecture.object.scale.setScalar(1+enter*.48);
-    architecture.object.position.set(0,0,0);
-    // Opacity is controlled by the continuous transition above.
-    statue.visible=progress>.18;
-    statue.position.set(1.05*(1-side)-.32*side,-.04,-1.2+reveal*1.2);
-    statue.scale.setScalar(1.03+.16*reveal-.17*side);
-    statue.rotation.y=-.38+smooth(.20,.45,progress)*.85;
-    cloud.material.opacity=reveal*(1-.90*smooth(.47,.59,progress));
-    base.material.opacity=reveal*.65*(1-smooth(.47,.59,progress));
-    camera.position.set(0,.2*(1-enter),12-6.2*enter+1.1*side);
-    camera.lookAt(new Vector3(0,.25*(1-enter),0));
+    architecture.object.position.set(0,0,1.5);
+    corridor.visible=progress>.13;
+    statue.visible=progress>.34;
+    statue.position.set(1.05*(1-side)-.85*side,-.26,-21.6);
+    statue.rotation.y=-.30+smooth(.39,.55,progress)*.60;
+    cloud.material.opacity=reveal*(1-.96*finish);
+    base.material.opacity=reveal*.65*(1-finish);
+    const cameraZ=12-10*enter-18.0*walk+1.6*side;
+    camera.position.set(0,.55,cameraZ);
+    camera.lookAt(new Vector3(0,.55-.35*smooth(.35,.44,progress),cameraZ-10));
     renderer.render(scene,camera);
   }
   function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();draw();}
