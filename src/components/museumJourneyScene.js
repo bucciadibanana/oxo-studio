@@ -1,46 +1,80 @@
 import { Scene, PerspectiveCamera, WebGLRenderer, Group, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial, Color, Vector3, MathUtils, BoxGeometry, EdgesGeometry, LineSegments, LineBasicMaterial } from "three";
 import { museumScene } from "./portfolioDepthScene";
 
+// A hand-shaped procedural Renaissance study in contrapposto, not a scan of David.
 function sculpture() {
   const positions=[], colors=[];
   let seed=381;
   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   const shade=new Color();
-  function ellipsoid(cx,cy,cz,rx,ry,rz,count,angle=0,detail=0){
+  const light=new Vector3(-.55,.8,.65).normalize();
+  const normal=new Vector3();
+  function point(x,y,z,nx,ny,nz){
+    positions.push(x,y,z);
+    normal.set(nx,ny,nz).normalize();
+    const illumination=Math.max(0,normal.dot(light));
+    shade.setHSL(.535+random()*.025,.17+random()*.18,.28+illumination*.46+random()*.19);
+    colors.push(shade.r,shade.g,shade.b);
+  }
+  // Lofted sections with a continuous surface and controlled anatomical relief.
+  function loft(sections,count,shape=0){
+    const lens=[0];for(let j=1;j<sections.length;j++){let a=sections[j-1],b=sections[j];lens.push(lens[j-1]+Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])*(a[3]+a[4]+b[3]+b[4])*.25);}
     for(let i=0;i<count;i++){
-      const v=random()*2-1, a=random()*Math.PI*2, r=Math.sqrt(1-v*v);
-      let x=rx*r*Math.cos(a),y=ry*v,z=rz*r*Math.sin(a);
-      const noise=1+detail*Math.sin(a*19)*Math.cos(v*24);
-      x*=noise;z*=noise;
-      const xx=x*Math.cos(angle)-y*Math.sin(angle), yy=x*Math.sin(angle)+y*Math.cos(angle);
-      positions.push(cx+xx,cy+yy,cz+z);
-      shade.setHSL(.52+random()*.055,.28+random()*.35,.43+random()*.46);
-      colors.push(shade.r,shade.g,shade.b);
+      const d=random()*lens[lens.length-1];let j=1;while(j<lens.length-1&&lens[j]<d)j++;
+      const a=sections[j-1],b=sections[j],t=(d-lens[j-1])/Math.max(.00001,lens[j]-lens[j-1]);
+      const [x,y,z,rx,rz]=a.map((v,k)=>v+(b[k]-v)*t);
+      const q=random()*Math.PI*2,c=Math.cos(q),ss=Math.sin(q);
+      const relief=1+shape*(Math.sin(q*5+y*9)+.35*Math.cos(q*11-y*12));
+      point(x+rx*c*relief,y,z+rz*ss*relief,c,0,ss);
     }
   }
-  // Procedural classical standing figure; no claim of a measured heritage scan.
-  ellipsoid(0,1.04,0,.24,.31,.23,2500,0,.035);
-  ellipsoid(0,1.08,.20,.062,.10,.085,350);
-  ellipsoid(-.235,1.03,0,.042,.08,.048,160);
-  ellipsoid(.235,1.03,0,.042,.08,.048,160);
-  ellipsoid(0,.70,0,.13,.20,.14,700);
-  ellipsoid(0,.26,0,.43,.48,.22,3500,0,.055);
-  ellipsoid(0,-.20,0,.29,.29,.19,1300);
-  ellipsoid(-.43,.30,0,.125,.32,.13,1100,-.25);
-  ellipsoid(.43,.30,0,.125,.32,.13,1100,.25);
-  ellipsoid(-.55,-.08,.04,.09,.26,.095,800,-.16);
-  ellipsoid(.55,-.08,.04,.09,.26,.095,800,.16);
-  ellipsoid(-.59,-.34,.04,.075,.12,.08,350);
-  ellipsoid(.59,-.34,.04,.075,.12,.08,350);
-  ellipsoid(0,-.57,0,.37,.45,.24,2600,0,.09);
-  ellipsoid(-.17,-.96,0,.15,.46,.15,1500,.045,.045);
-  ellipsoid(.17,-.96,0,.15,.46,.15,1500,-.045,.045);
-  ellipsoid(-.17,-1.37,.09,.13,.085,.23,500);
-  ellipsoid(.17,-1.37,.09,.13,.085,.23,500);
+  function ellipsoid(cx,cy,cz,rx,ry,rz,count,detail=0){
+    for(let i=0;i<count;i++){
+      const v=random()*2-1,q=random()*Math.PI*2,r=Math.sqrt(1-v*v),nx=r*Math.cos(q),nz=r*Math.sin(q);
+      const n=1+detail*Math.sin(q*19)*Math.cos(v*24);
+      point(cx+rx*nx*n,cy+ry*v,cz+rz*nz*n,nx,v,nz);
+    }
+  }
+  // Pelvis, waist, rib cage, shoulder girdle, trapezius, and neck in one surface.
+  loft([[-.05,-.38,0,.24,.18],[-.09,-.25,0,.35,.22],[-.08,-.06,-.015,.29,.19],[-.045,.12,0,.27,.19],[0,.31,0,.37,.22],[.025,.49,0,.43,.235],[.045,.63,-.02,.46,.18],[.05,.72,-.025,.25,.135],[.025,.78,0,.125,.12],[.005,.91,.01,.12,.115]],15500,.038);
+  // Pectorals, abdominal relief and shoulder muscles are low-profile surface studies.
+  for(const sign of [-1,1]){
+    ellipsoid(sign*.185+.025,.46,.13,.198,.139,.103,1900,.012);
+    ellipsoid(sign*.10-.015,.22,.155,.105,.10,.045,700);
+    ellipsoid(sign*.10-.03,.045,.147,.10,.084,.035,550);
+    ellipsoid(sign*.095-.055,-.10,.145,.09,.075,.031,450);
+  }
+  // Head, jaw, brow, nose, lips and ear cartilage.
+  loft([[.005,.86,0,.10,.10],[-.012,.92,.035,.15,.13],[-.035,1.00,.025,.19,.16],[-.055,1.11,.005,.215,.185],[-.06,1.25,-.01,.22,.195],[-.06,1.37,-.025,.165,.145],[-.06,1.43,-.025,.03,.04]],8700,.012);
+  ellipsoid(-.067,1.11,.174,.046,.09,.064,1000);
+  ellipsoid(-.075,1.025,.167,.077,.025,.027,480);
+  ellipsoid(-.077,.99,.155,.068,.024,.021,350);
+  for(const sign of [-1,1]){
+    ellipsoid(-.055+sign*.083,1.19,.158,.079,.031,.034,600);
+    ellipsoid(-.055+sign*.098,1.10,.152,.074,.054,.03,520);
+    ellipsoid(-.055+sign*.211,1.10,-.005,.037,.075,.049,530);
+  }
+  // Individually sculpted curls, concentrated on crown and temples.
+  for(let i=0;i<78;i++){
+    const q=i*2.39996323,v=.12+.86*(i+.5)/78,r=Math.sqrt(1-v*v);
+    ellipsoid(-.06+.215*r*Math.cos(q),1.18+.26*v,-.025+.195*r*Math.sin(q),.044,.045,.046,110,.12);
+  }
+  // Weight-bearing leg, straight; opposite leg bent and offset in contrapposto.
+  loft([[-.23,-.27,0,.19,.19],[-.25,-.43,0,.19,.18],[-.25,-.62,.015,.15,.15],[-.25,-.81,.035,.109,.106],[-.25,-.91,.03,.115,.115],[-.26,-1.07,-.005,.125,.13],[-.27,-1.25,0,.078,.09],[-.27,-1.39,.015,.064,.071]],8500,.045);
+  loft([[.14,-.25,0,.18,.18],[.19,-.45,.065,.17,.17],[.24,-.64,.13,.135,.14],[.28,-.80,.16,.106,.11],[.31,-.92,.09,.111,.115],[.35,-1.10,-.035,.112,.12],[.39,-1.28,-.09,.07,.08],[.39,-1.39,-.08,.06,.065]],8200,.042);
+  ellipsoid(-.27,-1.43,.10,.105,.07,.19,1900);
+  ellipsoid(.39,-1.43,.015,.10,.07,.17,1700);
+  // Arms: right arm descending beside the body; left arm bent towards the shoulder.
+  loft([[.43,.58,0,.13,.14],[.49,.47,0,.14,.13],[.53,.28,.015,.12,.115],[.55,.10,.025,.085,.085],[.56,-.02,.035,.104,.09],[.56,-.19,.055,.086,.073],[.55,-.33,.07,.055,.057]],5900,.04);
+  ellipsoid(.55,-.40,.07,.075,.12,.052,1000);
+  for(let i=0;i<4;i++)ellipsoid(.504+i*.032,-.48-i*.009,.078,.018,.065,.022,270);
+  loft([[-.39,.57,-.015,.14,.145],[-.49,.44,-.01,.13,.12],[-.59,.27,.02,.108,.105],[-.65,.18,.055,.087,.09],[-.66,.25,.13,.098,.087],[-.60,.43,.18,.084,.075],[-.48,.61,.18,.058,.06]],5900,.04);
+  ellipsoid(-.43,.67,.18,.085,.11,.056,1300);
+  for(let i=0;i<4;i++)ellipsoid(-.49+i*.035,.72,.205,.018,.063,.021,270);
   const geometry=new BufferGeometry();
   geometry.setAttribute("position",new Float32BufferAttribute(positions,3));
   geometry.setAttribute("color",new Float32BufferAttribute(colors,3));
-  return new Points(geometry,new PointsMaterial({size:.022,vertexColors:true,transparent:true,opacity:1,depthWrite:false,sizeAttenuation:true}));
+  return new Points(geometry,new PointsMaterial({size:.0125,vertexColors:true,transparent:true,opacity:1,depthWrite:false,sizeAttenuation:true}));
 }
 export function mountMuseumJourney(canvas){
   const renderer=new WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
@@ -59,18 +93,18 @@ export function mountMuseumJourney(canvas){
   const smooth=(a,b,t)=>MathUtils.smoothstep(t,a,b);
   function draw(){
     if(!visible)return;
-    const enter=smooth(0,.27,progress), reveal=smooth(.19,.36,progress), side=smooth(.43,.57,progress);
-    architecture.object.visible=progress<.34;
+    const enter=smooth(.07,.24,progress), reveal=smooth(.20,.35,progress), side=smooth(.40,.48,progress);
+    architecture.object.visible=progress<.32;
     architecture.object.rotation.set(.16*(1-enter),-.52*(1-enter),.015*(1-enter));
     architecture.object.scale.setScalar(1+enter*.48);
     architecture.object.position.set(0,0,0);
     architecture.update(enter);
     statue.visible=progress>.18;
-    statue.position.set(-1.35*side,-.08,-1.5+reveal*1.5);
-    statue.rotation.y=-.42+progress*1.3;
+    statue.position.set(-1.7*side,-.04,-1.2+reveal*1.2);
+    statue.rotation.y=-.38+smooth(.20,.42,progress)*.85;
     cloud.material.opacity=reveal*(1-.38*smooth(.62,.85,progress));
     base.material.opacity=reveal*.65;
-    camera.position.set(0,.2*(1-enter),12-5.8*enter+1.1*side);
+    camera.position.set(0,.2*(1-enter),12-6.5*enter+1.1*side);
     camera.lookAt(new Vector3(0,.25*(1-enter),0));
     renderer.render(scene,camera);
   }
