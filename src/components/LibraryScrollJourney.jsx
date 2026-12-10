@@ -55,10 +55,10 @@ export default function LibraryScrollJourney({children}){
    tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:section,start:"top top",end:()=>"+="+Math.round(window.innerHeight*(mobile()?9.5:11)),pin:section.querySelector(".museum-z-pinned"),scrub:0.85,anticipatePin:1,invalidateOnRefresh:true}});
    tl.to(state,{progress:1,duration:1,onUpdate:()=>{current=state.progress;section.dataset.phase=current>=.85?"statue":current>=.30?"records":"entrance";section.style.setProperty("--museum-finale",String(gsap.utils.clamp(0,1,(current-.81)/.14)));scene?.update(current);}},0).to(progress,{scaleX:1,duration:1},0);
    tl.to(heroText,{autoAlpha:0,y:-18,duration:.065,ease:"sine.inOut"},0)
-     .to(heroScene,{scale:()=>mobile()?1.35:1.55,xPercent:0,duration:.105,ease:"sine.inOut"},0)
-     .to(viewport,{autoAlpha:1,duration:.095,ease:"sine.inOut"},.055)
-     .to(hero,{autoAlpha:0,duration:.045,ease:"sine.inOut"},.105)
-     .to(stages[0],{autoAlpha:1,y:0,duration:.065,ease:"power3.out"},.155);
+     .to(heroScene,{scale:1,xPercent:0,duration:.065,ease:"sine.inOut"},0)
+     .set(viewport,{autoAlpha:1},.065)
+     .set(hero,{autoAlpha:0},.065)
+     .to(stages[0],{autoAlpha:1,y:0,duration:.045,ease:"power3.out"},.23);
    [.30,.48,.66,.85].forEach((at,i)=>{tl.to(stages[i],{autoAlpha:0,y:-12,duration:.075,ease:"sine.inOut"},at-.035).to(stages[i+1],{autoAlpha:1,y:0,duration:.075,ease:"sine.inOut"},at);});
    // Cards are rendered on the actual articulated WebGL pages.
    // Keep the HTML equivalent for assistive technology and the WebGL fallback.
