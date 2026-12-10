@@ -132,22 +132,22 @@ export function mountMuseumJourney(canvas){
   const smooth=(a,b,t)=>MathUtils.smoothstep(t,a,b);
   function draw(){
     if(!visible)return;
-    const enter=smooth(.08,.20,progress), walk=smooth(.15,.43,progress), reveal=smooth(.37,.45,progress), side=smooth(.54,.60,progress), finish=smooth(.66,.73,progress);
+    const enter=smooth(.08,.20,progress), walk=MathUtils.clamp((progress-.17)/.71,0,1), reveal=smooth(.84,.94,progress), arrival=smooth(.88,1,progress);
     architecture.object.visible=progress<.23;
     const architectureFade=1-smooth(.16,.23,progress);
     architecture.object.traverse(node=>{if(node.material){const ms=Array.isArray(node.material)?node.material:[node.material];ms.forEach(m=>{if(m.userData.journeyOpacity===undefined)m.userData.journeyOpacity=m.opacity;m.transparent=true;m.opacity=m.userData.journeyOpacity*architectureFade;});}});
     architecture.object.rotation.set(.16*(1-enter),-.52*(1-enter),.015*(1-enter));
     architecture.object.position.set(0,0,1.5);
     corridor.visible=progress>.13;
-    statue.visible=progress>.34;
-    statue.position.set(1.05*(1-side)-.85*side,-.12,-46);
-    statue.rotation.y=-.30+smooth(.39,.55,progress)*.60;
-    cloud.material.opacity=reveal*(1-.96*finish);
-    base.material.opacity=reveal*.65*(1-finish);
-    const cameraZ=12-10*enter-42.0*walk+1.6*side;
+    statue.visible=progress>.84;
+    statue.position.set(.65,-.12,-46);
+    statue.rotation.y=-.32+arrival*.48;
+    cloud.material.opacity=reveal;
+    base.material.opacity=reveal*.65;
+    const cameraZ=12-10*enter-40.0*walk-2.0*arrival;
     const sway=Math.sin(walk*Math.PI*4)*.11*Math.sin(walk*Math.PI);
     camera.position.set(sway,.55+Math.sin(walk*Math.PI*6)*.035,cameraZ);
-    camera.lookAt(new Vector3(0,.55-.35*smooth(.35,.44,progress),cameraZ-10));
+    camera.lookAt(new Vector3(.35*arrival,.55-.35*arrival,cameraZ-10));
     renderer.render(scene,camera);
   }
   function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();draw();}
