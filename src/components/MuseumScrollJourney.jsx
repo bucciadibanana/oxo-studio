@@ -31,13 +31,15 @@ export default function MuseumScrollJourney({children}){
  useLayoutEffect(()=>{
   const section=root.current, viewport=section.querySelector(".museum-z-viewport"), canvas=section.querySelector("canvas");
   const hero=section.querySelector(".museum-opening");
+  if(!hero)return;
   const heroText=hero.querySelectorAll(".portfolio-hero-heading,.portfolio-hero-copy,.portfolio-hero-footer");
   const heroScene=hero.querySelector(".portfolio-hero-scene");
   const stages=Array.from(section.querySelectorAll(".museum-z-stage")), panels=Array.from(section.querySelectorAll(".museum-z-viewport .museum-z-panel"));
   const progress=section.querySelector(".museum-z-progress i"), cards=section.querySelectorAll(".museum-z-viewport .museum-z-doc"), scan=section.querySelector(".museum-z-viewport .museum-z-scanline");
   const media=gsap.matchMedia();
-  media.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)",()=>{
+  media.add("(prefers-reduced-motion: no-preference)",()=>{
    let disposed=false, scene, current=0, tl;
+   const mobile=()=>window.matchMedia("(max-width: 767px)").matches;
    section.dataset.journeyActive="true";
 
    gsap.set(viewport,{autoAlpha:0});
@@ -49,16 +51,16 @@ export default function MuseumScrollJourney({children}){
     catch{section.dataset.sceneReady="false";}
    }).catch(()=>{if(!disposed)section.dataset.sceneReady="false";});
    const state={progress:0};
-   tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:section,start:"top top",end:()=>"+="+Math.round(window.innerHeight*7.8),pin:section.querySelector(".museum-z-pinned"),scrub:.85,anticipatePin:1,invalidateOnRefresh:true}});
-   tl.to(state,{progress:1,duration:1,onUpdate:()=>{current=state.progress;scene?.update(current);}},0).to(progress,{scaleX:1,duration:1},0);
-   tl.to(heroText,{autoAlpha:0,y:-25,duration:.10},.015).to(heroScene,{scale:1.6,xPercent:-18,duration:.15},0).to(viewport,{autoAlpha:1,duration:.09},.085).to(hero,{autoAlpha:0,duration:.06},.16);
+   tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:section,start:"top top",end:()=>"+="+Math.round(window.innerHeight*(mobile()?8.5:10)),pin:section.querySelector(".museum-z-pinned"),scrub:.85,anticipatePin:1,invalidateOnRefresh:true}});
+   tl.to(state,{progress:1,duration:1,onUpdate:()=>{current=state.progress;section.dataset.phase=current>=.85?"statue":current>=.30?"records":"entrance";scene?.update(current);}},0).to(progress,{scaleX:1,duration:1},0);
+   tl.to(heroText,{autoAlpha:0,y:-25,duration:.10},.015).to(heroScene,{scale:()=>mobile()?1.85:2.4,xPercent:()=>mobile()?0:-18,duration:.15},0).to(viewport,{autoAlpha:1,duration:.09},.105).to(hero,{autoAlpha:0,duration:.06},.16);
    [.30,.48,.66,.85].forEach((at,i)=>{tl.to(stages[i],{autoAlpha:0,y:-16,duration:.045},at-.045).to(stages[i+1],{autoAlpha:1,y:0,duration:.055},at);});
    tl.to(panels[0],{autoAlpha:1,z:0,y:0,duration:.055},.30).to(panels[0],{autoAlpha:0,z:100,duration:.04},.445)
      .to(panels[1],{autoAlpha:1,z:0,y:0,duration:.055},.48).to(cards,{opacity:1,y:0,duration:.05,stagger:.009},.50)
      .to(panels[1],{autoAlpha:0,z:100,duration:.04},.625).to(panels[2],{autoAlpha:1,z:0,y:0,duration:.055},.66)
      .fromTo(scan,{top:"8%"},{top:"88%",duration:.10},.70)
      .to(panels[2],{autoAlpha:0,z:100,duration:.045},.81);
-   return()=>{disposed=true;scene?.dispose();delete section.dataset.journeyActive;delete section.dataset.sceneReady;};
+   return()=>{disposed=true;scene?.dispose();delete section.dataset.journeyActive;delete section.dataset.sceneReady;delete section.dataset.phase;};
   });
   return()=>media.revert();
  },[]);
