@@ -1,4 +1,4 @@
-import { Scene, PerspectiveCamera, WebGLRenderer, Group, BoxGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, InstancedMesh, Object3D, Color, Vector3, FogExp2, AmbientLight, DirectionalLight, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial, MathUtils, PlaneGeometry, CanvasTexture, DoubleSide } from "three";
+import { EdgesGeometry, LineSegments, LineBasicMaterial, Scene, PerspectiveCamera, WebGLRenderer, Group, BoxGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, InstancedMesh, Object3D, Color, Vector3, FogExp2, AmbientLight, DirectionalLight, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial, MathUtils, PlaneGeometry, CanvasTexture, DoubleSide } from "three";
 import { libraryScene } from "./portfolioDepthScene";
 
 export function mountLibraryJourney(canvas){
@@ -10,11 +10,13 @@ export function mountLibraryJourney(canvas){
  const hall=new Group();scene.add(hall);
  const cube=new BoxGeometry(1,1,1),dummy=new Object3D();
  const frames=[],books=[],lights=[];
- const frameMat=new MeshStandardMaterial({color:0x263344,roughness:.7,metalness:.2});
- const bookMat=new MeshStandardMaterial({color:0xffffff,roughness:.85});
+ const frameMat=new MeshBasicMaterial({color:0x142029});
+ const edgeGeometry=new EdgesGeometry(cube);
+ const edgeMat=new LineBasicMaterial({color:0x7197aa,transparent:true,opacity:.48});
+ const bookMat=new MeshBasicMaterial({color:0x182530});
  const lightMat=new MeshBasicMaterial({color:0x91cfff});
  function add(x,y,z,w,h,d,color){return {x,y,z,w,h,d,color};}
- const palette=[0x30485e,0x64526d,0x7d6850,0x324d48,0x5b687a,0x74535a];
+ const palette=[0xffffff,0xc0d2df,0x91b3c8,0xa7c4ce,0xd0dae0,0xadc2d7];
  let seed=8;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  for(let side of [-1,1]){
   frames.push(add(side*4,1,-59,.2,6,120));
@@ -36,8 +38,16 @@ export function mountLibraryJourney(canvas){
  function batch(data,material){const mesh=new InstancedMesh(cube,material,data.length);data.forEach((v,i)=>{dummy.position.set(v.x,v.y,v.z);dummy.scale.set(v.w,v.h,v.d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);if(v.color!==undefined)mesh.setColorAt(i,new Color(v.color));});mesh.computeBoundingSphere();hall.add(mesh);}
  for(const z of [1,-.8,-3.6]){for(const side of [-1,1]){frames.push(add(side*3.1,.95,z,.7,5.5,.7));lights.push(add(side*2.7,.95,z,.025,5.2,.035));}frames.push(add(0,3.8,z,6.8,.46,.7));lights.push(add(0,3.54,z,5.5,.025,.04));}
  batch(frames,frameMat);batch(books,bookMat);batch(lights,lightMat);
+ // Merge architectural outlines into two draw calls, matching the original hero.
+ function outlines(items,color,opacity){
+  const vertices=[],p=edgeGeometry.getAttribute("position");
+  for(const v of items)for(let i=0;i<p.count;i++)vertices.push(v.x+p.getX(i)*v.w,v.y+p.getY(i)*v.h,v.z+p.getZ(i)*v.d);
+  const g=new BufferGeometry();g.setAttribute("position",new Float32BufferAttribute(vertices,3));
+  hall.add(new LineSegments(g,new LineBasicMaterial({color,transparent:true,opacity})));
+ }
+ outlines(frames,0x7197aa,.52);outlines(books,0x62899e,.33);
  const room=new Group();room.position.z=-124;scene.add(room);
- function block(x,y,z,w,h,d,mat=frameMat){const m=new Mesh(cube,mat);m.position.set(x,y,z);m.scale.set(w,h,d);room.add(m);}
+ function block(x,y,z,w,h,d,mat=frameMat){const m=new Mesh(cube,mat);m.position.set(x,y,z);m.scale.set(w,h,d);room.add(m);const outline=new LineSegments(edgeGeometry,edgeMat);outline.position.copy(m.position);outline.scale.copy(m.scale);room.add(outline);}
  block(0,-1.85,0,12,.15,12);block(0,4.8,0,12,.15,12);block(0,1.4,-5.5,12,6.6,.2);
  for(const side of [-1,1])block(side*5.9,1.4,0,.2,6.6,12);
  block(0,-1.35,0,3.2,.9,1.8);
@@ -56,7 +66,7 @@ export function mountLibraryJourney(canvas){
  const featured=[];
  for(let i=0;i<3;i++){
   const group=new Group();scene.add(group);
-  const bindingMat=new MeshStandardMaterial({color:[0x344e79,0x64516e,0x34615e][i],roughness:.65});
+  const bindingMat=new MeshBasicMaterial({color:[0x223447,0x2d293c,0x203a3b][i]});
   const body=new Mesh(cube,paper);body.scale.set(.84,1.18,.15);body.position.x=.42;group.add(body);
   const back=new Mesh(cube,bindingMat);back.scale.set(.9,1.24,.045);back.position.set(.42,0,-.10);group.add(back);
   const spine=new Mesh(cube,bindingMat);spine.scale.set(.065,1.24,.21);group.add(spine);
@@ -66,6 +76,7 @@ export function mountLibraryJourney(canvas){
   // A printed title page appears under the opening cover.
   const face=new Mesh(new PlaneGeometry(.80,1.12),new MeshStandardMaterial({map:pageTexture(i===2?1:-1),side:DoubleSide}));
   face.position.set(.42,0,.079);group.add(face);
+  for(const mesh of [body,back,spine,front]){const outline=new LineSegments(edgeGeometry,edgeMat);outline.scale.copy(mesh.scale);outline.position.copy(mesh.position);mesh.parent.add(outline);}
   featured.push({group,hinge});
  }
  const positions=[];for(let i=0;i<18000;i++){const side=rand()<.5?-1:1;positions.push(side*(.03+rand()*1.72),-1.18+rand()*2.36,.18+rand()*.05);}
