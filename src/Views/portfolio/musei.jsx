@@ -4,6 +4,7 @@
 // OXO_MUSEI_V4_INSTALLATO
 // OXO_MUSEI_STILE_KAIROS: copia dedicata, originale non modificato.
 import { MuseumOpening, PortfolioSectionField, PortfolioSectionTitle } from "../../components/PortfolioOpenings.jsx";
+import MuseumScrollJourney from "../../components/MuseumScrollJourney.jsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
@@ -1686,6 +1687,7 @@ useLayoutEffect(() => {
         
 
         <MuseumOpening />
+        <MuseumScrollJourney />
 
 
 
