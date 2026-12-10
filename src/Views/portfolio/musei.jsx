@@ -116,17 +116,6 @@ const STACK = [
   ]
 ];
 
-function SplitLetters({ text, attribute = "data-kairos-letter" }) {
-  return text.split("").map((char, index) => (
-    <span
-      key={`${char}-${index}`}
-      {...{ [attribute]: "" }}
-      className="inline-block whitespace-pre"
-    >
-      {char === " " ? "\u00A0" : char}
-    </span>
-  ));
-}
 
 
 
@@ -1786,20 +1775,7 @@ useLayoutEffect(() => {
               02 / INTERFACCIA
             </p>
 
-            <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.72] tracking-[-0.08em] md:text-[9vw] lg:text-[7vw] [perspective:1000px]">
-              <span className="block overflow-hidden pb-[0.08em]">
-                <SplitLetters
-                  text="IL TUO"
-                  attribute="data-interface-letter"
-                />
-              </span>
-              <span className="block overflow-hidden pb-[0.08em]">
-                <SplitLetters
-                  text="MUSEO."
-                  attribute="data-interface-letter"
-                />
-              </span>
-            </h2>
+            <PortfolioSectionTitle className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.72] tracking-[-0.08em] md:text-[9vw] lg:text-[7vw] [perspective:1000px]" lines={["IL TUO","MUSEO."]} />
           </div>
 
           <div
@@ -2352,20 +2328,7 @@ useLayoutEffect(() => {
               <span>PATRIMONIO / CONDIVISO</span>
             </div>
 
-            <h2 className="avant-legato-font ombra2 overflow-hidden text-[12.2vw] uppercase leading-[.69] tracking-[-0.09em] md:text-[12vw] lg:text-[9.6vw] [perspective:1000px]">
-              <span className="block overflow-hidden pb-[0.08em]">
-                <SplitLetters
-                  text="VALORIZZA."
-                  attribute="data-final-kairos-letter"
-                />
-              </span>
-              <span className="block overflow-hidden pb-[0.08em]">
-                <SplitLetters
-                  text="CONSERVA."
-                  attribute="data-final-kairos-letter"
-                />
-              </span>
-            </h2>
+            <PortfolioSectionTitle className="avant-legato-font ombra2  text-[12.2vw] uppercase leading-[.69] tracking-[-0.09em] md:text-[12vw] lg:text-[9.6vw] [perspective:1000px]" lines={["VALORIZZA.","CONSERVA."]} />
 
             <div className="mt-8 flex flex-col gap-7 border-t border-white/18 pt-6 md:flex-row md:items-end md:justify-between">
               <p
