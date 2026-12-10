@@ -88,11 +88,11 @@ function gallery(){
   const mesh=new Mesh(g,surface);mesh.position.set(x,y,z);group.add(mesh);
   const lines=new LineSegments(new EdgesGeometry(g),material);lines.position.copy(mesh.position);group.add(lines);
  }
- block(0,-1.92,-22,7,.16,45,edge,floor);
- block(0,3.8,-22,7,.15,45);
+ block(0,-1.92,-49,7,.16,99,edge,floor);
+ block(0,3.8,-49,7,.15,45);
  for(const side of [-1,1]){
-  block(side*3.48,.9,-22,.14,5.6,45);
-  for(let i=0;i<14;i++){
+  block(side*3.48,.9,-49,.14,5.6,45);
+  for(let i=0;i<34;i++){
    const z=-2-i*2.7;
    block(side*2.85,.88,z,.36,5.4,.42);
    block(side*2.85,-1.61,z,.72,.44,.84);
@@ -100,24 +100,24 @@ function gallery(){
    block(side*3.18,.55,z-1.1,.10,1.9,1.30,light);
    block(side*2.98,2.95,z-.9,.055,.05,.95,light,glow);
   }
-  block(side*2.7,3.35,-22,.035,.035,44,light,glow);
-  block(side*2.65,-1.81,-22,.018,.018,44,edge);
+  block(side*2.7,3.35,-49,.035,.035,98,light,glow);
+  block(side*2.65,-1.81,-49,.018,.018,98,edge);
  }
- for(let i=0;i<23;i++)block(0,-1.81,-i*1.95,6.65,.018,.025,edge);
- for(let i=0;i<14;i++)block(0,3.34,-2-i*2.7,6,.22,.35);
+ for(let i=0;i<51;i++)block(0,-1.81,-i*1.95,6.65,.018,.025,edge);
+ for(let i=0;i<34;i++)block(0,3.34,-2-i*2.7,6,.22,.35);
  // The gallery opens into a wider terminal exhibition bay.
- block(0,-1.92,-46,10,.16,8,edge,floor);
- block(0,4.4,-46,10,.15,8);
- for(const side of [-1,1])block(side*4.98,1.1,-46,.15,6.4,8);
- block(0,1.1,-50,10,6.4,.16);
- block(0,-1.72,-46,2.5,.28,2.1,light);
+ block(0,-1.92,-102,10,.16,8,edge,floor);
+ block(0,4.4,-102,10,.15,8);
+ for(const side of [-1,1])block(side*4.98,1.1,-102,.15,6.4,8);
+ block(0,1.1,-106,10,6.4,.16);
+ block(0,-1.72,-102,2.5,.28,2.1,light);
  return group;
 }
 export function mountMuseumJourney(canvas){
   const renderer=new WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
   renderer.setClearColor(0,0);
-  const scene=new Scene(), camera=new PerspectiveCamera(42,1,.05,100);
-  scene.fog=new FogExp2(0x080f16,.038);
+  const scene=new Scene(), camera=new PerspectiveCamera(42,1,.05,160);
+  scene.fog=new FogExp2(0x080f16,.024);
   const architecture=museumScene();
   scene.add(architecture.object);
   const corridor=gallery();scene.add(corridor);
@@ -140,17 +140,18 @@ export function mountMuseumJourney(canvas){
     architecture.object.position.set(0,0,1.5);
     corridor.visible=progress>.13;
     statue.visible=progress>.84;
-    statue.position.set(.65,-.12,-46);
+    const portrait=camera.aspect<.85;
+    statue.position.set(portrait?0:.65,-.12,-102);
     statue.rotation.y=-.32+arrival*.48;
     cloud.material.opacity=reveal;
     base.material.opacity=reveal*.65;
-    const cameraZ=12-10*enter-40.0*walk-2.0*arrival;
+    const cameraZ=12-10*enter-96.0*walk-(portrait?.4:2.0)*arrival;
     const sway=Math.sin(walk*Math.PI*4)*.11*Math.sin(walk*Math.PI);
     camera.position.set(sway,.55+Math.sin(walk*Math.PI*6)*.035,cameraZ);
-    camera.lookAt(new Vector3(.35*arrival,.55-.35*arrival,cameraZ-10));
+    camera.lookAt(new Vector3(portrait?0:.35*arrival,.55-.35*arrival,cameraZ-10));
     renderer.render(scene,camera);
   }
-  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();draw();}
+  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,w<768?1.25:1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?58:42;camera.updateProjectionMatrix();draw();}
   const ro=new ResizeObserver(resize);ro.observe(canvas);
   const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)draw();});io.observe(canvas);
   resize();
