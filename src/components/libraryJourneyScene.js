@@ -83,67 +83,25 @@ export function mountLibraryJourney(canvas){
  }
  // Each chapter has its own articulated physical book. Camera-relative
  // placement keeps the object legible while the corridor keeps moving.
- const chapters=[
-  {title:"CATALOGO",sub:"MARC 21 / SBN",rows:[["100","Manzoni, Alessandro"],["245","I promessi sposi"],["264","Milano, 1840"],["300","Descrizione fisica"],["RISCONTRO","SBN / Z39.50"],["STATO","Da revisionare"]]},
-  {title:"INVENTARIO",sub:"GESTIONE DELLE RACCOLTE",rows:[["01","Numero di ingresso"],["02","Sala / scaffale"],["03","Collocazione"],["04","Localizzazione SBN"],["05","Consistenza"],["06","Esportazioni"]]},
-  {title:"CIRCOLAZIONE",sub:"KAIROS LIBRARY",rows:[["01","Prestiti registrati"],["02","Calendario restituzioni"],["03","Disponibilità"],["04","Ricerca nel catalogo"],["05","Prenotazioni"],["06","Prestiti personali"]]}
- ];
- function chapterTexture(i,left){
-  const c=document.createElement("canvas");c.width=1280;c.height=1760;
-  const ctx=c.getContext("2d"),chapter=chapters[i];
-  const grad=ctx.createLinearGradient(0,0,1280,0);
-  grad.addColorStop(0,left?"#ddd4bd":"#a99d85");grad.addColorStop(.12,"#e8dfcc");grad.addColorStop(.84,"#e5dbc6");grad.addColorStop(1,left?"#a99d85":"#c8bda5");
-  ctx.fillStyle=grad;ctx.fillRect(0,0,1280,1760);
-  for(let n=0;n<9000;n++){ctx.fillStyle=n%2?"#51442f0b":"#ffffff12";ctx.fillRect(rand()*1280,rand()*1760,1+rand()*2,1+rand()*3);}
-  ctx.fillStyle="#75674f";ctx.font="27px monospace";ctx.fillText("OXO STUDIO   /   KAIROS ARCHIVE",100,120);
-  ctx.strokeStyle="#82735a";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(100,155);ctx.lineTo(1180,155);ctx.stroke();
-  ctx.fillStyle="#2b3c42";ctx.font="italic 76px Georgia";ctx.fillText(left?["Catalogo","Inventario","Circolazione"][i]:"Il patrimonio",100,355);
-  ctx.font="32px Georgia";ctx.fillStyle="#665941";ctx.fillText(left?chapter.sub:"Descrizione e accesso",105,415);
-  if(left&&i===0){ctx.font="italic 94px Georgia";ctx.fillStyle="#263b40";ctx.fillText("I promessi sposi",100,605,1070);ctx.font="42px Georgia";ctx.fillText("Alessandro Manzoni",105,680);ctx.font="32px Georgia";ctx.fillText("Milano, 1840",105,748);}
-  else if(left){ctx.font="italic 52px Georgia";ctx.fillStyle="#263b40";ctx.fillText(i===1?"Ogni volume, al suo posto.":"Un libro, molti lettori.",100,600,1080);}
-  const rows=left?chapter.rows.slice(0,3):chapter.rows;
-  const base=left?905:540,step=left?182:168;
-  rows.forEach(([label,value],j)=>{const y=base+j*step;ctx.fillStyle="#516c74";ctx.font="25px monospace";ctx.fillText(label,105,y);ctx.fillStyle="#26353b";ctx.font="40px Georgia";ctx.fillText(value,105,y+58,1060);ctx.strokeStyle="#97896c88";ctx.beginPath();ctx.moveTo(105,y+91);ctx.lineTo(1175,y+91);ctx.stroke();});
-  ctx.fillStyle="#76664e";ctx.font="25px monospace";ctx.fillText("ESEMPIO DIMOSTRATIVO",100,1660);ctx.textAlign="right";ctx.fillText("0"+(i*2+(left?1:2)),1180,1660);
-  const t=new CanvasTexture(c);t.colorSpace="srgb";return t;
- }
- function curvedPage(width,height,sign){
-  const g=new PlaneGeometry(width,height,32,12),p=g.getAttribute("position");
-  for(let j=0;j<p.count;j++){const x=p.getX(j)/width+.5; p.setZ(j,.055*Math.sin(x*Math.PI)+.016*Math.pow(sign>0?1-x:x,4));}
-  g.computeVertexNormals();return g;
- }
- const featured=[];
+ // Three permanent architectural reading bays, not flying objects.
+ const bays=[];
+ const bayColors=[0x75b9dc,0xa7a0d4,0x77c8bb];
  for(let i=0;i<3;i++){
-  const group=new Group();scene.add(group);
-  const bindingMat=new MeshBasicMaterial({color:[0x223447,0x2d293c,0x203a3b][i]});
-  const body=new Mesh(cube,paper);body.scale.set(.84,1.18,.15);body.position.x=.42;group.add(body);
-  const back=new Mesh(cube,bindingMat);back.scale.set(.9,1.24,.045);back.position.set(.42,0,-.10);group.add(back);
-  const spine=new Mesh(cube,bindingMat);spine.scale.set(.065,1.24,.21);group.add(spine);
-  const hinge=new Group();hinge.position.z=.09;group.add(hinge);
-  const front=new Mesh(cube,bindingMat);front.position.x=.42;front.scale.set(.9,1.24,.045);hinge.add(front);
-  const trim=new Mesh(cube,lightMat);trim.scale.set(.68,.012,.008);trim.position.set(.42,.43,.027);front.add(trim);
-  // A printed title page appears under the opening cover.
-  const face=new Mesh(curvedPage(.80,1.12,1),new MeshStandardMaterial({map:chapterTexture(i,false),side:DoubleSide,roughness:.92}));
-  face.position.set(.42,0,.081);group.add(face);
-  const inner=new Mesh(curvedPage(.80,1.12,-1),new MeshStandardMaterial({map:chapterTexture(i,true),side:DoubleSide,roughness:.92}));inner.position.set(.42,0,-.029);inner.rotation.y=Math.PI;hinge.add(inner);
-  // Fine page edges along the fore-edge and head of the bound volume.
-  const pageLines=[];for(let n=0;n<24;n++){const z=-.07+n*.006;pageLines.push(.842,-.58,z,.842,.58,z,.02,.59,z,.84,.59,z);}
-  const pg=new BufferGeometry();pg.setAttribute("position",new Float32BufferAttribute(pageLines,3));group.add(new LineSegments(pg,new LineBasicMaterial({color:0x9a8d75,transparent:true,opacity:.65})));
-  for(const mesh of [body,back,spine,front]){const outline=new LineSegments(edgeGeometry,edgeMat);outline.scale.copy(mesh.scale);outline.position.copy(mesh.position);mesh.parent.add(outline);}
-  const scanner=new Mesh(new PlaneGeometry(1.72,.016),new MeshBasicMaterial({color:0xb9f6ff,transparent:true,opacity:0,depthWrite:false,side:DoubleSide}));
-  scanner.position.set(0,.55,.18);group.add(scanner);
-  const trailPositions=new Float32Array(960*3),origins=new Float32Array(960*3);
-  for(let n=0;n<960;n++){origins[n*3]=(rand()-.5)*1.5;origins[n*3+1]=(rand()-.5)*1.1;origins[n*3+2]=.2+rand()*.05;}
-  const trailGeo=new BufferGeometry();trailGeo.setAttribute("position",new Float32BufferAttribute(trailPositions,3));
-  const trail=new Points(trailGeo,new PointsMaterial({color:0x9eeaff,size:.018,transparent:true,opacity:0,depthWrite:false}));group.add(trail);
-  const lightPool=new Mesh(new PlaneGeometry(2.8,2.8),new MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));
-  const haloCanvas=document.createElement("canvas");haloCanvas.width=128;haloCanvas.height=128;
-  const hc=haloCanvas.getContext("2d"),hg=hc.createRadialGradient(64,64,0,64,64,64);
-  hg.addColorStop(0,"#8bdfff50");hg.addColorStop(.38,"#68c8ef22");hg.addColorStop(1,"#68c8ef00");hc.fillStyle=hg;hc.fillRect(0,0,128,128);
-  lightPool.material.map=new CanvasTexture(haloCanvas);lightPool.position.z=-.22;group.add(lightPool);
-  const guides=new BufferGeometry();guides.setAttribute("position",new Float32BufferAttribute([-1.02,-.70,.22,-1.02,.70,.22,-1.02,.70,.22,-.82,.70,.22,1.02,-.70,.22,1.02,.70,.22,1.02,.70,.22,.82,.70,.22],3));
-  const reticle=new LineSegments(guides,new LineBasicMaterial({color:0x9eeaff,transparent:true,opacity:0,depthWrite:false}));group.add(reticle);
-  featured.push({group,hinge,scanner,trail,origins,lightPool,reticle});
+  const group=new Group(),side=i===1?-1:1;
+  const start=[.245,.425,.605][i];
+  const anchor=2-118*MathUtils.clamp((start+.092-.23)/.67,0,1)-7;
+  group.position.set(side*2.52,.25,anchor);group.rotation.y=-side*Math.PI/2;scene.add(group);
+  const c=bayColors[i],mat=new LineBasicMaterial({color:c,transparent:true,opacity:.7});
+  const lines=[];
+  for(const [w,h] of [[3.5,3.8],[3.3,3.6]]){
+   const x=w/2,y=h/2;lines.push(-x,-y,0,x,-y,0,x,-y,0,x,y,0,x,y,0,-x,y,0,-x,y,0,-x,-y,0);
+  }
+  for(let n=0;n<9;n++){const y=-1.38+n*.345;lines.push(-1.35,y,.05,1.35,y,.05);}
+  const g=new BufferGeometry();g.setAttribute("position",new Float32BufferAttribute(lines,3));
+  group.add(new LineSegments(g,mat));
+  const field=new Mesh(new PlaneGeometry(3.4,3.7),new MeshBasicMaterial({color:0x101c28,transparent:true,opacity:.85,side:DoubleSide}));field.position.z=-.01;group.add(field);
+  const scan=new Mesh(new PlaneGeometry(3.25,.025),new MeshBasicMaterial({color:c,transparent:true,opacity:0,depthWrite:false,side:DoubleSide}));scan.position.z=.06;group.add(scan);
+  bays.push({group,mat,scan,side,start});
  }
  const positions=[];for(let i=0;i<18000;i++){const side=rand()<.5?-1:1;positions.push(side*(.03+rand()*1.72),-1.18+rand()*2.36,.18+rand()*.05);}
  const cloudGeometry=new BufferGeometry();cloudGeometry.setAttribute("position",new Float32BufferAttribute(positions,3));
@@ -165,32 +123,18 @@ export function mountLibraryJourney(canvas){
  volume.rotation.y=-.22+arrival*.36;cloud.material.opacity=arrival*.7;cloud.position.z=.12+arrival*.08;
  const portrait=camera.aspect<.85,z=9-7*smooth(.17,.23,progress)-118*walk-(portrait?3:4)*arrival;
  const chapterFocus=[.245,.425,.605].reduce((v,start)=>Math.max(v,smooth(start,start+.05,progress)*(1-smooth(start+.14,start+.178,progress))),0);
- const lens=(portrait?62:46)-chapterFocus*(portrait?2:4);
+ const lens=(portrait?62:46)-chapterFocus*(portrait?2:5);
  if(Math.abs(camera.fov-lens)>.01){camera.fov=lens;camera.updateProjectionMatrix();}
  camera.position.set(Math.sin(walk*Math.PI*5)*.09*Math.sin(walk*Math.PI)*(1-.8*chapterFocus),.48-.24*arrival,z);
- camera.lookAt(new Vector3(0,.42-.32*arrival,z-10));
- featured.forEach(({group,hinge,scanner,trail,origins,lightPool,reticle},i)=>{
-  const start=[.245,.425,.605][i],end=start+.178,side=i===1?-1:1;
-  const pull=smooth(start,start+.040,progress),open=smooth(start+.025,start+.060,progress);
-  const scan=MathUtils.clamp((progress-start-.060)/.034,0,1);
-  const transfer=smooth(start+.080,start+.118,progress),release=smooth(end-.032,end,progress);
-  const reach=pull*(1-release),active=progress>start&&progress<end;
-  group.visible=active;if(!active)return;
-  const fit=Math.min(1,camera.aspect/.58);
-  const target=portrait?0:-.92;
-  const shelfZ=2-118*MathUtils.clamp((start-.23)/.67,0,1)-4.5;
-  group.position.set(MathUtils.lerp(side*3.02,target,reach)-(portrait?0:.40)*transfer*reach,portrait?1.12:.45,MathUtils.lerp(shelfZ,z-3.5,pull)+(-2.2*release));
-  group.rotation.set(-.04+.08*Math.sin(open*Math.PI),side*Math.PI*.48*(1-pull)-.08*pull+side*.35*release,0);
-  group.scale.setScalar(MathUtils.lerp(.46,portrait?.88*fit:1.28,pull)*(1-.18*transfer)*(1-.6*release));
-  hinge.rotation.y=-Math.PI*.94*open*(1-release);
-  scanner.position.y=.55-1.10*scan;
-  scanner.material.opacity=Math.sin(Math.PI*scan)*.95*(1-release);
-  lightPool.material.opacity=.7*pull*(1-release);
-  reticle.material.opacity=.55*open*(1-transfer)*(1-release);
-  trail.material.opacity=Math.sin(Math.PI*transfer)*.85;
-  const attr=trail.geometry.getAttribute("position");
-  for(let n=0;n<960;n++){const k=n*3;const t=transfer;const bend=Math.sin(Math.PI*t)*(.12+Math.abs(origins[k+1])*.4);attr.setXYZ(n,origins[k]+t*(portrait?0:3.1),origins[k+1]-t*(portrait?1.8:0)+bend,origins[k+2]+t*.4+bend);}
-  attr.needsUpdate=true;trail.frustumCulled=false;
+ const turn=bays.reduce((v,b)=>v+b.side*smooth(b.start,b.start+.05,progress)*(1-smooth(b.start+.13,b.start+.178,progress)),0);
+ camera.lookAt(new Vector3(turn*(portrait?.65:2.1),.42-.32*arrival,z-10));
+ const tone=new Color(0x080c14);for(const bay of bays){const f=smooth(bay.start,bay.start+.05,progress)*(1-smooth(bay.start+.13,bay.start+.178,progress));tone.lerp(new Color(bay.side<0?0x181325:0x0b2028),f*.55);}scene.fog.color.copy(tone);renderer.setClearColor(tone);
+ bays.forEach(({group,mat,scan,start})=>{
+  const focus=smooth(start,start+.045,progress)*(1-smooth(start+.145,start+.178,progress));
+  group.visible=progress>start-.05&&progress<start+.19;
+  mat.opacity=.18+.72*focus;
+  scan.position.y=1.6-3.2*MathUtils.clamp((progress-start-.035)/.085,0,1);
+  scan.material.opacity=focus*.85;
  });
  renderer.render(scene,camera);}
  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,w<768?1.4:1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?62:46;camera.updateProjectionMatrix();draw();}
