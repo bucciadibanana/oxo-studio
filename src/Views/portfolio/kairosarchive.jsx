@@ -74,17 +74,6 @@ const STACK = [
   ["BACKUP / CRYPTO", "#35d8ff"],
 ];
 
-function SplitLetters({ text, attribute = "data-kairos-letter" }) {
-  return text.split("").map((char, index) => (
-    <span
-      key={`${char}-${index}`}
-      {...{ [attribute]: "" }}
-      className="inline-block whitespace-pre"
-    >
-      {char === " " ? "\u00A0" : char}
-    </span>
-  ));
-}
 
 export default function KairosArchive() {
   const pageRef = useRef(null);
@@ -273,34 +262,6 @@ export default function KairosArchive() {
             }
           });
 
-          /* INTERFACE TITLE */
-          const interfaceLetters = gsap.utils.toArray(
-            interfaceSection.querySelectorAll("[data-interface-letter]")
-          );
-
-          gsap.fromTo(
-            interfaceLetters,
-            {
-              yPercent: -125,
-              rotateX: 82,
-              opacity: 0,
-              transformOrigin: "50% 0%",
-            },
-            {
-              yPercent: 0,
-              rotateX: 0,
-              opacity: 1,
-              duration: 1,
-              stagger: 0.02,
-              ease: "power4.out",
-              scrollTrigger: {
-                trigger: interfaceSection,
-                start: "top 76%",
-                toggleActions: "play none none reverse",
-              },
-            }
-          );
-
           /* TECH STACK */
           const stackRows = gsap.utils.toArray(
             tech.querySelectorAll("[data-stack-row]")
@@ -328,35 +289,10 @@ export default function KairosArchive() {
           });
 
           /* FINAL */
-          const finalLetters = gsap.utils.toArray(
-            finalSection.querySelectorAll("[data-final-kairos-letter]")
-          );
           const finalCopy = gsap.utils.toArray(
             finalSection.querySelectorAll("[data-final-kairos-copy]")
           );
 
-          gsap.fromTo(
-            finalLetters,
-            {
-              yPercent: -135,
-              rotateX: 84,
-              opacity: 0,
-              transformOrigin: "50% 0%",
-            },
-            {
-              yPercent: 0,
-              rotateX: 0,
-              opacity: 1,
-              duration: 1.05,
-              stagger: 0.02,
-              ease: "power4.out",
-              scrollTrigger: {
-                trigger: finalSection,
-                start: "top 70%",
-                toggleActions: "play none none reverse",
-              },
-            }
-          );
 
           gsap.fromTo(
             finalCopy,
@@ -1534,20 +1470,7 @@ export default function KairosArchive() {
               02 / INTERFACCIA
             </p>
 
-            <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.72] tracking-[-0.08em] md:text-[9vw] lg:text-[7vw] [perspective:1000px]">
-              <span className="block overflow-hidden pb-[0.08em]">
-                <SplitLetters
-                  text="PULITA."
-                  attribute="data-interface-letter"
-                />
-              </span>
-              <span className="block overflow-hidden pb-[0.08em]">
-                <SplitLetters
-                  text="POTENTE."
-                  attribute="data-interface-letter"
-                />
-              </span>
-            </h2>
+            <PortfolioSectionTitle className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.72] tracking-[-0.08em] md:text-[9vw] lg:text-[7vw] [perspective:1000px]" lines={["PULITA.","POTENTE."]} />
           </div>
 
           <div
@@ -2156,20 +2079,7 @@ export default function KairosArchive() {
               <span>KNOWLEDGE / ORGANIZED</span>
             </div>
 
-            <h2 className="avant-legato-font ombra2 overflow-hidden text-[12.2vw] uppercase leading-[.69] tracking-[-0.09em] md:text-[12vw] lg:text-[9.6vw] [perspective:1000px]">
-              <span className="block overflow-hidden pb-[0.08em]">
-                <SplitLetters
-                  text="VALORIZZA."
-                  attribute="data-final-kairos-letter"
-                />
-              </span>
-              <span className="block overflow-hidden pb-[0.08em]">
-                <SplitLetters
-                  text="CONSERVA."
-                  attribute="data-final-kairos-letter"
-                />
-              </span>
-            </h2>
+            <PortfolioSectionTitle className="avant-legato-font ombra2  text-[12.2vw] uppercase leading-[.69] tracking-[-0.09em] md:text-[12vw] lg:text-[9.6vw] [perspective:1000px]" lines={["VALORIZZA.","CONSERVA."]} />
 
             <div className="mt-8 flex flex-col gap-7 border-t border-white/18 pt-6 md:flex-row md:items-end md:justify-between">
               <p
