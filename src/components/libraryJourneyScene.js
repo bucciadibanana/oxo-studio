@@ -1,12 +1,11 @@
 import { EdgesGeometry, LineSegments, LineBasicMaterial, Scene, PerspectiveCamera, WebGLRenderer, Group, BoxGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, InstancedMesh, Object3D, Color, Vector3, FogExp2, AmbientLight, DirectionalLight, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial, MathUtils, PlaneGeometry, CanvasTexture, DoubleSide } from "three";
-import { libraryScene } from "./portfolioDepthScene";
+
 
 export function mountLibraryJourney(canvas){
  const renderer=new WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"low-power"});
  renderer.setClearColor(0x080c14);
  const scene=new Scene(),camera=new PerspectiveCamera(45,1,.05,180);
- scene.fog=new FogExp2(0x080c14,.021);
- const entrance=libraryScene();scene.add(entrance.object);
+ scene.fog=new FogExp2(0x080c14,.025);
  const hall=new Group();scene.add(hall);
  const cube=new BoxGeometry(1,1,1),dummy=new Object3D();
  const frames=[],books=[],lights=[];
@@ -36,7 +35,24 @@ export function mountLibraryJourney(canvas){
  frames.push(add(0,-1.85,-59,8,.15,120),add(0,4.2,-59,8,.15,120));
  for(let i=0;i<61;i++)lights.push(add(0,-1.76,-i*1.95,5.4,.012,.018));
  function batch(data,material){const mesh=new InstancedMesh(cube,material,data.length);data.forEach((v,i)=>{dummy.position.set(v.x,v.y,v.z);dummy.scale.set(v.w,v.h,v.d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);if(v.color!==undefined)mesh.setColorAt(i,new Color(v.color));});mesh.computeBoundingSphere();hall.add(mesh);}
- for(const z of [1,-.8,-3.6]){for(const side of [-1,1]){frames.push(add(side*3.1,.95,z,.7,5.5,.7));lights.push(add(side*2.7,.95,z,.025,5.2,.035));}frames.push(add(0,3.8,z,6.8,.46,.7));lights.push(add(0,3.54,z,5.5,.025,.04));}
+ // A genuine open entrance, with a central aisle free of geometry.
+ for(const z of [2,-2,-6]){
+  for(const side of [-1,1]){
+   frames.push(add(side*3.1,.95,z,.7,5.5,.7));
+   lights.push(add(side*2.7,.95,z,.018,5.2,.025));
+  }
+  frames.push(add(0,3.8,z,6.8,.46,.7));
+ }
+ // Open arch profiles; merged line geometry keeps the mobile renderer light.
+ const archVertices=[];
+ for(const z of [2,-2,-6,-12,-25,-38,-51,-64,-77,-90,-103]){
+  for(const radius of [2.62,2.85])for(let j=0;j<48;j++){
+   const a=Math.PI*j/48,b=Math.PI*(j+1)/48;
+   archVertices.push(Math.cos(a)*radius,1.1+Math.sin(a)*radius,z,Math.cos(b)*radius,1.1+Math.sin(b)*radius,z);
+  }
+  for(const side of [-1,1])archVertices.push(side*2.62,-1.76,z,side*2.62,1.1,z);
+ }
+ const arches=new BufferGeometry();arches.setAttribute("position",new Float32BufferAttribute(archVertices,3));hall.add(new LineSegments(arches,new LineBasicMaterial({color:0x7197aa,transparent:true,opacity:.65})));
  batch(frames,frameMat);batch(books,bookMat);batch(lights,lightMat);
  // Merge architectural outlines into two draw calls, matching the original hero.
  function outlines(items,color,opacity){
@@ -118,12 +134,10 @@ export function mountLibraryJourney(canvas){
  scene.add(new AmbientLight(0xb9cce7,1.65));const key=new DirectionalLight(0xffe6c1,2.2);key.position.set(-3,6,5);scene.add(key);
  let progress=0,visible=true;
  const smooth=(a,b,t)=>MathUtils.smoothstep(t,a,b);
- function draw(){if(!visible)return;const enter=smooth(.035,.23,progress),walk=MathUtils.clamp((progress-.23)/.67,0,1),arrival=smooth(.89,1,progress);
- entrance.object.visible=progress<.24;entrance.object.rotation.set(.23*(1-enter),-.43*(1-enter),0);entrance.object.position.z=1.5;
- const fade=1-smooth(.16,.24,progress);entrance.object.traverse(n=>{if(n.material){const list=Array.isArray(n.material)?n.material:[n.material];list.forEach(m=>{if(m.userData.originalOpacity===undefined)m.userData.originalOpacity=m.opacity;m.transparent=true;m.opacity=m.userData.originalOpacity*fade;});}});
- hall.visible=progress>.065;room.visible=progress>.65;volume.visible=progress>.86;
+ function draw(){if(!visible)return;const enter=smooth(.05,.23,progress),walk=MathUtils.clamp((progress-.23)/.67,0,1),arrival=smooth(.89,1,progress);
+ hall.visible=true;room.visible=progress>.65;volume.visible=progress>.86;
  volume.rotation.y=-.22+arrival*.36;cloud.material.opacity=arrival*.7;cloud.position.z=.12+arrival*.08;
- const portrait=camera.aspect<.85,z=12-10*enter-118*walk-(portrait?3:4)*arrival;
+ const portrait=camera.aspect<.85,z=9-7*enter-118*walk-(portrait?3:4)*arrival;
  camera.position.set(Math.sin(walk*Math.PI*5)*.09*Math.sin(walk*Math.PI),.48-.24*arrival,z);
  camera.lookAt(new Vector3(0,.42-.32*arrival,z-10));
  featured.forEach(({group,hinge},i)=>{
