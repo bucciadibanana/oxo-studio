@@ -1758,6 +1758,7 @@ useLayoutEffect(() => {
               </div>
             ))}
           </div>
+        <p className="museum-source-credit"><a href="https://commons.wikimedia.org/wiki/File:David_(Michelangelo).stl" target="_blank" rel="noreferrer">David — modello Scan the World, via Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. Adattamento in nuvola di punti; eventuale figura procedurale di riserva. Schede ed estrazione dimostrative.</p>
         </section>
 
         {/* =====================================================
