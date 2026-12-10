@@ -1,5 +1,6 @@
 import { EdgesGeometry, LineSegments, LineBasicMaterial, Scene, PerspectiveCamera, WebGLRenderer, Group, BoxGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, InstancedMesh, Object3D, Color, Vector3, FogExp2, AmbientLight, DirectionalLight, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial, MathUtils, PlaneGeometry, CanvasTexture, DoubleSide } from "three";
 
+import { libraryScene } from "./portfolioDepthScene";
 
 export function mountLibraryJourney(canvas){
  const renderer=new WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"low-power"});
@@ -7,6 +8,9 @@ export function mountLibraryJourney(canvas){
  const scene=new Scene(),camera=new PerspectiveCamera(45,1,.05,180);
  scene.fog=new FogExp2(0x080c14,.025);
  const hall=new Group();scene.add(hall);
+ const entryLeft=libraryScene().object,entryRight=libraryScene().object;
+ scene.add(entryLeft,entryRight);
+ const entryMaterials=new Set();for(const obj of [entryLeft,entryRight])obj.traverse(n=>{if(n.material)(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{entryMaterials.add(m);m.userData.entryOpacity=m.opacity;});});
  const cube=new BoxGeometry(1,1,1),dummy=new Object3D();
  const frames=[],books=[],lights=[];
  const frameMat=new MeshBasicMaterial({color:0x142029});
@@ -134,10 +138,18 @@ export function mountLibraryJourney(canvas){
  scene.add(new AmbientLight(0xb9cce7,1.65));const key=new DirectionalLight(0xffe6c1,2.2);key.position.set(-3,6,5);scene.add(key);
  let progress=0,visible=true;
  const smooth=(a,b,t)=>MathUtils.smoothstep(t,a,b);
- function draw(){if(!visible)return;const enter=smooth(.05,.23,progress),walk=MathUtils.clamp((progress-.23)/.67,0,1),arrival=smooth(.89,1,progress);
- hall.visible=true;room.visible=progress>.65;volume.visible=progress>.86;
+ function draw(){if(!visible)return;const enter=smooth(.07,.23,progress),walk=MathUtils.clamp((progress-.23)/.67,0,1),arrival=smooth(.89,1,progress);
+ const split=smooth(.065,.17,progress), align=smooth(.09,.205,progress), dissolve=smooth(.19,.23,progress);
+ for(const [side,obj] of [[-1,entryLeft],[1,entryRight]]){
+  obj.visible=progress<.23&&(side===1||progress>.065);
+  obj.position.set(side*3.35*split,-.33,1.3-2.8*align);
+  obj.rotation.set(.23*(1-align),-.43*(1-align)+side*Math.PI*.5*align,0);
+  obj.scale.setScalar(1-.17*align);
+ }
+ for(const m of entryMaterials){m.transparent=true;m.opacity=m.userData.entryOpacity*(1-dissolve);}
+ hall.visible=progress>=.19;room.visible=progress>.65;volume.visible=progress>.86;
  volume.rotation.y=-.22+arrival*.36;cloud.material.opacity=arrival*.7;cloud.position.z=.12+arrival*.08;
- const portrait=camera.aspect<.85,z=9-7*enter-118*walk-(portrait?3:4)*arrival;
+ const portrait=camera.aspect<.85,z=9-7*smooth(.17,.23,progress)-118*walk-(portrait?3:4)*arrival;
  camera.position.set(Math.sin(walk*Math.PI*5)*.09*Math.sin(walk*Math.PI),.48-.24*arrival,z);
  camera.lookAt(new Vector3(0,.42-.32*arrival,z-10));
  featured.forEach(({group,hinge},i)=>{
