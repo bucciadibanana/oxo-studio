@@ -2857,7 +2857,7 @@ export default function Home() {
 
         <section
           ref={capabilitiesRef}
-          className="relative overflow-hidden border-y border-white/15 bg-[#020203] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
+          className="studio-section relative overflow-hidden border-y border-white/15 bg-[#020203] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[15vh]"
         >
           <div className="oxo-v2-grid pointer-events-none absolute inset-0 opacity-55" />
 
@@ -2890,7 +2890,7 @@ export default function Home() {
 
             <p
               data-capability-header-text
-              className="avant-legato-font max-w-[720px] text-xl leading-snug text-gray-300 md:justify-self-end md:text-3xl"
+              className="studio-description avant-legato-font max-w-[720px] text-xl leading-snug text-gray-300 md:justify-self-end md:text-3xl"
             >
               Catalogazione, gestione museale e documentazione delle opere fanno parte dello stesso percorso. Colleghiamo schede, immagini, fonti e rilievi per conoscere e custodire il patrimonio.
             </p>
@@ -3059,7 +3059,7 @@ export default function Home() {
                     </div>
 
                     <div className="flex min-h-0 flex-col items-start justify-between gap-6 pt-7 sm:flex-row sm:items-end sm:gap-7 sm:pt-8 md:pt-9">
-                      <p className="avant-legato-font m-0 max-w-[650px] text-lg leading-snug text-gray-300 md:text-2xl lg:text-[1.75rem]">
+                      <p className="studio-description avant-legato-font m-0 max-w-[650px] text-lg leading-snug text-gray-300 md:text-2xl lg:text-[1.75rem]">
                         {item.copy}
                       </p>
 
@@ -3089,7 +3089,7 @@ export default function Home() {
           ref={projectsRef}
           className="relative bg-[#020203]"
         >
-          <div className="relative z-20 border-b border-white/15 px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[14vh]">
+          <div className="studio-section relative z-20 border-b border-white/15 px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[14vh]">
             <p
               data-project-header-text
               className="avant-legato-font mb-5 text-[10px] uppercase tracking-[0.38em] text-fuchsia-400 md:text-xs"
@@ -3132,7 +3132,7 @@ export default function Home() {
               </h2>
               <p
                 data-project-header-text
-                className="avant-legato-font max-w-[640px] text-xl leading-snug text-gray-300 md:text-3xl"
+                className="studio-description avant-legato-font max-w-[640px] text-xl leading-snug text-gray-300 md:text-3xl"
               >
                 Kairos Archive, biblioteche e restauro: dalla catalogazione alla documentazione delle opere e allo studio della loro conservazione.
               </p>
@@ -3573,9 +3573,9 @@ export default function Home() {
               </span>
             </h2>
 
-            <div className="mt-8 flex flex-col gap-7 border-t border-white/20 pt-6 md:flex-row md:items-end md:justify-between">
-              <div className="max-w-[860px]">
-                <p className="avant-legato-font text-xl leading-snug text-gray-300 md:text-3xl">
+            <div className="studio-final-row mt-8 border-t border-white/20 pt-6">
+              <div className="max-w-[720px]">
+                <p className="studio-description avant-legato-font text-gray-300">
                   Hai un catalogo, un archivio o un processo che oggi vive ancora
                   tra fogli, record frammentati e lavoro manuale?
                 </p>
