@@ -58,6 +58,10 @@ function normalizeGeometry(geo){
   // Normalize the longest dimension into the vertical axis of the scene.
   if(size.z>size.y&&size.z>size.x)geo.rotateX(-Math.PI/2);
   else if(size.x>size.y&&size.x>size.z)geo.rotateZ(Math.PI/2);
+  // The Head sculpture STL is inverted after the up-axis conversion.
+  // Correct its roll once in geometry space, before sampling surface points.
+  // This keeps the solid, wireframe, point cloud and scan-height shader aligned.
+  geo.rotateZ(Math.PI);
   geo.computeBoundingBox();
   const box=geo.boundingBox, centre=box.getCenter(new Vector3());
   const h=box.max.y-box.min.y;
@@ -159,7 +163,7 @@ export function mountRestorationPointScene(canvas,{onReady}={}){
       if(!response.ok)throw Error("Artec scan unavailable");
       const buf=await response.arrayBuffer();
       if(dead)return;
-      if(buf.byteLength<84||buf.byteLength>15000000)throw Error("Invalid scan size");
+      if(buf.byteLength<134||buf.byteLength>24*1024*1024)throw Error("Invalid scan size");
       // The preparation script writes validated binary STL; reject SPA fallback.
       if(84+new DataView(buf).getUint32(80,true)*50!==buf.byteLength)throw Error("Invalid binary STL");
       loadArtec(buf);

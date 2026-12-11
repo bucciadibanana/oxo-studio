@@ -68,6 +68,9 @@ export default function RestorationScrollJourney({ title }) {
       const state = { angle: -.28, tilt: .02, zoom: 1, points: 0, wire: 0, scan: 0, beam: 0, uv: 0, ir: 0, xrf: 0, heat: 0 };
       const pointer = { x: 0, y: 0 };
       const draw = () => engine?.update({ ...state, angle: state.angle + pointer.x, tilt: state.tilt + pointer.y });
+      // Keep optical parallax gentle even when the pointer moves abruptly.
+      const pointerX = gsap.quickTo(pointer, "x", { duration: .42, ease: "power2.out", onUpdate: draw });
+      const pointerY = gsap.quickTo(pointer, "y", { duration: .42, ease: "power2.out", onUpdate: draw });
       import("./restorationPointScene.js").then(({ mountRestorationPointScene }) => {
         if (cancelled || !alive) return;
         try {
@@ -107,7 +110,7 @@ export default function RestorationScrollJourney({ title }) {
       const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: {
         id: "oxo-restoration-artec-v3", trigger: root, pin: stage, start: "top top",
         end: () => "+=" + Math.round(stage.offsetHeight * (mobile() ? 8.7 : 10.1)),
-        scrub: .85, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 3,
+        scrub: 1.05, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 3,
         onUpdate: st => { if (st.progress > .012 && intro.progress() < 1) intro.progress(1).pause(); },
       }});
       const morph = (values, time, duration) => tl.to(state, { ...values, duration, onUpdate: draw, ease: "sine.inOut" }, time);
@@ -174,20 +177,21 @@ export default function RestorationScrollJourney({ title }) {
       const move = event => {
         if(event.pointerType === "touch") return;
         const b = stage.getBoundingClientRect();
-        pointer.x = ((event.clientX-b.left)/Math.max(1,b.width)-.5)*.24;
-        pointer.y = ((event.clientY-b.top)/Math.max(1,b.height)-.5)*.13;
+        pointerX(((event.clientX-b.left)/Math.max(1,b.width)-.5)*.18);
+        pointerY(((event.clientY-b.top)/Math.max(1,b.height)-.5)*.10);
         const lens = q(".rj-lens");
         lens.style.setProperty("--lens-x", (event.clientX-b.left)+"px");
         lens.style.setProperty("--lens-y", (event.clientY-b.top)+"px");
         draw();
       };
-      const leave = () => { pointer.x = pointer.y = 0; draw(); };
+      const leave = () => { pointerX(0); pointerY(0); };
       if(window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
         stage.addEventListener("pointermove",move,{passive:true}); stage.addEventListener("pointerleave",leave);
       }
       return () => {
         cancelled = true;
         stage.removeEventListener("pointermove",move); stage.removeEventListener("pointerleave",leave);
+        pointerX.tween.kill(); pointerY.tween.kill();
         engine?.dispose();
         delete visual.dataset.ready; delete visual.dataset.model; delete root.dataset.journeyActive;
       };
