@@ -258,3 +258,38 @@
 .rj-artec .rj-scan-model[data-poster-fallback=true] .rj-poster-id,.rj-artec .rj-scan-model[data-ready=true] .rj-poster-id{display:none}
 .rj-artec .rj-scan-model[data-poster-fallback=true]:not([data-ready=true]) .rj-fallback-id{display:block}
 .rj-artec .rj-scan-model{opacity:1}
+
+/* Photo-free restoration: optics and surface diagnostics, not photo cards. */
+.rj-artec .rj-optical-field{background:radial-gradient(ellipse at 63% 45%,#839cac18,transparent 58%),repeating-linear-gradient(90deg,transparent 0 79px,#e6f4ff08 80px 81px),repeating-linear-gradient(0deg,transparent 0 79px,#e6f4ff06 80px 81px);filter:none;opacity:.65;inset:0}
+.rj-artec .rj-scan-model{right:5vw;left:40%;bottom:13%}
+.rj-artec .rj-spectral-scales{position:absolute;right:5vw;bottom:15%;width:min(19%,250px);z-index:5;pointer-events:none}
+.rj-artec .rj-diagnostic-scale{position:absolute;right:0;bottom:0;width:100%;visibility:hidden;color:#f0f3f5;text-shadow:0 1px 5px #000;--spectral:linear-gradient(90deg,#1b1044,#792cf7,#28f3b6)}
+.rj-artec .rj-diagnostic-scale small,.rj-artec .rj-diagnostic-scale em{display:block;font:9px/1.5 ui-monospace,monospace;letter-spacing:.07em}
+.rj-artec .rj-diagnostic-scale em{font-size:7px;opacity:.72;margin-top:8px;font-style:normal}
+.rj-artec .rj-spectrum{height:5px;margin:9px 0 6px;background:var(--spectral);border:1px solid #fff4;position:relative;box-shadow:0 0 16px #a0b7fa20}
+.rj-artec .rj-spectrum i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 24%,#fff5 24.5% 25%);pointer-events:none}
+.rj-artec .rj-spectrum-labels{display:flex;justify-content:space-between;font:9px/1.4 ui-monospace,monospace}
+.rj-artec .rj-scale-ir{--spectral:linear-gradient(90deg,#100b1b,#77747f,#eef4ff)}
+.rj-artec .rj-scale-xrf{--spectral:linear-gradient(90deg,#1c585c,#37e5b7,#e9e775)}
+.rj-artec .rj-scale-heat{--spectral:linear-gradient(90deg,#22095e,#5a35ff,#dc196f,#ff7830,#fff0a1)}
+.rj-artec .rj-unavailable{display:none}
+.rj-artec .rj-scan-model[data-poster-fallback=true]:not([data-ready=true]) .rj-unavailable{display:block;position:absolute;inset:45% 0 auto;text-align:center}
+.restoration-page .restoration-real-map{height:clamp(220px,32vw,365px);aspect-ratio:auto;width:100%;position:relative}
+.restoration-page .restoration-real-map canvas,.restoration-page .restoration-real-map .restoration-model-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.restoration-page .restoration-real-map canvas{opacity:0;transition:opacity .15s ease}
+.restoration-page .restoration-real-map[data-ready=true] canvas{opacity:1}
+.restoration-page .restoration-real-map[data-ready=true] .restoration-model-poster{visibility:hidden}
+.restoration-page .restoration-map-panel .restoration-model-note{text-align:center;color:#b9dbe1;font-size:9px}
+@media(min-width:768px) and (max-width:1023px){.rj-artec .rj-scan-model{left:43%;right:3vw}}
+@media(max-width:767px){
+ .rj-artec .rj-scan-model{inset:41% 3% 15%}
+ .rj-artec .rj-spectral-scales{right:18px;bottom:15%;width:30%;max-width:120px}
+ .rj-artec .rj-diagnostic-scale small,.rj-artec .rj-spectrum-labels{font-size:6.5px;letter-spacing:0}
+ .rj-artec .rj-diagnostic-scale em{font-size:5.5px;margin-top:4px}
+ .rj-artec .rj-spectrum{height:4px;margin:5px 0}
+ .restoration-page .restoration-real-map{height:245px}
+}
+@media(prefers-reduced-motion:reduce),(max-height:639px){
+ .rj-artec .rj-spectral-scales{display:none}
+ .rj-artec .rj-scan-model{position:relative;inset:auto}
+}

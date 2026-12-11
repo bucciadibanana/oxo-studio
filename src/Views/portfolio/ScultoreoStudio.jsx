@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { RestorationOpening, PortfolioSectionField, PortfolioSectionTitle } from "../../components/PortfolioOpenings.jsx";
 import SeoMetaTags from "../../components/SeoMetaTags";
@@ -28,6 +28,44 @@ function Rows({items}) {
   return <div className="restoration-rows">{items.map(([title,copy],i)=><article className="restoration-row" key={title}><span>0{i+1}</span><h3>{title}</h3><p>{copy}</p></article>)}</div>;
 }
 
+function DiagnosticModel({active}) {
+  const box=useRef(null),canvas=useRef(null),engine=useRef(null);
+  const [ready,setReady]=useState(false);
+  const current=useRef(active);
+  current.current=active;
+  const states=[
+    {uv:1,phase:.405},
+    {ir:1,phase:.527},
+    {xrf:1,phase:.643},
+    {heat:1,phase:.764},
+    {xrf:1,phase:.643},
+    {points:.65,wire:.72,scan:.65,beam:1,phase:.25},
+  ];
+  const update = (model,index) => model.update({angle:-.18,tilt:.02,zoom:1,...states[index]});
+  useEffect(()=>{
+    let disposed=false,started=false;
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting||started)return;
+      started=true;
+      observer.disconnect();
+      import("../../components/restorationPointScene.js").then(({mountRestorationPointScene})=>{
+        if(disposed)return;
+        try{
+          engine.current=mountRestorationPointScene(canvas.current,{onReady:()=>{if(!disposed)setReady(true);}});
+          update(engine.current,current.current);
+        }catch{/* Same-geometry poster remains as fallback. */}
+      }).catch(()=>{});
+    },{rootMargin:"120px"});
+    observer.observe(box.current);
+    return()=>{disposed=true;observer.disconnect();engine.current?.dispose();engine.current=null;};
+  },[]);
+  useEffect(()=>{if(engine.current)update(engine.current,active);},[active]);
+  return <div ref={box} className="restoration-real-map" data-ready={ready?"true":"false"}>
+    <img className="restoration-model-poster" src="/models/artec-head-poster.png" width="640" height="800" alt="Anteprima del modello Artec" loading="lazy" onError={e=>{e.currentTarget.hidden=true;}}/>
+    <canvas ref={canvas} aria-label="Modello 3D con rappresentazione diagnostica illustrativa"/>
+  </div>;
+}
+
 function DiagnosticDashboard() {
   const [active,setActive]=useState(0);
   const method=methods[active];
@@ -36,14 +74,8 @@ function DiagnosticDashboard() {
     <div className="restoration-dashboard-grid" data-ui-frame>
       <div role="group" aria-label="Tecniche diagnostiche">{methods.map(([name],i)=><button type="button" key={name} aria-pressed={i===active} onClick={()=>setActive(i)}><span>0{i+1} / {name}</span><span aria-hidden="true">↗</span></button>)}</div>
       <div className="restoration-map-panel">
-        <div className="restoration-real-map">
-          <img src="/img/portfolio/ritratto-romano.webp" width="719" height="893" alt="Ritratto romano in marmo, Cleveland Museum of Art; esempio illustrativo di mappa delle zone." loading="lazy" />
-          {methods.map(([name],n)=>{
-            const [x,y]=[[47,31],[63,42],[38,50],[55,60],[31,68],[58,78]][n];
-            return <button type="button" key={name} aria-label={name+", zona dimostrativa "+(n+1)} aria-pressed={n===active} onClick={()=>setActive(n)} style={{left:x+"%",top:y+"%"}}>{n+1}</button>;
-          })}
-        </div>
-        <small>MAPPA ILLUSTRATIVA / ZONA 0{active+1}</small>
+        <DiagnosticModel active={active}/>
+        <small>MODELLO ARTEC / VISUALIZZAZIONE ILLUSTRATIVA</small>
       </div>
       <div className="restoration-record" aria-live="polite">
         <h3>{method[0]}</h3>
@@ -62,7 +94,7 @@ export default function ScultoreoStudio() {
     </Section>
     <Section id="restauro-software" number="02" label="INTERFACCIA" lines={["IL TUO","FASCICOLO."]} description="Collegare ogni misura al bene, alla campagna diagnostica e alla zona esaminata.">
       <DiagnosticDashboard/>
-      <p className="restoration-note">Interfaccia illustrativa delle funzionalità proposte, non una piattaforma diagnostica operativa. Le zone sono fittizie, non misure eseguite sul ritratto. Immagine: Cleveland Museum of Art, Open Access.</p>
+      <p className="restoration-note">Interfaccia illustrativa delle funzionalità proposte, non una piattaforma diagnostica operativa. Le zone, i colori e le mappe sono sintetici, non misure eseguite sull’opera. Modello Head Sculpture, Artec 3D, CC BY 4.0.</p>
     </Section>
     <Section id="restauro-tecnologia" number="03" label="TECNOLOGIA" lines={["LEGGERE","LA MATERIA."]} description="Tecniche complementari per documentare il bene. Le condizioni di misura e i limiti interpretativi rimangono parte integrante del fascicolo.">
       <Rows items={methods.map(([name,,copy])=>[name,copy])}/>

@@ -7,7 +7,7 @@ import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { normalizeRestorationGeometry } from "./restorationGeometry.js";
 
 const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
-const defaults = { angle:-.28, tilt:0, zoom:1, points:0, wire:0, scan:0, beam:0, uv:0, ir:0, xrf:0, heat:0 };
+const defaults = { angle:-.28, tilt:0, zoom:1, points:0, wire:0, scan:0, beam:0, uv:0, ir:0, xrf:0, heat:0, phase:0 };
 const vertex = /* glsl */ `
   varying vec3 vLocal;
   varying vec3 vNormal;
@@ -22,36 +22,114 @@ const fragment = /* glsl */ `
   varying vec3 vLocal;
   varying vec3 vNormal;
   varying vec3 vEye;
-  uniform float uUV,uIR,uXRF,uHeat,uAlpha,uScan,uBeam;
-  float field(vec3 p){
-    return clamp(.48+.19*sin(p.x*4.8+p.y*2.7)+.16*cos(p.z*6.8-p.y*4.0)+.16*sin(p.y*8.0+p.z*3.1),0.,1.);
+  uniform float uUV,uIR,uXRF,uHeat,uAlpha,uScan,uBeam,uPhase;
+  uniform vec3 uSites[4];
+
+  float hash3(vec3 p){
+    p=fract(p*.3183099+vec3(.11,.37,.73));
+    p*=17.0;
+    return fract(p.x*p.y*p.z*(p.x+p.y+p.z));
+  }
+  float noise3(vec3 p){
+    vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+    return mix(mix(mix(hash3(i),hash3(i+vec3(1.,0.,0.)),f.x),
+      mix(hash3(i+vec3(0.,1.,0.)),hash3(i+vec3(1.,1.,0.)),f.x),f.y),
+      mix(mix(hash3(i+vec3(0.,0.,1.)),hash3(i+vec3(1.,0.,1.)),f.x),
+      mix(hash3(i+vec3(0.,1.,1.)),hash3(i+vec3(1.,1.,1.)),f.x),f.y),f.z);
+  }
+  float fbm(vec3 p){return .57*noise3(p)+.28*noise3(p*2.08+3.1)+.15*noise3(p*4.17-7.3);}
+  float sweep(float h,float t,float width){
+    return exp(-abs(h-t)*width)*smoothstep(0.,.07,t)*(1.-smoothstep(.93,1.,t));
   }
   vec3 heatColor(float t){
-    vec3 c=mix(vec3(.055,.014,.26),vec3(.69,.035,.61),smoothstep(0.,.42,t));
-    c=mix(c,vec3(1.,.21,.055),smoothstep(.35,.68,t));
-    c=mix(c,vec3(1.,.92,.20),smoothstep(.64,.94,t));
-    return mix(c,vec3(1.,.99,.89),smoothstep(.91,1.,t));
+    vec3 c=mix(vec3(.015,.008,.16),vec3(.18,.025,.78),smoothstep(.04,.32,t));
+    c=mix(c,vec3(.83,.025,.46),smoothstep(.23,.53,t));
+    c=mix(c,vec3(1.,.23,.035),smoothstep(.46,.72,t));
+    c=mix(c,vec3(1.,.91,.13),smoothstep(.66,.91,t));
+    return mix(c,vec3(1.,.99,.86),smoothstep(.91,1.,t));
   }
   void main(){
     vec3 n=normalize(vNormal); if(!gl_FrontFacing)n=-n;
     float key=max(0.,dot(n,normalize(vec3(-.55,.7,.9))));
     float fill=max(0.,dot(n,normalize(vec3(.95,.12,-.42))));
     float rim=pow(1.-clamp(dot(n,normalize(vEye)),0.,1.),2.3);
-    float v=field(vLocal);
     float shade=.25+.68*key+.15*fill;
-    vec3 c=vec3(.82,.74,.62)*(shade+.07*v)+vec3(.17,.13,.09)*rim;
-    vec3 uv=mix(vec3(.035,.025,.14),vec3(.41,.19,.95),shade)+vec3(.21,.98,.85)*smoothstep(.66,.87,v)*(.35+key*.55);
-    vec3 ir=mix(vec3(.08,.013,.028),vec3(.93,.21,.23),shade)+vec3(.24,.05,.1)*rim;
-    vec3 xrf=mix(vec3(.025,.12,.17),vec3(.09,.84,.72),shade)+vec3(.5,1.,.5)*smoothstep(.73,.9,v)*.38;
-    vec3 thermal=heatColor(v)*(.63+.36*shade);
+    vec3 p=vLocal;
+    float h=clamp((1.5-p.y)/3.,0.,1.);
+    float grain=fbm(p*7.5);
+    float macro=fbm(p*2.6+vec3(3.,1.,0.));
+    float textureMix=.65*macro+.35*grain;
+    vec3 c=vec3(.82,.74,.62)*(shade+.07*grain)+vec3(.17,.13,.09)*rim;
+
+    // UV: patchy fluorescence locked to the actual mesh, with a moving
+    // optical excitation front. The mask is procedural, not measured UV.
+    float ut=clamp((uPhase-.303)/.10,0.,1.);
+    float fluorescent=smoothstep(.48,.65,textureMix+.07*sin(p.y*8.+p.z*5.));
+    float speckle=smoothstep(.62,.83,noise3(p*36.));
+    float uvReveal=smoothstep(h-.09,h+.06,ut);
+    vec3 uv=mix(vec3(.018,.012,.09),vec3(.29,.075,.92),shade);
+    uv+=vec3(.025,.85,.66)*fluorescent*(.23+.77*uvReveal)*(.45+.55*key);
+    uv+=vec3(.27,.38,.96)*speckle*fluorescent*.28+vec3(.24,.08,.56)*rim;
+    uv+=vec3(.21,.56,1.)*sweep(h,ut,46.)*.75;
+
+    // IR: achromatic reflectance and fine synthetic contours. A magenta
+    // light curtain is editorial; it does not claim subsurface data.
+    float it=clamp((uPhase-.422)/.105,0.,1.);
+    float irField=clamp(.24+.63*shade+.22*(macro-.5),0.,1.);
+    float irEdge=1.-smoothstep(.035,.10,abs(fract(textureMix*9.)-.5));
+    vec3 ir=vec3(irField)*vec3(.94,.97,1.);
+    ir=mix(ir,vec3(.065,.04,.10),irEdge*.23*smoothstep(h-.10,h+.06,it));
+    ir+=vec3(.47,.055,.28)*rim*.6+vec3(.95,.16,.50)*sweep(h,it,55.)*.40;
+
+    // Spectroscopy: local surface locations selected from real mesh vertices.
+    // These are illustrative site markers, not chemical identification.
+    float xt=clamp((uPhase-.54)/.10,0.,1.);
+    vec3 xrf=mix(vec3(.018,.045,.065),vec3(.045,.35,.37),shade);
+    for(int i=0;i<4;i++){
+      float siteReveal=smoothstep(float(i)*.19,float(i)*.19+.23,xt);
+      float dist=length(p-uSites[i]);
+      float dotMask=1.-smoothstep(.027,.047,dist);
+      float ring=1.-smoothstep(.010,.026,abs(dist-(.105+.022*sin(xt*5.+float(i)))));
+      float halo=exp(-dist*dist*70.);
+      vec3 siteColor=mix(vec3(.055,.91,.72),vec3(.97,.84,.21),float(i)/3.);
+      xrf+=siteColor*siteReveal*(dotMask*.95+ring*.8+halo*.35);
+    }
+    xrf+=vec3(.08,.45,.39)*rim+sweep(h,xt,34.)*vec3(.08,.53,.44);
+
+    // Thermal: multi-scale, continuous synthetic field, false-color
+    // transfer function and antialiased isolines. No temperature numbers.
+    float tt=clamp((uPhase-.659)/.105,0.,1.);
+    float thermalField=clamp(.12+.54*macro+.23*grain+.18*sin(p.y*3.1-p.x*1.6)+.07*cos(p.z*5.3),0.,1.);
+    float level=thermalField*13.;
+    float edge=abs(fract(level)-.5);
+    float aa=max(fwidth(level),.015);
+    float contour=1.-smoothstep(.027,.027+aa,edge);
+    vec3 thermal=heatColor(thermalField)*(.72+.28*shade);
+    thermal=mix(thermal,vec3(1.,.91,.80),contour*.33*smoothstep(h-.08,h+.07,tt));
+    thermal+=vec3(1.,.43,.13)*sweep(h,tt,40.)*.33;
+
     c=mix(c,uv,uUV);c=mix(c,ir,uIR);c=mix(c,xrf,uXRF);c=mix(c,thermal,uHeat);
-    float h=clamp((1.5-vLocal.y)/3.,0.,1.);
     float beam=exp(-abs(h-uScan)*58.)*uBeam;
     c+=beam*vec3(.13,.74,.95);
     gl_FragColor=vec4(clamp(c,0.,1.),uAlpha);
     #include <colorspace_fragment>
   }
 `;
+
+function chooseSites(geo){
+  const pos=geo.getAttribute("position");
+  const targets=[[-.29,.70],[.29,.23],[-.16,-.25],[.38,-.88]];
+  return targets.map(([x,y])=>{
+    let best=Infinity,at=0;
+    for(let i=0;i<pos.count;i++){
+      // Prefer the outward-facing (+Z) surface, with a stable XY target.
+      const dx=pos.getX(i)-x,dy=pos.getY(i)-y;
+      const score=dx*dx+dy*dy-.07*pos.getZ(i);
+      if(score<best){best=score;at=i;}
+    }
+    return new Vector3().fromBufferAttribute(pos,at);
+  });
+}
 
 function sampleSurface(geo,count){
   const pos=geo.getAttribute("position"), tri=pos.count/3, a=new Vector3(),b=new Vector3(),c=new Vector3(),u=new Vector3(),v=new Vector3();
@@ -77,7 +155,7 @@ export function mountRestorationPointScene(canvas,{onReady}={}){
   scene.add(group);
   const controller=new AbortController();
   const mobile=()=>window.matchMedia("(max-width:767px)").matches;
-  const uniforms={uUV:{value:0},uIR:{value:0},uXRF:{value:0},uHeat:{value:0},uAlpha:{value:1},uScan:{value:0},uBeam:{value:0}};
+  const uniforms={uUV:{value:0},uIR:{value:0},uXRF:{value:0},uHeat:{value:0},uAlpha:{value:1},uScan:{value:0},uBeam:{value:0},uPhase:{value:0},uSites:{value:[new Vector3(),new Vector3(),new Vector3(),new Vector3()]}};
   const surfaceMat=new ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,side:DoubleSide,transparent:true,depthWrite:true});
   const wireMat=new MeshBasicMaterial({color:0x75eeff,wireframe:true,transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   const pointMat=new PointsMaterial({color:0x9feaff,size:mobile()?.012:.009,transparent:true,opacity:.9,depthWrite:false,sizeAttenuation:true});
@@ -99,7 +177,7 @@ export function mountRestorationPointScene(canvas,{onReady}={}){
     camera.position.set(0,.035,6.45*portraitFactor/clamp(state.zoom,.7,1.3));
     camera.updateProjectionMatrix();
     group.rotation.set(state.tilt,state.angle,0);
-    for(const [key,uniform] of [["uv","uUV"],["ir","uIR"],["xrf","uXRF"],["heat","uHeat"],["scan","uScan"],["beam","uBeam"]])uniforms[uniform].value=clamp(state[key],0,1);
+    for(const [key,uniform] of [["uv","uUV"],["ir","uIR"],["xrf","uXRF"],["heat","uHeat"],["scan","uScan"],["beam","uBeam"],["phase","uPhase"]])uniforms[uniform].value=clamp(state[key],0,1);
     tint.copy(baseTint).lerp(uvTint,state.uv).lerp(irTint,state.ir).lerp(xrfTint,state.xrf).lerp(heatTint,state.heat);
     wireMat.color.copy(tint);pointMat.color.copy(tint);
     const p=clamp(state.points,0,1),v=clamp(state.wire,0,1);
@@ -120,6 +198,7 @@ export function mountRestorationPointScene(canvas,{onReady}={}){
   }
   function loadArtec(buffer){
     geo=normalizeRestorationGeometry(new STLLoader().parse(buffer));
+    uniforms.uSites.value=chooseSites(geo);
     pointGeo=sampleSurface(geo,mobile()?42000:90000);
     mesh=new Mesh(geo,surfaceMat);wire=new Mesh(geo,wireMat);points=new Points(pointGeo,pointMat);
     wire.renderOrder=2;points.renderOrder=3;group.add(mesh,wire,points);kind="artec";
