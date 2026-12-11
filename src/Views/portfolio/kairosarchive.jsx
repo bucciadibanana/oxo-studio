@@ -24,14 +24,14 @@ const FEATURES = [
   {
     id: "01",
     title: "CATALOGAZIONE",
-    copy: "Strutture dati pensate per collezioni, fondi, biblioteche e patrimoni documentali complessi.",
+    copy: "Generazione e revisione di schede bibliografiche da frontespizi, volumi, registri ed elenchi, con metadati strutturati e controllo del catalogatore.",
     meta: "MARC 21 / UNIMARC / ISBD",
     accent: "#35d8ff",
   },
   {
     id: "02",
     title: "AI + OCR",
-    copy: "Acquisizione, riconoscimento e supporto alla metadatazione per ridurre il lavoro ripetitivo.",
+    copy: "Acquisizione digitale e lettura assistita di immagini, frontespizi, copertine ed etichette; estrazione e normalizzazione dei campi da verificare.",
     meta: "OCR / METADATA / AUTOMATION",
     accent: "#8b5cf6",
   },
@@ -45,14 +45,14 @@ const FEATURES = [
   {
     id: "04",
     title: "COLLEZIONI",
-    copy: "Gestione di immagini, documenti, record e relazioni tra oggetti culturali e descrizioni.",
+    copy: "Catalogazione di vinili e raccolte musicali con identificazione di artista, titolo, etichetta, numero di catalogo e formato, e confronto Discogs.",
     meta: "MEDIA / RECORDS / RELATIONS",
     accent: "#ff4fd8",
   },
   {
     id: "05",
     title: "INTEROPERABILITÀ",
-    copy: "Esportazione e integrazione con sistemi esistenti per evitare silos e duplicazioni.",
+    copy: "Confronto bibliografico SBN tramite Z39.50, revisione delle corrispondenze, gestione dei riscontri ed esportazione dei dati.",
     meta: "Z39.50 / EXCHANGE / API",
     accent: "#35d8ff",
   },
