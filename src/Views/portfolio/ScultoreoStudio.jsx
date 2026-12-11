@@ -36,12 +36,14 @@ function DiagnosticDashboard() {
     <div className="restoration-dashboard-grid" data-ui-frame>
       <div role="group" aria-label="Tecniche diagnostiche">{methods.map(([name],i)=><button type="button" key={name} aria-pressed={i===active} onClick={()=>setActive(i)}><span>0{i+1} / {name}</span><span aria-hidden="true">↗</span></button>)}</div>
       <div className="restoration-map-panel">
-        <svg viewBox="0 0 360 270" fill="none" aria-hidden="true">
-          <path d="M92 232V44H268V232Z M106 218V58H254V218Z M120 198Q120 100 180 75Q240 100 240 198Z M132 186Q180 140 228 186 M180 75V198" stroke="#91a8ba"/>
-          <path d="M20 24H340M20 246H340M35 10V260M325 10V260" stroke="#718496" strokeDasharray="3 7"/>
-          {methods.map(([name],n)=><g key={name}><circle cx={125+(n%3)*55} cy={105+Math.floor(n/3)*65} r={n===active?15:6} stroke={n===active?"#35d8ff":"#718496"} fill={n===active?"#35d8ff30":"#101922"}/><circle cx={125+(n%3)*55} cy={105+Math.floor(n/3)*65} r="2" fill="#35d8ff"/></g>)}
-        </svg>
-        <small>MAPPA DIMOSTRATIVA / ZONA 0{active+1}</small>
+        <div className="restoration-real-map">
+          <img src="/img/portfolio/ritratto-romano.webp" width="719" height="893" alt="Ritratto romano in marmo, Cleveland Museum of Art; esempio illustrativo di mappa delle zone." loading="lazy" />
+          {methods.map(([name],n)=>{
+            const [x,y]=[[47,31],[63,42],[38,50],[55,60],[31,68],[58,78]][n];
+            return <button type="button" key={name} aria-label={name+", zona dimostrativa "+(n+1)} aria-pressed={n===active} onClick={()=>setActive(n)} style={{left:x+"%",top:y+"%"}}>{n+1}</button>;
+          })}
+        </div>
+        <small>MAPPA ILLUSTRATIVA / ZONA 0{active+1}</small>
       </div>
       <div className="restoration-record" aria-live="polite">
         <h3>{method[0]}</h3>
@@ -60,7 +62,7 @@ export default function ScultoreoStudio() {
     </Section>
     <Section id="restauro-software" number="02" label="INTERFACCIA" lines={["IL TUO","FASCICOLO."]} description="Collegare ogni misura al bene, alla campagna diagnostica e alla zona esaminata.">
       <DiagnosticDashboard/>
-      <p className="restoration-note">Interfaccia illustrativa delle funzionalità proposte, non una piattaforma diagnostica operativa. I dati sono dimostrativi.</p>
+      <p className="restoration-note">Interfaccia illustrativa delle funzionalità proposte, non una piattaforma diagnostica operativa. Le zone sono fittizie, non misure eseguite sul ritratto. Immagine: Cleveland Museum of Art, Open Access.</p>
     </Section>
     <Section id="restauro-tecnologia" number="03" label="TECNOLOGIA" lines={["LEGGERE","LA MATERIA."]} description="Tecniche complementari per documentare il bene. Le condizioni di misura e i limiti interpretativi rimangono parte integrante del fascicolo.">
       <Rows items={methods.map(([name,,copy])=>[name,copy])}/>
