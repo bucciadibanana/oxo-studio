@@ -29,3 +29,5 @@ node_modules/
 
 # Generated, licensed model assets (prepared at build time)
 /public/models/artec-head.stl
+
+/public/models/artec-head-poster.png

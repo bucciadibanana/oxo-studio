@@ -85,6 +85,18 @@
     }
     </script>
     
+    <!-- Start the restoration assets only for a direct visit to Restauro. -->
+    <script>
+      if (/^\/portfolio\/(restauro|scultoreo)\/?$/.test(location.pathname)) {
+        const poster = document.createElement("link");
+        poster.rel = "preload"; poster.as = "image"; poster.href = "/models/artec-head-poster.png";
+        poster.fetchPriority = "high"; document.head.appendChild(poster);
+        if (matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 640px)").matches) {
+          const model = document.createElement("link");
+          model.rel = "preload"; model.as = "fetch"; model.crossOrigin = "anonymous"; model.href = "/models/artec-head.stl"; document.head.appendChild(model);
+        }
+      }
+    </script>
     <!-- === PRELOAD FONTS === -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

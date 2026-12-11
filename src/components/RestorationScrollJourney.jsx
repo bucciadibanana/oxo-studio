@@ -71,6 +71,11 @@ export default function RestorationScrollJourney({ title }) {
       // Keep optical parallax gentle even when the pointer moves abruptly.
       const pointerX = gsap.quickTo(pointer, "x", { duration: .42, ease: "power2.out", onUpdate: draw });
       const pointerY = gsap.quickTo(pointer, "y", { duration: .42, ease: "power2.out", onUpdate: draw });
+      // Start the model request while the renderer chunk is loading.
+      const preload = document.createElement("link");
+      preload.rel = "preload"; preload.as = "fetch"; preload.crossOrigin = "anonymous";
+      preload.href = "/models/artec-head.stl";
+      if (!document.querySelector('link[rel="preload"][href="/models/artec-head.stl"]')) document.head.appendChild(preload);
       import("./restorationPointScene.js").then(({ mountRestorationPointScene }) => {
         if (cancelled || !alive) return;
         try {
@@ -104,8 +109,9 @@ export default function RestorationScrollJourney({ title }) {
 
       const intro = gsap.timeline({ defaults: { ease: "power4.out" } });
       intro.fromTo(all(".rj-hero h1 [data-oxo-letter]"), { yPercent: -125, rotateX: 75, opacity: 0 }, { yPercent: 0, rotateX: 0, opacity: 1, duration: 1.12, stagger: { amount: .3 } }, 0)
-        .fromTo(hero.querySelectorAll("[data-rj-enter]"), { y: -25, opacity: 0 }, { y: 0, opacity: 1, duration: .8, stagger: .08 }, .25)
-        .fromTo(visual, { opacity: 0, scale: .93 }, { opacity: 1, scale: 1, duration: 1.25, ease: "power3.out" }, .06);
+        .fromTo(hero.querySelectorAll("[data-rj-enter]"), { y: -25, opacity: 0 }, { y: 0, opacity: 1, duration: .8, stagger: .08 }, .25);
+      // The sculpture is already present at scroll zero; animate the title only.
+      gsap.set(visual, { opacity: 1, scale: 1, xPercent: 0 });
 
       const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: {
         id: "oxo-restoration-artec-v3", trigger: root, pin: stage, start: "top top",
@@ -192,6 +198,7 @@ export default function RestorationScrollJourney({ title }) {
         cancelled = true;
         stage.removeEventListener("pointermove",move); stage.removeEventListener("pointerleave",leave);
         pointerX.tween.kill(); pointerY.tween.kill();
+        preload.remove();
         engine?.dispose();
         delete visual.dataset.ready; delete visual.dataset.model; delete root.dataset.journeyActive;
       };
@@ -211,8 +218,12 @@ export default function RestorationScrollJourney({ title }) {
       <div className="rj-scan-model" aria-hidden="true">
         <div className="rj-orbits"><i/><i/><i/></div>
         <div className="rj-fallback">
-          <img src={PORTRAIT} width="719" height="893" alt="Ritratto romano, fotografia di riferimento"/>
-          <span>FOTO DI RIFERIMENTO / MODELLO NON CARICATO</span>
+          <img src="/models/artec-head-poster.png" width="640" height="800" fetchPriority="high" loading="eager" alt="Anteprima renderizzata della stessa scultura Artec" onError={event => {
+            const img = event.currentTarget;
+            if (img.dataset.fallback) return;
+            img.dataset.fallback = "true"; img.alt = "Ritratto romano, fotografia di riferimento";
+            img.closest(".rj-scan-model").dataset.posterFallback = "true"; img.src = PORTRAIT;
+          }}/>
         </div>
         <canvas className="rj-model-canvas"/>
         <div className="rj-scan-overlay"><i/><span>ACQUISIZIONE / VISUALIZZAZIONE ILLUSTRATIVA</span></div>
@@ -220,6 +231,7 @@ export default function RestorationScrollJourney({ title }) {
         <div className="rj-model-id">
           <span className="rj-artec-id">HEAD SCULPTURE · ARTEC EVA LITE / CC BY 4.0</span>
           <span className="rj-david-id">DAVID · SCAN THE WORLD / CC BY-SA 4.0 · MODELLO DI RISERVA</span>
+          <span className="rj-poster-id">HEAD SCULPTURE · ARTEC EVA LITE / ANTEPRIMA DEL MODELLO</span>
           <span className="rj-fallback-id">FOTOGRAFIA DI RIFERIMENTO · CLEVELAND MUSEUM OF ART</span>
         </div>
       </div>

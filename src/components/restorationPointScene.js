@@ -4,6 +4,7 @@ import {
   Vector3, DoubleSide
 } from "three";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { normalizeRestorationGeometry } from "./restorationGeometry.js";
 
 const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
 const defaults = { angle:-.28, tilt:0, zoom:1, points:0, wire:0, scan:0, beam:0, uv:0, ir:0, xrf:0, heat:0 };
@@ -52,32 +53,6 @@ const fragment = /* glsl */ `
   }
 `;
 
-function normalizeGeometry(geo){
-  geo.computeBoundingBox();
-  const size=geo.boundingBox.getSize(new Vector3());
-  // Normalize the longest dimension into the vertical axis of the scene.
-  if(size.z>size.y&&size.z>size.x)geo.rotateX(-Math.PI/2);
-  else if(size.x>size.y&&size.x>size.z)geo.rotateZ(Math.PI/2);
-  // The Head sculpture STL is inverted after the up-axis conversion.
-  // Correct its roll once in geometry space, before sampling surface points.
-  // This keeps the solid, wireframe, point cloud and scan-height shader aligned.
-  geo.rotateZ(Math.PI);
-  geo.computeBoundingBox();
-  const box=geo.boundingBox, centre=box.getCenter(new Vector3());
-  const h=box.max.y-box.min.y;
-  if(!Number.isFinite(h)||h<=0)throw Error("Invalid STL height");
-  geo.translate(-centre.x,-centre.y,-centre.z);geo.scale(3/h,3/h,3/h);
-  if(!geo.getAttribute("normal"))geo.computeVertexNormals();
-  // Smooth the display normals without changing the triangle positions.
-  const p=geo.getAttribute("position"), n=geo.getAttribute("normal"), sums=new Map();
-  const key=i=>Math.round(p.getX(i)*10000)+","+Math.round(p.getY(i)*10000)+","+Math.round(p.getZ(i)*10000);
-  for(let i=0;i<p.count;i++){
-    const k=key(i),v=sums.get(k)||[0,0,0];
-    v[0]+=n.getX(i);v[1]+=n.getY(i);v[2]+=n.getZ(i);sums.set(k,v);
-  }
-  for(let i=0;i<p.count;i++){const v=sums.get(key(i)),l=Math.hypot(...v)||1;n.setXYZ(i,v[0]/l,v[1]/l,v[2]/l);}
-  n.needsUpdate=true;geo.computeBoundingSphere();return geo;
-}
 function sampleSurface(geo,count){
   const pos=geo.getAttribute("position"), tri=pos.count/3, a=new Vector3(),b=new Vector3(),c=new Vector3(),u=new Vector3(),v=new Vector3();
   const cumulative=new Float64Array(tri);let total=0;
@@ -106,7 +81,7 @@ export function mountRestorationPointScene(canvas,{onReady}={}){
   const surfaceMat=new ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,side:DoubleSide,transparent:true,depthWrite:true});
   const wireMat=new MeshBasicMaterial({color:0x75eeff,wireframe:true,transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   const pointMat=new PointsMaterial({color:0x9feaff,size:mobile()?.012:.009,transparent:true,opacity:.9,depthWrite:false,sizeAttenuation:true});
-  let mesh,wire,points,geo,pointGeo,kind="",dead=false,raf=0,state={...defaults};
+  let mesh,wire,points,geo,pointGeo,kind="",dead=false,raf=0,announced=false,state={...defaults};
   let visible=true;
   const vis=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)queue();else{cancelAnimationFrame(raf);raf=0;}});
   vis.observe(canvas);
@@ -140,9 +115,11 @@ export function mountRestorationPointScene(canvas,{onReady}={}){
       if(state.uv+state.ir+state.xrf+state.heat<.1&&p<.1)pointMat.color.set("#dfcdb4");
     }
     renderer.render(scene,camera);
+    // Do not remove the same-model poster until the first actual WebGL frame.
+    if(!announced){announced=true;onReady?.(kind);}
   }
   function loadArtec(buffer){
-    geo=normalizeGeometry(new STLLoader().parse(buffer));
+    geo=normalizeRestorationGeometry(new STLLoader().parse(buffer));
     pointGeo=sampleSurface(geo,mobile()?42000:90000);
     mesh=new Mesh(geo,surfaceMat);wire=new Mesh(geo,wireMat);points=new Points(pointGeo,pointMat);
     wire.renderOrder=2;points.renderOrder=3;group.add(mesh,wire,points);kind="artec";
@@ -159,7 +136,7 @@ export function mountRestorationPointScene(canvas,{onReady}={}){
   }
   (async()=>{
     try{
-      const response=await fetch("/models/artec-head.stl",{signal:controller.signal});
+      const response=await fetch("/models/artec-head.stl",{signal:controller.signal,credentials:"same-origin",mode:"cors"});
       if(!response.ok)throw Error("Artec scan unavailable");
       const buf=await response.arrayBuffer();
       if(dead)return;
@@ -173,7 +150,7 @@ export function mountRestorationPointScene(canvas,{onReady}={}){
       try{await loadDavid();}catch{return;}
     }
     if(dead)return;
-    onReady?.(kind);queue();
+    queue();
   })();
   return {update(next){state={...defaults,...next};queue();},dispose(){
     dead=true;controller.abort();vis.disconnect();resize.disconnect();cancelAnimationFrame(raf);

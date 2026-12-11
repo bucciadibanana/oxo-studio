@@ -246,3 +246,15 @@
   .rj-artec .rj-dossier-scene{display:grid}
   @media(max-width:767px){.rj-artec .rj-hero{left:18px;right:18px;top:15svh}}
 }
+
+/* Same-model opening: retain the rendered sculpture until WebGL has drawn. */
+.rj-artec .rj-fallback{display:grid;grid-template-rows:1fr;padding:0;gap:0;opacity:1;transition:opacity .16s ease;pointer-events:none}
+.rj-artec .rj-fallback img{mask-image:none;-webkit-mask-image:none;filter:drop-shadow(0 22px 40px #0005);object-position:center}
+.rj-artec .rj-scan-model[data-ready=true] .rj-fallback{display:grid;opacity:0;visibility:hidden;transition:opacity .16s ease,visibility 0s linear .16s}
+.rj-artec .rj-model-canvas{visibility:visible;opacity:0;transition:opacity .16s ease}
+.rj-artec .rj-scan-model[data-ready=true] .rj-model-canvas{opacity:1}
+.rj-artec .rj-model-id .rj-fallback-id{display:none}
+.rj-artec .rj-model-id .rj-poster-id{display:block}
+.rj-artec .rj-scan-model[data-poster-fallback=true] .rj-poster-id,.rj-artec .rj-scan-model[data-ready=true] .rj-poster-id{display:none}
+.rj-artec .rj-scan-model[data-poster-fallback=true]:not([data-ready=true]) .rj-fallback-id{display:block}
+.rj-artec .rj-scan-model{opacity:1}
