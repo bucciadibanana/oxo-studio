@@ -256,10 +256,7 @@ export default function RestorationScrollJourney({ title }) {
       <h2>Dal rilievo alla storia conservativa.</h2>
       <ol>{acts.map(act => <li key={act.id}><small>{act.id} / {act.name}</small><h3>{act.title.join(" ")}</h3><p>{act.text}</p><p className="rj-static-data">{act.data}</p></li>)}</ol>
     </div>
-    <aside className="rj-credits" aria-label="Fonti e limiti delle visualizzazioni">
-      <p>Visualizzazioni concettuali: la scansione animata, i colori UV e IR, le zone di misura e la mappa termica sono sintetici e non derivano da analisi del modello. Il fascicolo rappresenta un progetto software.</p>
-      <p><a href={ARTEC_SOURCE} target="_blank" rel="noreferrer">Head sculpture by Artec 3D</a>, modello di Patrick Thorn acquisito con Eva Lite · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · normalizzazione, campionamento e colori scenografici. <a href="https://commons.wikimedia.org/wiki/File:David_(Michelangelo).stl" target="_blank" rel="noreferrer">David / Scan the World</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> (nuvola di punti di riserva).</p>
-    </aside>
+  
   </section>;
 }
 RestorationScrollJourney.propTypes = { title: PropTypes.node.isRequired };
