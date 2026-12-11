@@ -233,7 +233,7 @@
 @media(prefers-reduced-motion:reduce),(max-height:639px){
   .rj-artec .rj-stage{height:auto;min-height:0;display:flex;flex-direction:column;gap:18px;padding:118px 5vw 90px}
   .rj-artec .rj-hero{position:relative;inset:auto;order:0}
-  .rj-artec .rj-hero-copy{max-width:100%}
+  .rj-artec .rj-hero-copy{max-width:60%}
   .rj-artec .rj-scan-model{position:relative;inset:auto;order:1;height:clamp(240px,48vw,480px)}
   .rj-artec .rj-acts,.rj-artec .rj-artifact,.rj-artec .rj-photo-slot,.rj-artec .rj-photo-detail,.rj-artec .rj-model-modes{display:none}
   .rj-artec .rj-static{position:relative;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;margin:0}
