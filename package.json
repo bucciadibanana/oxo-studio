@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "prebuild": "node scripts/prepare-david.mjs"
+    "prebuild": "node scripts/prepare-david.mjs && node scripts/prepare-artec.mjs"
   },
   "dependencies": {
     "@carousel-ui/react-spin-carousel-3d": "^1.0.18",

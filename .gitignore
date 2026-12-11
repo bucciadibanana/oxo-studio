@@ -26,3 +26,6 @@ dist-ssr
 node_modules/
 .vercel
 .env*
+
+# Generated, licensed model assets (prepared at build time)
+/public/models/artec-head.stl
