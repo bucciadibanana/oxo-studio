@@ -293,3 +293,86 @@
  .rj-artec .rj-spectral-scales{display:none}
  .rj-artec .rj-scan-model{position:relative;inset:auto}
 }
+
+/* RESTAURO: dedicated title and sculpture zones. The heading must never
+   cross into the model, including during the opening scroll transition. */
+.rj-artec .rj-hero h1 {
+  max-width:100%;
+  overflow:clip;
+  overflow-clip-margin:0.06em;
+}
+.rj-artec .rj-hero h1 .oxo-title-line {
+  display:block;
+  width:max-content;
+  max-width:100%;
+}
+@media (prefers-reduced-motion:no-preference) and (min-height:640px) and (min-width:768px) {
+  .rj-artec .rj-hero {
+    position:absolute;
+    left:5vw;
+    right:56%;
+    top:clamp(125px,20svh,200px);
+    width:auto;
+    min-width:0;
+    container-type:inline-size;
+  }
+  .rj-artec .rj-hero h1 {
+    font-size:clamp(2.1rem,5.8vw,8.5rem);
+    line-height:1;
+    letter-spacing:-.07em;
+  }
+  @supports (font-size:1cqi) {
+    .rj-artec .rj-hero h1 {
+      font-size:min(15cqi,8.5rem);
+    }
+  }
+  .rj-artec .rj-hero-copy {
+    max-width:100%;
+    margin-top:clamp(22px,4.2svh,54px);
+  }
+  .rj-artec .rj-scan-model {
+    position:absolute;
+    inset:14% 3.5vw 13% 48%;
+  }
+}
+@media (prefers-reduced-motion:no-preference) and (min-height:640px) and (max-width:767px) {
+  .rj-artec .rj-hero {
+    position:absolute;
+    top:max(102px,15svh);
+    left:18px;
+    right:18px;
+    min-width:0;
+    container-type:inline-size;
+  }
+  .rj-artec .rj-hero h1 {
+    font-size:clamp(2rem,12.5vw,5.5rem);
+    line-height:1;
+  }
+  @supports (font-size:1cqi) {
+    .rj-artec .rj-hero h1 {
+      font-size:min(15cqi,5.5rem);
+    }
+  }
+  .rj-artec .rj-hero-copy {
+    max-width:100%;
+    margin-top:12px;
+  }
+  .rj-artec .rj-scan-model {
+    position:absolute;
+    inset:47% 3% 15%;
+  }
+}
+@media (prefers-reduced-motion:reduce),(max-height:639px) {
+  .rj-artec .rj-hero {
+    position:relative;
+    inset:auto;
+    width:100%;
+  }
+  .rj-artec .rj-hero h1 {
+    font-size:clamp(2rem,11vw,10rem);
+  }
+  .rj-artec .rj-scan-model {
+    position:relative;
+    inset:auto;
+  }
+}
