@@ -1,7 +1,9 @@
 import { Vector3 } from "three";
 
+// Verified against rendered front/back and upright/inverted views.
+// Keep the sculpture upright; turn its rear-facing source by 180 degrees.
 export const ARTEC_ROLL = 0;
-export const ARTEC_YAW = 0;
+export const ARTEC_YAW = Math.PI;
 
 export function normalizeRestorationGeometry(geo, { roll = ARTEC_ROLL, yaw = ARTEC_YAW } = {}){
   geo.computeBoundingBox();

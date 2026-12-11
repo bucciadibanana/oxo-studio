@@ -69,19 +69,5 @@ try{
   await writeFile(new URL("artec-head-poster.png",dir),png(640,800,render(geometry,640,800)));
   console.log("Artec opening poster prepared from mesh, 640x800; raw axes:",size.toArray().map(n=>n.toFixed(2)).join(", "),"; roll:",ARTEC_ROLL,"yaw:",ARTEC_YAW);
   geometry.dispose();
-  // Preview-only geometry contact sheet: first row roll=0, second roll=PI.
-  // Columns rotate about Y at 0, PI/2, PI and 3PI/2.
-  const tw=100,th=125,sw=tw*4,sh=th*2,contact=new Uint8Array(sw*sh*4);
-  for(let row=0;row<2;row++){
-    const g=normalizeRestorationGeometry(raw.clone(),{roll:row*Math.PI,yaw:0});
-    for(let col=0;col<4;col++){
-      const tile=render(g,tw,th,col*Math.PI/2,0);
-      for(let y=0;y<th;y++)contact.set(tile.subarray(y*tw*4,(y+1)*tw*4),((row*th+y)*sw+col*tw)*4);
-    }
-    g.dispose();
-  }
   raw.dispose();
-  const data=png(sw,sh,contact).toString("base64");
-  const parts=data.match(/.{1,1400}/g)||[];
-  parts.forEach((s,i)=>console.log("OXO_ARTEC_QA "+i+"/"+parts.length+" "+s));
 }catch(e){console.warn("Artec poster unavailable:",e.message);}
