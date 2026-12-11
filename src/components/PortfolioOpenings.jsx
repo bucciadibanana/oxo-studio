@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { StudioProgress } from "./StudioHeroScene.jsx";
 import PortfolioDepthScene from "./PortfolioDepthScene.jsx";
 import CatalogScrollJourney from "./CatalogScrollJourney.jsx";
+import RestorationScrollJourney from "./RestorationScrollJourney.jsx";
 import "./portfolio-openings.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -306,29 +307,5 @@ export function LibraryOpening() {
 }
 
 export function RestorationOpening() {
-  const [mode, setMode] = useState(0);
-  const methods = ["UV", "IR", "XRF", "TERMOGRAFIA"];
-  return (
-    <PortfolioHero theme="restoration" title="Restauro." label="Kairos / Diagnostica e conservazione"
-      subtitle="Ogni analisi, una provenienza."
-      description="Un ambiente digitale progettato per collegare le evidenze diagnostiche all’opera, alle zone di misura e alla storia conservativa."
-      href="#restauro-software" linkLabel="Esplora la dashboard" thirdLink={{ href: "#restauro-tecnologia", label: "Diagnostica" }}>
-      <div className="restoration-stage" data-opening-pointer>
-        <div className="restoration-object" aria-hidden="true">
-          {[0,1,2,3].map(n => <div key={n} className="restoration-layer" style={{"--layer":n}}>
-            <svg viewBox="0 0 300 230" fill="none">
-              <path d="M56 202V28H244V202Z M66 192V38H234V192Z M82 176Q150 128 218 176M100 166V94Q150 40 200 94V166M150 68V174" stroke="currentColor"/>
-              <path d="M83 51H217M83 184H217M75 48V182M225 48V182" stroke="currentColor" strokeDasharray="2 6" opacity=".5"/>
-              {[0,1,2,3].map(i=><g key={i}><circle cx={105+i*30} cy={95+(i%2)*45} r={i===mode?11:4} stroke={i===mode?"#35d8ff":"currentColor"}/><path d={`M${100+i*30} ${95+(i%2)*45}h10`} stroke="currentColor"/></g>)}
-            </svg>
-          </div>)}
-          <div className="restoration-scan" style={{"--mode":mode}}/>
-        </div>
-        <div className="restoration-stage-label"><span>FASCICOLO / MODELLO DIMOSTRATIVO</span><span> ZONA 0{mode+1}</span></div>
-        <div className="restoration-controls" role="group" aria-label="Modalità diagnostica illustrativa">
-          {methods.map((method,i)=><button type="button" key={method} aria-pressed={mode===i} onClick={()=>setMode(i)}>{method}</button>)}
-        </div>
-      </div>
-    </PortfolioHero>
-  );
+  return <RestorationScrollJourney title={<TitleLetters text="Restauro." />} />;
 }

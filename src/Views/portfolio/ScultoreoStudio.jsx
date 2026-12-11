@@ -53,7 +53,7 @@ function DiagnosticDashboard() {
 
 export default function ScultoreoStudio() {
   return <main className="restoration-page">
-    <SeoMetaTags title="Restauro | Software per restauratori | OXO Studio" description="Software per la tracciabilità delle analisi non invasive, fascicoli conservativi, campagne diagnostiche e documentazione del restauro."/>
+    <SeoMetaTags title="Restauro | Software per restauratori | OXO Studio" description="Kairos per il restauro: progetto di fascicolo conservativo, rilievi 3D, documentazione UV e IR, XRF, Raman, FTIR, termografia e storia degli interventi."/>
     <RestorationOpening/>
     <Section id="restoration-destinatari" number="01" label="DESTINATARI" lines={["PER CHI","È PENSATO."]} description="Un ambiente digitale progettato per chi studia, conserva e documenta il patrimonio.">
       <Rows items={[["Restauratori","Documentazione degli interventi, stato conservativo e confronti nel tempo."],["Laboratori diagnostici","Provenienza delle misure, dati originali e relazioni specialistiche."],["Musei ed enti conservatori","Fascicoli dell’opera e collaborazione con i professionisti."],["Enti di tutela","Documentazione organizzata a supporto delle procedure di competenza."]]}/>
