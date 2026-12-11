@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { StudioProgress } from "./StudioHeroScene.jsx";
 import PortfolioDepthScene from "./PortfolioDepthScene.jsx";
+import CatalogScrollJourney from "./CatalogScrollJourney.jsx";
 import "./portfolio-openings.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -117,6 +118,13 @@ function useOpeningMotion() {
       }, 0.26);
 
       if (opening.closest(".museum-z-pinned") && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+      if (opening.closest(".catalog-journey__pin") && window.matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 600px)").matches) {
+        const finishIntro = event => {
+          if (event.detail > 0.02 && intro.progress() < 1) intro.progress(1).pause();
+        };
+        opening.addEventListener("portfolio:travel", finishIntro);
+        return () => opening.removeEventListener("portfolio:travel", finishIntro);
+      }
       const journey = gsap.timeline({
         defaults: { ease: "none" },
         onUpdate() {
@@ -254,6 +262,7 @@ export function CatalogOpening() {
   }
 
   return (
+    <CatalogScrollJourney>
     <PortfolioHero theme="catalog" title="Catalogazione." label="Kairos Archive / Metadati bibliografici"
       subtitle="Dal frontespizio alla scheda."
       description="Acquisisci i dati, confronta i riscontri bibliografici e organizza inventari e collocazioni."
@@ -290,6 +299,7 @@ export function CatalogOpening() {
         </div>
       </div>
     </PortfolioHero>
+    </CatalogScrollJourney>
   );
 }
 
