@@ -118,13 +118,6 @@ function useOpeningMotion() {
       }, 0.26);
 
       if (opening.closest(".museum-z-pinned") && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
-      if (opening.closest(".catalog-journey__pin") && window.matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 600px)").matches) {
-        const finishIntro = event => {
-          if (event.detail > 0.02 && intro.progress() < 1) intro.progress(1).pause();
-        };
-        opening.addEventListener("portfolio:travel", finishIntro);
-        return () => opening.removeEventListener("portfolio:travel", finishIntro);
-      }
       const journey = gsap.timeline({
         defaults: { ease: "none" },
         onUpdate() {
@@ -233,74 +226,8 @@ PortfolioHero.propTypes = {
   children: PropTypes.node.isRequired,
 };
 
-const catalogSteps = [
-  {
-    label: "Acquisizione",
-    title: "Dal frontespizio",
-    fields: [["Titolo", "I promessi sposi"], ["Autore", "Alessandro Manzoni"], ["Fonte", "Frontespizio"]],
-  },
-  {
-    label: "Riscontro",
-    title: "Confronto bibliografico",
-    fields: [["Catalogo", "SBN"], ["Protocollo", "Z39.50"], ["Controllo", "Autore, titolo ed edizione"]],
-  },
-  {
-    label: "Scheda",
-    title: "Record da revisionare",
-    fields: [["100", "Manzoni, Alessandro"], ["245", "I promessi sposi"], ["Stato", "Da verificare"]],
-  },
-];
-
 export function CatalogOpening() {
-  const [step, setStep] = useState(0);
-  const [scan, setScan] = useState(0);
-  const record = catalogSteps[step];
-
-  function repeatScan() {
-    setStep(0);
-    setScan((count) => count + 1);
-  }
-
-  return (
-    <CatalogScrollJourney>
-    <PortfolioHero theme="catalog" title="Catalogazione." label="Kairos Archive / Metadati bibliografici"
-      subtitle="Dal frontespizio alla scheda."
-      description="Acquisisci i dati, confronta i riscontri bibliografici e organizza inventari e collocazioni."
-      href="#kairos-pannello" linkLabel="Esplora la dashboard" thirdLink={{ href: "#catalog-tecnologia", label: "Tecnologia" }}>
-      <div className="catalog-lab" data-catalog-step={step}>
-        <div className="catalog-stage">
-          <ArchitectureScene theme="catalog" mode={step / 2} replay={scan} />
-          <button type="button" className="catalog-rescan" onClick={repeatScan}>
-            <span aria-hidden="true">↻</span> Ripeti scansione
-          </button>
-        </div>
-        <div className="catalog-record">
-          <div className="catalog-record-header">Esempio di catalogazione</div>
-          <div className="catalog-record-content" role="status" aria-atomic="true">
-            <div key={step}>
-              <h2>{record.title}</h2>
-              <dl>
-                {record.fields.map(([label, value]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
-        </div>
-        <div className="catalog-record-controls" role="group" aria-label="Fasi della catalogazione">
-          {catalogSteps.map(({ label }, index) => (
-            <button type="button" key={label} aria-pressed={step === index} onClick={() => setStep(index)}>
-              <span aria-hidden="true">0{index + 1}</span> {label}
-            </button>
-          ))}
-        </div>
-      </div>
-    </PortfolioHero>
-    </CatalogScrollJourney>
-  );
+  return <CatalogScrollJourney title={<TitleLetters text="Catalogazione." />} />;
 }
 
 function ArchitectureScene({ theme, mode = 0, replay = 0 }) {
