@@ -183,14 +183,14 @@ void main(){
  float t=clamp((uProgress-aDelay)/.77,0.0,1.0);
  float e=t*t*(3.0-2.0*t);
  vec3 from=(uBrain*vec4(position,1.0)).xyz;
- float angle=aSeed*6.2831853+e*1.85;
- float r=(.32+.52*aSeed)*sin(e*3.14159265);
+ float angle=aSeed*6.2831853+e*.72;
+ float r=(.18+.26*aSeed)*sin(e*3.14159265);
  vec3 to=vec3(.24*cos(angle),uMouthY-2.4-.8*aSeed,.24*sin(angle));
  vec3 p=mix(from,to,e);
  p.x+=r*cos(angle);p.z+=r*sin(angle);
  vec4 mv=viewMatrix*vec4(p,1.0);
  gl_Position=projectionMatrix*mv;
- gl_PointSize=clamp((1.3+2.2*aSeed)*uPixel*6.0/max(1.0,-mv.z),1.0,5.0);
+ gl_PointSize=clamp((.9+1.4*aSeed)*uPixel*6.0/max(1.0,-mv.z),.85,3.4);
  vAlpha=smoothstep(.0,.11,uProgress)*(1.0-smoothstep(.77,1.0,uProgress))*(.20+.48*sin(3.14159265*t));
  vColor=mix(vec3(.32,.54,.67),vec3(.78,.82,.84),aSeed);
 }
@@ -207,7 +207,7 @@ void main(){
 `;
 export function createNeuralTransfer(parent,source){
  const src=source.geometry.getAttribute("position"),rng=seeded(86571);
- const count=Math.min(960,src.count),positions=[],delays=[],seeds=[];
+ const count=Math.min(620,src.count),positions=[],delays=[],seeds=[];
  for(let i=0;i<count;i++){
    const j=Math.floor(i*src.count/count);
    positions.push(src.getX(j),src.getY(j),src.getZ(j));delays.push(rng()*.23);seeds.push(rng());
