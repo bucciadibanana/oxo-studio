@@ -597,35 +597,7 @@ projectRows.forEach((row, index) => {
   );
 });
 
-/*
- * STACK LANES
- */
-const lanes = gsap.utils.toArray(
-  stack.querySelectorAll("[data-stack-lane]")
-);
-
-
-lanes.forEach((lane, index) => {
-  gsap.fromTo(
-    lane,
-    {
-      xPercent: index % 2 === 0 ? -12 : 12,
-      opacity: 0,
-    },
-    {
-      xPercent: 0,
-      opacity: 1,
-      duration: 0.78,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: lane,
-        start: "top 86%",
-        toggleActions: "play none none reverse",
-      },
-    }
-  );
-});
-
+// Stack text is driven by the continuous brain/tunnel journey.
 
       /*
        * FINAL
@@ -1650,12 +1622,7 @@ lanes.forEach((lane, index) => {
           ref={securityRef}
           className="matteo-cinema-security relative bg-[#05090e]"
         >
-          <MatteoSecurityJourney />
-        </section>
-
-        {/* =====================================================
-            STACK / INFRASTRUCTURE LANES
-        ====================================================== */}
+          <MatteoSecurityJourney>
         <section
           ref={stackRef}
           id="matteo-technical-infrastructure"
@@ -1663,7 +1630,7 @@ lanes.forEach((lane, index) => {
         >
           <div className="matteo-grid pointer-events-none absolute inset-0 opacity-42" />
 
-          <div className="relative z-10 mb-14 border-b border-white/14 pb-9">
+          <div data-stack-header className="relative z-10 mb-14 border-b border-white/14 pb-9">
             <p data-stack-intro className="avant-legato-font mb-4 text-[10px] uppercase tracking-[.36em] text-emerald-300 md:text-xs">
               04 / TECHNICAL INFRASTRUCTURE
             </p>
@@ -1712,7 +1679,7 @@ lanes.forEach((lane, index) => {
               </div>
               <div className="matteo-stack-marquee">{SECURITY_POINTS.map(point=><span key={point} className="matteo-pill">{point}</span>)}</div>
             </article>
-            <div className="matteo-stack-lane border-b border-white/14">
+            <div data-stack-lane className="matteo-stack-lane border-b border-white/14">
               <div>
                 <p className="avant-legato-font text-[8px] uppercase tracking-[.30em] text-cyan-300 md:text-[10px]">
                   05 / METHOD
@@ -1741,6 +1708,8 @@ lanes.forEach((lane, index) => {
             </div>
           </div>
           <p className="matteo-security-license">Visualizzazione illustrativa. Modello anatomico MRI: <a href="https://commons.wikimedia.org/wiki/File:3DPX-003765_3DModel_of_Brain_Nevit_Dilmen.stl" target="_blank" rel="noreferrer">Nevit Dilmen</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a> · <a href="/models/nevit-brain.stl" download>STL originale</a>. <a href="/models/brain-license.md" target="_blank" rel="noreferrer">Attribuzione e modifiche</a>.</p>
+        </section>
+          </MatteoSecurityJourney>
         </section>
 
         {/* =====================================================

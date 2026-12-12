@@ -1,33 +1,42 @@
-/* Matteo only — full-window anatomical model and a real vertical transition. */
-.msz-brain-only{position:relative;width:100%;isolation:isolate;overflow-anchor:none;background:#05090e;--msz-black:0}
-.msz-brain-only .msz-stage{position:relative;width:100%;height:100svh;min-width:0;isolation:isolate;overflow:hidden;background:#080f18}
+/* OXO / Brain and continuous shader descent. The text is real page content,
+   scrolling over a single pinned canvas rather than duplicated in the scene. */
+.msz-brain-only{position:relative;width:100%;isolation:isolate;overflow-anchor:none;background:#05090e;--msz-black:0;--msz-text-shade:0;--msz-fallback-alpha:1}
+.msz-brain-only .msz-stage{position:relative;width:100%;height:100svh;min-width:0;isolation:isolate;overflow:hidden;background:#080f18;z-index:1}
 .msz-brain-only .msz-visual{position:absolute;inset:0;isolation:isolate;background:radial-gradient(ellipse at 50% 45%,#152938,#080f18 70%)}
 .msz-brain-only .msz-visual canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .42s ease}
 .msz-brain-only[data-ready=true] canvas{opacity:1}
-.msz-brain-only .msz-fallback{position:absolute;inset:14% 20%;display:grid;place-items:center;color:#8dcce6;transition:opacity .3s ease}
+.msz-brain-only .msz-fallback{position:absolute;inset:14% 20%;display:grid;place-items:center;color:#8dcce6;opacity:var(--msz-fallback-alpha);transition:opacity .25s ease}
 .msz-brain-only .msz-fallback svg{width:100%;height:100%;max-height:620px;filter:drop-shadow(0 0 20px #479ccf35)}
 .msz-brain-only[data-ready=true] .msz-fallback{opacity:0}
 .msz-brain-only .msz-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 55%,#05090e30 100%)}
+.msz-brain-only .msz-reading-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#05090ed9 0%,#05090e80 37%,#05090e17 66%,#05090e48 100%);opacity:var(--msz-text-shade)}
 .msz-brain-only .msz-blackout{position:absolute;inset:0;z-index:2;pointer-events:none;background:#05090e;opacity:var(--msz-black)}
 .msz-brain-only .msz-access-skip{position:absolute;top:16%;left:5vw;z-index:5;transform:translateY(-200vh);padding:10px 18px;background:#0e1a25;color:#eff8ff;border:1px solid #a6d9eb;text-decoration:none}
 .msz-brain-only .msz-access-skip:focus-visible{transform:none;outline:2px solid #b8efff}
+.msz-brain-only .msz-reading-track{position:relative;z-index:3}
+.msz-brain-only[data-active=true] .msz-reading-track{padding-top:84svh;pointer-events:none}
+.msz-brain-only[data-active=true] .msz-reading-track>section{pointer-events:auto}
 .matteo-aww .matteo-cinema-security{padding:0!important;border:0!important;background:#05090e!important}
 .matteo-aww .matteo-cinema-stack{position:relative;background:linear-gradient(180deg,#05090e 0%,#0b111b 24%,#0e111e 100%)!important;border-top:0!important;padding-top:clamp(54px,9svh,125px)!important;scroll-margin-top:84px}
-.matteo-aww .matteo-stack-title-line{display:block;overflow:hidden;padding:.08em 0;margin:-.08em 0}
+.matteo-aww .matteo-stack-title-line{display:block;overflow:hidden;padding:.08em 0;margin:-.08em 0;perspective:700px}
 .matteo-aww .matteo-stack-title-line>span{display:block}
-/* The next real section overlaps only the tail of the pinned tunnel.
-   Its header is revealed by the same scroll timeline. No duplicate headings. */
-.matteo-aww .matteo-brain-motion + .matteo-cinema-stack{margin-top:-76svh;z-index:12;background:linear-gradient(180deg,#05090e00 0px,#05090ed9 27svh,#05090e 65svh,#0b111b 95svh,#0e111e 100%)!important;padding-top:clamp(50px,10svh,118px)!important}
-.matteo-aww .matteo-brain-motion + .matteo-cinema-stack>.matteo-grid{mask-image:linear-gradient(180deg,transparent 0,black 70svh)}
-.matteo-aww .matteo-brain-motion + .matteo-cinema-stack .matteo-stack-lane{position:relative}
+.matteo-aww .msz-brain-only[data-active=true] .matteo-cinema-stack{background:transparent!important;overflow:visible!important;padding-top:clamp(54px,10svh,118px)!important;padding-bottom:clamp(45px,9svh,100px)!important}
+.matteo-aww .msz-brain-only[data-active=true] .matteo-cinema-stack>.matteo-grid{display:none}
+.matteo-aww .msz-brain-only[data-active=true] [data-stack-header]{min-height:45svh;display:flex;flex-direction:column;justify-content:center;text-shadow:0 2px 24px #020508a6;border-bottom:1px solid #b4cde22d}
+.matteo-aww .msz-brain-only[data-active=true] .matteo-stack-lane{min-height:36svh;align-items:center;padding:clamp(24px,6svh,70px) 0;border-color:#c3d6e33d}
+.matteo-aww .msz-brain-only[data-active=true] .matteo-stack-lane h3,.matteo-aww .msz-brain-only[data-active=true] .matteo-stack-lane p{text-shadow:0 2px 18px #020508}
+.matteo-aww .msz-brain-only[data-active=true] .matteo-pill{background:#071019b0;color:#e3edf3;border-color:#b4c8db40;letter-spacing:.11em;font-size:clamp(9px,.74vw,12px);padding:10px 12px}
 .matteo-aww .matteo-security-license{color:#a7bac7;font-size:11px;line-height:1.6;margin-top:30px}
 .matteo-aww .matteo-security-license a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:899px){
  .msz-brain-only .msz-fallback{inset:19% 10%}
- .matteo-aww .matteo-brain-motion + .matteo-cinema-stack{margin-top:-72svh;padding-top:clamp(54px,11svh,100px)!important}
+ .msz-brain-only .msz-reading-shade{background:linear-gradient(90deg,#05090edb,#05090e8c 70%,#05090e52)}
+ .msz-brain-only[data-active=true] .msz-reading-track{padding-top:80svh}
+ .matteo-aww .msz-brain-only[data-active=true] [data-stack-header]{min-height:38svh}
+ .matteo-aww .msz-brain-only[data-active=true] .matteo-stack-lane{min-height:33svh;padding:30px 0}
+ .matteo-aww .msz-brain-only[data-active=true] .matteo-pill{font-size:9px;padding:8px 10px}
 }
 @media(prefers-reduced-motion:reduce),(max-height:479px){
  .msz-brain-only .msz-stage{height:clamp(280px,54vw,570px)}
  .msz-brain-only .msz-fallback{inset:7% 15%}
- .matteo-aww .matteo-cinema-stack{margin-top:0!important}
 }

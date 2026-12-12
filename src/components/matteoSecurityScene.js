@@ -1,4 +1,5 @@
 import * as T from "three";
+import { createMatteoShaderTunnel, shaftCenter, SHAFT_LENGTH } from "./matteoShaderTunnel.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -227,22 +228,6 @@ function buildPalette(accent){
    paper:material(0xc5c6bd,.02,.78),ink:material(0x303e46,.08,.56)
  };
 }
-function shaft(parent,m){
- const g=new T.Group();parent.add(g);
- const inner=material(0x161f2a,.76,.32,{side:T.BackSide});
- mesh(g,new T.CylinderGeometry(2.10,2.10,36,96,1,true),inner,0,-19.9,0);
- const ribs=[],strips=[];
- for(let i=0;i<22;i++){
-   const y=-2.38-i*1.55;
-   trim(g,2.06,.057,m.silver,0,y,0,Math.PI/2);
-   if(i%3===0)trim(g,2.015,.026,m.dim,0,y-.18,0,Math.PI/2);
-   for(let j=0;j<8;j++){const a=j*TAU/8;const x=Math.cos(a)*2.02,z=Math.sin(a)*2.02;ribs.push([x,y-.77,z,0,-a,0,.11,1.36,.14]);if(j%2===0)strips.push([x*.978,y-.77,z*.978,0,-a,0,.045,.94,.032]);}
- }
- instance(g,new RoundedBoxGeometry(1,1,1,2,.065),m.dark,ribs);
- instance(g,new T.BoxGeometry(1,1,1),m.light,strips);
- mesh(g,new T.CircleGeometry(2.10,64),material(0x020407,0,.95),0,-37.8,0,-Math.PI/2);
- return g;
-}
 export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onModel}={}){
  let mri=null;try{mri=await loadMRI();}catch(e){console.warn("OXO MRI model fallback:",e.message);}onModel?.(mri?"mri":"procedural");
  const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:"high-performance"});
@@ -268,7 +253,7 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
  const tubeGroup=new T.Group();world.add(tubeGroup);
  lathe(tubeGroup,[[2.08,-2.23],[4.92,-2.23],[5.02,-2.13],[5.02,-1.99],[4.92,-1.91],[2.25,-1.91],[2.08,-2.02],[2.08,-2.23]],m.steel);
  trim(tubeGroup,2.20,.043,m.dim,0,-1.96,0,Math.PI/2);
- shaft(tubeGroup,m);
+ const tunnel=createMatteoShaderTunnel(tubeGroup);
  tubeGroup.visible=false;
  let p=0,cursor={x:0,y:0},raf=0,visible=false,disposed=false,ready=false,lastFrame=0,time=0,contextLost=false;
  const bg=new T.Color(),entryBg=new T.Color("#080f18"),exitBg=new T.Color("#05090e"),target=v(0,0,0);
@@ -292,11 +277,22 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    let cy=lerp(.60,1.05,orbit)+cursor.y*.16*pointerStrength;
    let cz=lerp(8.7,8.1,orbit);
    cx=lerp(cx,0,approach);cy=lerp(cy,3.25,approach);cz=lerp(cz,.15,approach);
-   cy=lerp(cy,-35.25,drop);cz=lerp(cz,0,drop);
-   target.set(0,lerp(.22,cy-7,approach),lerp(0,-.12,approach));
+   const travel=drop*(SHAFT_LENGTH-4.0);
+   const inner=shaftCenter(travel),ahead=shaftCenter(Math.min(SHAFT_LENGTH,travel+6.6));
+   // Move down the actual centreline after clearing the opening. The initial
+   // offset is five units above the opening and diminishes during the entry.
+   const enter=soft(drop/.16);
+   if(approach>.999){
+     cx=lerp(0,inner.x,enter);cz=lerp(.15,inner.z,enter);
+     cy=inner.y+5.24*(1-enter);
+     target.copy(ahead);
+   }else{
+     target.set(0,lerp(.22,cy-7,approach),lerp(0,-.12,approach));
+   }
+   tunnel.update(time,travel);
    camera.up.set(0,Math.cos(approach*Math.PI/2),-Math.sin(approach*Math.PI/2));
    camera.position.set(cx,cy,cz);camera.aspect=aspect;
-   camera.fov=lerp(compact?44:38,61,approach)-6*drop;camera.updateProjectionMatrix();camera.lookAt(target);
+   camera.fov=lerp(compact?44:38,65,approach)-5*drop;camera.updateProjectionMatrix();camera.lookAt(target);camera.rotateZ(Math.sin(drop*Math.PI)*.085);
    bg.copy(entryBg).lerp(exitBg,soft((progress-.33)/.67));scene.background.copy(bg);scene.fog.color.copy(bg);scene.fog.density=.018+.023*approach;
    key.position.set(cx-3.1,cy+4.0,cz+1.6);key.target.position.copy(target);
    rim.position.set(3.0,2.4,-3.6);rim.target.position.set(0,0,0);rim.color.set("#85cfe7");

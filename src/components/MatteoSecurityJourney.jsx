@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "./matteo-security-journey.css";
 gsap.registerPlugin(ScrollTrigger);
 const motionQuery="(prefers-reduced-motion: no-preference) and (min-height: 480px)";
+const unit=x=>Math.max(0,Math.min(1,x));
 function FallbackModel(){
   const folds=["M160 75C120 51 84 80 93 118S63 151 81 181 65 235 99 251 130 285 160 261","M151 99C118 83 105 120 123 143S89 181 112 209 110 247 150 245","M146 124Q98 142 139 175T142 222","M200 75C240 51 276 80 267 118S297 151 279 181 295 235 261 251 230 285 200 261","M209 99C242 83 255 120 237 143S271 181 248 209 250 247 210 245","M214 124Q262 142 221 175T218 222"];
   return <svg viewBox="0 0 360 400" fill="none" aria-hidden="true">
@@ -18,64 +19,86 @@ function FallbackModel(){
 
 
 
-export default function MatteoSecurityJourney(){
+
+export default function MatteoSecurityJourney({children}){
  const ref=useRef(null);
  useLayoutEffect(()=>{
    const root=ref.current,stage=root.querySelector(".msz-stage"),canvas=root.querySelector("canvas");
-   const security=root.closest(".matteo-cinema-security"),next=security?.nextElementSibling;
-   const heading=next?.querySelectorAll("[data-stack-heading]");
-   const label=next?.querySelector("[data-stack-intro]");
+   const stack=root.querySelector("#matteo-technical-infrastructure");
+   const header=stack?.querySelector("[data-stack-header]");
+   const heading=stack?.querySelectorAll("[data-stack-heading]");
+   const label=stack?.querySelector("[data-stack-intro]");
    const mm=gsap.matchMedia();let closed=false;
    mm.add(motionQuery,()=>{
-     let dead=false,engine,current=0;
-     const state={progress:0},cursor={x:0,y:0};
+     let dead=false,engine,current=0,st;
+     const state={fraction:0},cursor={x:0,y:0};
      const update=()=>{
-       current=state.progress;
-       root.style.setProperty("--msz-black",String(Math.max(0,Math.min(1,(current-.88)/.12))));
+       const vh=stage.offsetHeight||window.innerHeight;
+       const distance=state.fraction*Math.max(1,(st?.end||vh)-(st?.start||0));
+       const startDescent=vh*.66,firstDepth=vh*1.12;
+       const total=Math.max(firstDepth+1,(st?.end||vh)-(st?.start||0));
+       // Match the camera to the actual position of the original scrolling
+       // DOM. The descent is already inside the tube when the heading arrives.
+       if(distance<=startDescent)current=.55*unit(distance/startDescent);
+       else if(distance<firstDepth)current=.55+.20*unit((distance-startDescent)/(firstDepth-startDescent));
+       else current=.75+.25*unit((distance-firstDepth)/(total-firstDepth));
+       root.style.setProperty("--msz-text-shade",String(unit((current-.56)/.15)));
+       root.style.setProperty("--msz-black",String(unit((state.fraction-.92)/.08)));
+       root.style.setProperty("--msz-fallback-alpha",String(1-unit((current-.22)/.30)));
        engine?.update(current,cursor);
      };
-     root.dataset.active="true";security?.classList.add("matteo-brain-motion");
+     root.dataset.active="true";
      import("./matteoSecurityScene.js").then(async ({mountMatteoSecurityScene})=>{
        if(dead||closed)return;
        try{
          const mounted=await mountMatteoSecurityScene(canvas,{onReady:()=>{if(!dead)root.dataset.ready="true";},onUnavailable:()=>{if(!dead)delete root.dataset.ready;}});
          if(dead||closed){mounted.dispose();return;}engine=mounted;engine.update(current,cursor);
-       }catch{/* The drawing and subsequent real text remain available. */}
+       }catch{/* Original content remains in the reading track. */}
      }).catch(()=>{});
      const tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{
-       trigger:root,pin:stage,start:"top top",end:()=>"+="+Math.round(stage.offsetHeight*(window.innerWidth<900?2.45:2.8)),
-       scrub:.92,anticipatePin:1,invalidateOnRefresh:true,refreshPriority:2
+       trigger:root,pin:stage,pinSpacing:false,start:"top top",end:"bottom bottom",
+       scrub:.75,anticipatePin:1,invalidateOnRefresh:true,refreshPriority:2
      }});
-     tl.to(state,{progress:1,duration:1,onUpdate:update},0);
-     // Animate the original DOM heading from the next section. It enters
-     // naturally during the final 0.76 viewport of the pinned camera descent.
-     if(heading?.length)tl.fromTo(heading,{yPercent:-105,opacity:0},{yPercent:0,opacity:1,duration:.19,stagger:.045,ease:"power2.out"},.755);
-     if(label)tl.fromTo(label,{y:-12,opacity:0},{y:0,opacity:1,duration:.15,ease:"power2.out"},.745);
+     st=tl.scrollTrigger;
+     tl.to(state,{fraction:1,duration:1,onUpdate:update},0);
+     if(header){
+       const reveal=gsap.timeline({scrollTrigger:{trigger:header,start:"top 98%",end:"top 35%",scrub:.55,invalidateOnRefresh:true}});
+       if(label)reveal.fromTo(label,{y:-16,opacity:0},{y:0,opacity:1,duration:.32},0);
+       if(heading?.length)reveal.fromTo(heading,{yPercent:-110,opacity:0,rotateX:55,transformOrigin:"top center",transformPerspective:650},{yPercent:0,opacity:1,rotateX:0,duration:.75,stagger:.10,ease:"power3.out"},.03);
+     }
+     stack?.querySelectorAll("[data-stack-lane]").forEach(lane=>{
+       const words=lane.querySelectorAll("h3,p"),items=lane.querySelectorAll(".matteo-pill");
+       const text=gsap.timeline({scrollTrigger:{trigger:lane,start:"top 96%",end:"top 36%",scrub:.5,invalidateOnRefresh:true}});
+       if(words.length)text.fromTo(words,{y:-32,opacity:0,rotateX:24,transformPerspective:600,transformOrigin:"top center"},{y:0,opacity:1,rotateX:0,duration:.64,stagger:.07,ease:"power2.out"},0);
+       if(items.length)text.fromTo(items,{y:-18,opacity:0,scale:.96},{y:0,opacity:1,scale:1,duration:.56,stagger:{amount:.28},ease:"power2.out"},.15);
+     });
      const px=gsap.quickTo(cursor,"x",{duration:.6,ease:"power2.out",onUpdate:update});
      const py=gsap.quickTo(cursor,"y",{duration:.6,ease:"power2.out",onUpdate:update});
-     const move=e=>{if(e.pointerType==="touch")return;const b=stage.getBoundingClientRect();px((e.clientX-b.left)/Math.max(1,b.width)-.5);py((e.clientY-b.top)/Math.max(1,b.height)-.5);};
+     const move=e=>{if(e.pointerType==="touch")return;const b=stage.getBoundingClientRect();px(unit((e.clientX-b.left)/Math.max(1,b.width))-.5);py(unit((e.clientY-b.top)/Math.max(1,b.height))-.5);};
      const leave=()=>{px(0);py(0);};
-     if(matchMedia("(hover:hover) and (pointer:fine)").matches){stage.addEventListener("pointermove",move,{passive:true});stage.addEventListener("pointerleave",leave);}
-     const frame=requestAnimationFrame(()=>{ScrollTrigger.sort();ScrollTrigger.refresh();});
+     if(matchMedia("(hover:hover) and (pointer:fine)").matches){root.addEventListener("pointermove",move,{passive:true});root.addEventListener("pointerleave",leave);}
+     const frame=requestAnimationFrame(()=>{ScrollTrigger.sort();ScrollTrigger.refresh();update();});
      return()=>{
        dead=true;cancelAnimationFrame(frame);engine?.dispose();
-       stage.removeEventListener("pointermove",move);stage.removeEventListener("pointerleave",leave);
+       root.removeEventListener("pointermove",move);root.removeEventListener("pointerleave",leave);
        px.tween.kill();py.tween.kill();
-       delete root.dataset.ready;delete root.dataset.active;root.style.removeProperty("--msz-black");
-       security?.classList.remove("matteo-brain-motion");
+       delete root.dataset.ready;delete root.dataset.active;
+       ["--msz-text-shade","--msz-black","--msz-fallback-alpha"].forEach(k=>root.style.removeProperty(k));
      };
    },root);
    return()=>{closed=true;mm.revert();};
  },[]);
- return <div ref={ref} className="msz-journey msz-brain-only" role="region" aria-label="Cervello 3D e transizione verso l'infrastruttura tecnica">
+ return <div ref={ref} className="msz-journey msz-brain-only" role="region" aria-label="Cervello 3D, tunnel e infrastruttura tecnica">
    <div className="msz-stage">
      <div className="msz-visual" aria-hidden="true">
        <div className="msz-fallback"><FallbackModel/></div>
        <canvas/>
        <div className="msz-vignette"/>
      </div>
+     <div className="msz-reading-shade" aria-hidden="true"/>
      <div className="msz-blackout" aria-hidden="true"/>
      <a className="msz-access-skip" href="#matteo-technical-infrastructure">Vai all'infrastruttura tecnica</a>
    </div>
+   <div className="msz-reading-track">{children}</div>
  </div>;
 }
