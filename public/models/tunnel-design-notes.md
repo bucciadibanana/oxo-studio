@@ -23,3 +23,7 @@ The solid prismatic shell has been replaced by 80 continuous spatial ribbons (12
 ## Physical neural interior revision
 
 The open fibre vortex is replaced by a single organic folded 3D cavity. The 160×416 sampled shell uses a seamless procedural bump texture, restrained mineral/ceramic PBR materials, curvature-dependent vertex colours, sparse round surface fibres and real moving point lights. The camera travels the shell centreline and tracks its bends. On the brain, the three editorial shots use actual camera trucking and orbit with a stable world-space model. The MRI geometry is unchanged; the material uses fine grain and a noise-based progressive dissolve, with lower-intensity artistic scan overlays. No additional third-party assets or shaders. The title and stack reading track are unchanged.
+
+## Aperture revision
+
+The solid organic cavity is replaced by six opening sculptural petals and three massive swept metal wings, with three offset translucent optical fins. Each strip has two indexed skins and closed edges, varying cross-section, thickness, nonperiodic scale changes and matching edge inlays. PBR materials, original shader optical detail, and two moving point lights are used. The camera follows the common centreline with a small lateral drift and wider focal length in the open galleries. The existing brain, editorial beats and GSAP stack reading track are preserved. No imported shader, external artwork or static image.

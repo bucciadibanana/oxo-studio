@@ -136,3 +136,19 @@
  .msz-brain-only .msz-story-label{letter-spacing:.12em;margin-bottom:12px}
  .msz-brain-only .msz-story-progress{margin-top:15px}
 }
+
+/* Aperture: preserve the existing stack typography, with an editorial
+   contrast veil that leaves the central and outer 3D architecture visible. */
+.msz-brain-only .msz-reading-shade{
+ background:linear-gradient(90deg,rgba(5,9,14,.87) 0%,rgba(5,9,14,.69) 26%,rgba(5,9,14,.16) 52%,rgba(5,9,14,.13) 70%,rgba(5,9,14,.54) 100%);
+}
+.matteo-aww .msz-brain-only[data-active=true] [data-stack-header]{
+ text-shadow:0 2px 24px #020508,0 0 40px #02050866;
+}
+.matteo-aww .msz-brain-only[data-active=true] .matteo-stack-lane h3,
+.matteo-aww .msz-brain-only[data-active=true] .matteo-stack-lane p{
+ text-shadow:0 2px 16px #020508,0 0 24px #020508ab;
+}
+@media(max-width:899px){
+ .msz-brain-only .msz-reading-shade{background:linear-gradient(90deg,#05090edb,#05090e9c 68%,#05090e4d)}
+}
