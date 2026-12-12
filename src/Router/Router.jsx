@@ -25,6 +25,9 @@ import Game from "../Views/portfolio/game";
 import Matte from "../Views/team/matteo";
 import Gab from "../Views/team/gab";
 import Luca from "../Views/team/luca";
+import Andrea from "../Views/team/andrea";
+import Francesco from "../Views/team/francesco";
+import Elena from "../Views/team/elena";
 
 
 /**
@@ -274,6 +277,9 @@ export default function Router() {
 <Route path="/portfolio/scultoreo" element={<LegacyArte />} />
 <Route path="/portfolio/musei" element={<MuseiPatrimonio />} />
 <Route path="/portfolio/web" element={<Navigate to="/portfolio/archeologia" replace />} />
+<Route path="/team/elena" element={<Elena />} />
+<Route path="/team/francesco" element={<Francesco />} />
+<Route path="/team/andrea" element={<Andrea />} />
 </Routes>
   );
 }
