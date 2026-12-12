@@ -138,14 +138,14 @@ function brainRig(parent,texture,mri){
  const rig=new T.Group();parent.add(rig);
  const brain=new T.Group();rig.add(brain);
  const rng=random(91481),points=[],colors=[],nodes=[],connections=[],paths=[];
- const colorA=new T.Color("#61dafa"),colorB=new T.Color("#b98bff");
+ const colorA=new T.Color("#85bdce"),colorB=new T.Color("#a8b8ce");
  if(mri){
    const mat=new T.MeshPhysicalMaterial({vertexColors:true,color:0xffffff,emissive:0x0b4162,emissiveIntensity:.42,metalness:.18,roughness:.36,clearcoat:.65,clearcoatRoughness:.32,transparent:true,opacity:.73,depthWrite:true,side:T.DoubleSide});
    const mesh=new T.Mesh(mri,mat);mesh.renderOrder=2;brain.add(mesh);
-   const sampled=sampledSurface(mri,7200,rng);
+   const sampled=sampledSurface(mri,22000,rng);
    for(let i=0;i<sampled.length;i++){
      const p=sampled[i];points.push(...p.toArray());const c=colorA.clone().lerp(colorB,clamp(.5+p.x*.45,0,1)).multiplyScalar(.85+.3*rng());colors.push(c.r,c.g,c.b);
-     if(i%36===0)nodes.push({p:p.clone(),side:p.x<0?-1:1});
+     if(i%110===0)nodes.push({p:p.clone(),side:p.x<0?-1:1});
    }
  }else{
  for(const side of [-1,1]){
@@ -174,7 +174,7 @@ function brainRig(parent,texture,mri){
  // A few conceptual inter-hemispheric links, not a medical model.
  for(let i=0;i<12;i++){const a=nodes[i*4].p,b=nodes[92+i*3]?.p||nodes[nodes.length-1].p;connections.push(...a.toArray(),...b.toArray());paths.push([a,b]);}
  const cloudG=new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(points,3)).setAttribute("color",new T.Float32BufferAttribute(colors,3));
- const cloud=new T.Points(cloudG,new T.PointsMaterial({vertexColors:true,size:.029,map:texture,transparent:true,opacity:.92,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));cloud.renderOrder=5;brain.add(cloud);
+ const cloud=new T.Points(cloudG,new T.PointsMaterial({vertexColors:true,size:.017,map:texture,transparent:true,opacity:.92,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));cloud.renderOrder=5;brain.add(cloud);
  const links=new T.LineSegments(new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(connections,3)),new T.LineBasicMaterial({color:0x9be5ff,transparent:true,opacity:.27,depthWrite:false,blending:T.AdditiveBlending}));links.renderOrder=4;brain.add(links);
  const nodeG=new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(nodes.flatMap(x=>x.p.toArray()),3));
  const dots=new T.Points(nodeG,new T.PointsMaterial({color:0xa9d9ff,map:texture,size:.080,transparent:true,opacity:.78,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));dots.renderOrder=6;brain.add(dots);
@@ -242,11 +242,11 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
  const camera=new T.PerspectiveCamera(40,1,.075,160);
  let composer=null,bloom=null,renderPass=null,outputPass=null,postDisabled=false;
  const releasePost=()=>{bloom?.dispose();renderPass?.dispose?.();outputPass?.dispose?.();composer?.dispose();composer=null;bloom=null;renderPass=null;outputPass=null;};
- const postProcess=()=>{if(composer||postDisabled)return;try{composer=new EffectComposer(renderer);renderPass=new RenderPass(scene,camera);bloom=new UnrealBloomPass(new T.Vector2(1,1),.34,.48,.92);outputPass=new OutputPass();composer.addPass(renderPass);composer.addPass(bloom);composer.addPass(outputPass);}catch(e){postDisabled=true;releasePost();}};
+ const postProcess=()=>{if(composer||postDisabled)return;try{composer=new EffectComposer(renderer);renderPass=new RenderPass(scene,camera);bloom=new UnrealBloomPass(new T.Vector2(1,1),.15,.42,1.02);outputPass=new OutputPass();composer.addPass(renderPass);composer.addPass(bloom);composer.addPass(outputPass);}catch(e){postDisabled=true;releasePost();}};
  const hemi=new T.HemisphereLight(0xa6c9eb,0x14162c,.45);scene.add(hemi);
  const key=new T.DirectionalLight(0xd6e8ff,2.45),rim=new T.DirectionalLight(0x548dd8,2.5),fill=new T.PointLight(0xb8dbfc,8,16,2);
- const violet=new T.PointLight(0x8c65c7,11,12,2);violet.position.set(3.2,.25,-2.3);scene.add(violet);
- const under=new T.PointLight(0x43caff,12,9,2);under.position.set(.1,-2.7,.3);scene.add(under);
+ const violet=new T.PointLight(0x98b5ce,8,12,2);violet.position.set(3.2,.25,-2.3);scene.add(violet);
+ const under=new T.PointLight(0x91cfff,9,9,2);under.position.set(.1,-2.7,.3);scene.add(under);
  const aheadLight=new T.PointLight(0x9fcad9,0,22,2);
  scene.add(key,key.target,rim,rim.target,fill,aheadLight);
  const texture=haloTexture(),neural=brainRig(scene,texture,mri);
@@ -272,7 +272,7 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
  const tunnel=createMatteoShaderTunnel(tubeGroup);
  tubeGroup.visible=false;
  let p=0,intro=0,cursor={x:0,y:0},raf=0,visible=false,disposed=false,ready=false,lastFrame=0,time=0,contextLost=false;
- const bg=new T.Color(),entryBg=new T.Color("#081522"),exitBg=new T.Color("#05090e"),target=v(0,0,0);
+ const bg=new T.Color(),entryBg=new T.Color("#080c14"),exitBg=new T.Color("#05090e"),target=v(0,0,0);
  let renderW=0,renderH=0,renderDpr=0;
  const schedule=()=>{if(!disposed&&!contextLost&&visible&&!document.hidden&&!raf)raf=requestAnimationFrame(draw);};
  function draw(now){
@@ -305,14 +305,14 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    // One object in world space. A restrained orbital dolly and camera truck
    // create the alternating compositions; the model no longer slides from
    // one side of the screen to the other or shrinks at each title.
-   const angle=lerp(.82,-.57,orbit)+shotA*.66-shotB*.62+shotC*.45+cursor.x*.25*pointerStrength;
+   const angle=lerp(.42,-.33,orbit)+shotA*.38-shotB*.46+shotC*.31+cursor.x*.16*pointerStrength;
    const narrow=compact?0:clamp(1.45/aspect-1,0,.72);
-   const radius=8.50+introRemainder*3.0+framing*(.46+narrow*2.0)-shotB*.46;
-   let cx=Math.sin(angle)*radius,cz=Math.cos(angle)*radius,cy=.62+shotA*.34+shotB*2.12+shotC*.82+introRemainder*.90+cursor.y*.65*pointerStrength;
+   const radius=8.65+introRemainder*2.65+framing*(.50+narrow*1.7)-shotB*.30;
+   let cx=Math.sin(angle)*radius,cz=Math.cos(angle)*radius,cy=.62+shotA*.28+shotB*1.25+shotC*.62+introRemainder*.68+cursor.y*.35*pointerStrength;
    // Move close to the anatomical folds before turning over the throat.
    const macro=Math.sin(Math.PI*clamp((progress-.22)/.17,0,1))**2;
    const tip=soft((progress-.28)/.27);
-   cx+=macro*.75;cz-=macro*3.0;cy+=macro*.72;
+   cx+=macro*.36;cz-=macro*1.65;cy+=macro*.55;
    cx=lerp(cx,0,tip);cy=lerp(cy,3.25,tip);cz=lerp(cz,.15,tip);
    const travel=lerp(-5.24,SHAFT_LENGTH-9,drop);
    const chamber=soft((travel-101)/18);
@@ -354,12 +354,13 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    key.intensity=2.45*(.08+.92*soft((intro-.20)/.72))*(1-underground*.93);
    rim.position.set(3.4,1.6,-4.2);rim.target.position.set(0,.15,0);rim.color.set("#78b9ff");rim.intensity=2.5*(.45+.55*opening)*(1-underground*.94);
    fill.position.set(cx+.65,cy+.65,cz-.15);fill.intensity=lerp(4.5,24,underground);fill.color.set("#bcd9ee");
-   violet.intensity=(13+5*shotB)*opening*(1-underground);under.intensity=(16+5*shotC)*opening*(1-underground);
+   violet.intensity=(6+3*shotB)*opening*(1-underground);under.intensity=(8+4*shotC)*opening*(1-underground);
    const lightAt=shaftCenter(Math.min(SHAFT_LENGTH-1,travel+7.5));aheadLight.position.copy(lightAt);aheadLight.intensity=28*underground*(.90+.10*Math.sin(time*.40));
    cortexUniforms.time.value=time;cortexUniforms.energy.value=opening*(.82+.34*shotA+.46*shotC);
    cortexUniforms.scan.value=scanY;cortexUniforms.mode.value=digital;
-   const shaftReveal=soft((progress-.255)/.235);
-   tubeGroup.visible=shaftReveal>.002;tubeGroup.position.y=-.24*(1-shaftReveal);
+   // The same stationary shaft is already visible through the room opening.
+   const shaftReveal=soft((progress-.035)/.155)*soft((intro-.36)/.64);
+   tubeGroup.visible=shaftReveal>.002;tubeGroup.position.y=0;
    tunnel.update(time,Math.max(0,travel),shaftReveal,dpr);
    const departure=1-soft((progress-.285)/.235);
    neural.rig.visible=departure>.008;
@@ -376,11 +377,11 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
      cortexUniforms.dissolve.value=Math.max(1-shell,1-departure);
      brainMaterials.forEach((opacity,material)=>{
        const surface=brainSurfaceMaterials.has(material);
-       const alpha=surface?(mri?Math.min(1,shell*1.5)*(1-.31*digital):shell*departure*(1-.31*digital)):network*departure*(.14+.86*digital);
+       const alpha=surface?(mri?Math.min(1,shell*1.5)*(1-.43*digital):shell*departure*(1-.43*digital)):network*departure*(.20+.80*digital);
        material.opacity=opacity*alpha;if(surface)material.depthWrite=alpha>.70;
      });
      spectrum.update(time,scanY,digital,spread,network*departure*(.13+.87*Math.max(digital,spread)),dpr);
-     neural.glowSprite.material.opacity=.014*opening*departure;
+     neural.glowSprite.material.opacity=.006*opening*departure;
      introCloud.update(intro,dpr);
      const pos=neural.pulseAttr.array,paths=neural.paths;
      if(paths.length)for(let i=0;i<neural.pulseAttr.count;i++){const [a,b]=paths[(i*7+Math.floor(time*.24))%paths.length];const q=(time*(.17+(i%5)*.042)+i*.137)%1;pos[i*3]=lerp(a.x,b.x,q);pos[i*3+1]=lerp(a.y,b.y,q);pos[i*3+2]=lerp(a.z,b.z,q);}

@@ -167,3 +167,14 @@
 @media(max-width:899px){
  .msz-brain-only .msz-reading-shade{background:linear-gradient(90deg,#080c14e0,#080c149e 65%,#080c1452)}
 }
+
+/* One palette across the architectural entrance and the data gallery.
+   The editorial chapters keep the original OXO type and top-down motion. */
+.msz-brain-only .msz-stage{background:#080c14}
+.msz-brain-only .msz-visual{background:radial-gradient(ellipse at 50% 44%,#252d43,#080c14 80%)}
+.msz-brain-only .msz-vignette{background:radial-gradient(ellipse at 50% 47%,transparent 53%,#080c142e 80%,#080c1452 100%)}
+.msz-brain-only .msz-story-label{color:#b4c5df;letter-spacing:.14em}
+.msz-brain-only .msz-story-label:before{background:#91cfff;box-shadow:none}
+.msz-brain-only .msz-story-progress i[data-current=true]{background:#a5baff;box-shadow:none}
+.msz-brain-only .msz-brain-story h3{color:#f0f3f5;text-shadow:0 2px 24px #080c14}
+.msz-brain-only .msz-story-copy{color:#c0d2df;text-shadow:0 1px 15px #080c14}

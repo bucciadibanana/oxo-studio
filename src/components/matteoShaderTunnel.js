@@ -25,7 +25,7 @@ function architecture(mobile){
  const rand=seeded(8261);
  // The entrance echoes the original Museum portico. Two open archways are
  // followed by the regular bays, all in the same dark architectural palette.
- for(const z of [1.5,-2.5,-6.5]){
+ for(const z of [-.65,-2.5,-6.5]){
    for(const side of [-1,1]){
      frame(side*3.1,-.05,z,.60,6.15,.85);
      frame(side*3.1,-3.04,z,.94,.33,1.04);
@@ -181,32 +181,128 @@ function dataCore(parent,materials,mobile){
  halo.rotation.x=-Math.PI/2;halo.position.y=-2.80;g.add(halo);
  return {update(time,travel,opacity){const reveal=smooth((travel-99)/23)*opacity;g.visible=reveal>.001;mat.opacity=reveal*.90;halo.material.opacity=reveal*.58;cloudGroup.rotation.y=time*.095;}};
 }
-export function createMatteoShaderTunnel(parent){
- const group=new T.Group();parent.add(group);
- const gallery=new T.Group();gallery.position.y=ENTRY_Y;gallery.rotation.x=-Math.PI/2;group.add(gallery);
- const mobile=typeof window!=="undefined"&&window.innerWidth<900;
- const data=architecture(mobile),cube=new T.BoxGeometry(1,1,1);
- // Exact base/edge palette of libraryJourneyScene and museumJourneyScene.
+
+// The observatory and gallery share the same architectural modules and
+// coordinate system. The first gallery frame meets this deck at y=-2.215.
+function entranceArchitecture(){
+ const frames=[],walls=[],racks=[],lamps=[],accents=[],arches=[];
+ const add=(arr,x,y,z,w,h,d,color)=>arr.push({x,y,z,w,h,d,color});
+ const frame=(...args)=>add(frames,...args);
+ const wall=(...args)=>add(walls,...args);
+ const lamp=(...args)=>add(lamps,...args);
+ const accent=(...args)=>add(accents,...args);
+ const deckY=-2.33,outer=15,openingX=3.35,openingZ=3.45;
+ // Four structural slabs leave a genuine unobstructed shaft opening.
+ for(const side of [-1,1]){
+   wall(side*(outer+openingX)/2,deckY,0,outer-openingX,.22,outer*2);
+   wall(0,deckY,side*(outer+openingZ)/2,openingX*2,.22,outer-openingZ);
+   frame(side*3.39,-2.23,0,.12,.045,7.02);
+   frame(0,-2.23,side*3.49,6.90,.045,.12);
+   lamp(side*3.47,-2.195,0,.026,.016,7.05);
+   lamp(0,-2.195,side*3.57,6.96,.016,.026);
+ }
+ // Floor joints stop at the square opening. No plane covers the tunnel.
+ for(let i=-8;i<=8;i++){
+   const x=i*1.72;
+   if(Math.abs(x)<openingX+.04){
+     for(const side of [-1,1])accent(x,-2.215,side*(outer+openingZ)/2,.016,.012,outer-openingZ,0x7197aa);
+   }else accent(x,-2.215,0,.016,.012,29.9,0x7197aa);
+   const z=i*1.72;
+   if(Math.abs(z)<openingZ+.04){
+     for(const side of [-1,1])accent(side*(outer+openingX)/2,-2.213,z,outer-openingX,.012,.016,0x7197aa);
+   }else accent(0,-2.213,z,29.9,.012,.016,0x7197aa);
+ }
+ // Open-front exhibition chamber, using the museum gallery's recessed
+ // wall bays, columns and understated horizontal lighting.
+ wall(0,2.25,-13.65,29.6,9.0,.22);
+ wall(0,6.78,0,29.6,.18,27.5);
+ for(const side of [-1,1]){
+   wall(side*14.75,2.25,0,.20,9.0,27.5);
+   for(const z of [-11.6,-7.2,-2.8,1.6,6.0,10.4]){
+     frame(side*14.0,2.20,z,.53,8.85,.64);
+     frame(side*14.0,-1.92,z,.97,.55,1.13);
+     frame(side*14.0,6.34,z,1.04,.36,1.20);
+     lamp(side*13.70,5.92,z-1.6,.035,.035,3.15);
+   }
+   for(const x of [3.7,7.9,12.1]){
+     frame(side*x,2.22,-13.18,.56,8.92,.68);
+     frame(side*x,-1.96,-13.18,.94,.46,1.04);
+     frame(side*x,6.37,-13.18,1.01,.36,1.08);
+   }
+   lamp(side*13.57,5.9,0,.042,.042,26.5);
+   frame(side*13.75,6.15,0,.17,.22,26.8);
+ }
+ for(const x of [-10.2,-5.7,0,5.7,10.2]){
+   frame(x,6.47,0,.32,.38,26.7);
+   lamp(x,6.235,0,.038,.038,26.2);
+ }
+ // Thin vault profiles like the library and museum halls, placed beyond
+ // the foreground subject and camera rather than surrounding it with HUDs.
+ for(const z of [-12.5,-8.2,-3.9,5.1,9.4]){
+   for(const r of [6.25,6.48])for(let i=0;i<64;i++){
+     const a=Math.PI*i/64,b=Math.PI*(i+1)/64;
+     arches.push(Math.cos(a)*r,-.08+Math.sin(a)*r,z,Math.cos(b)*r,-.08+Math.sin(b)*r,z);
+   }
+ }
+ // Recessed display cabinets for actual 3D technical objects.
+ const niches=[];
+ for(const side of [-1,1])for(let i=0;i<3;i++){
+   const x=side*(5.2+i*3.0),z=-12.92;
+   frame(x,-1.12,z,2.35,.17,.75);
+   frame(x,1.5,z,2.35,.14,.75);
+   frame(x,.18,z-0.47,2.33,2.65,.14);
+   for(const s of [-1,1])frame(x+s*1.19,.18,z,.12,2.65,.68);
+   lamp(x,1.40,z+.24,1.95,.035,.035);
+   niches.push({x,y:-.39,z:z+.25,kind:(side<0?0:3)+i});
+ }
+ return {frames,walls,racks,lamps,accents,arches,niches};
+}
+function galleryMaterials(){
  const basic=(color,opacity=1,extra={})=>new T.MeshBasicMaterial({color,opacity:0,transparent:true,depthWrite:false,userData:{baseOpacity:opacity},...extra});
  const line=(color,opacity)=>new T.LineBasicMaterial({color,opacity:0,transparent:true,depthWrite:false,userData:{baseOpacity:opacity}});
- const materials={
+ return {
    wall:basic(0x0b141c),frame:basic(0x142029),rack:basic(0xffffff),
    lamp:basic(0x91cfff,.82),accent:basic(0xffffff,.72),
    edge:line(0x7197aa,.52),equipmentEdge:line(0x62899e,.33),vault:line(0x7197aa,.58)
  };
- // Batch every architectural category, rather than issuing a draw call
- // for every cabinet and column. The original pages use this same approach.
- batch(gallery,cube,data.walls,materials.wall,materials.edge);
- batch(gallery,cube,data.frames,materials.frame,materials.edge);
- batch(gallery,cube,data.racks,materials.rack,materials.equipmentEdge);
- batch(gallery,cube,data.lamps,materials.lamp,null);
- batch(gallery,cube,data.accents,materials.accent,null);
+}
+function setGalleryOpacity(materials,reveal){
+ for(const mat of Object.values(materials)){
+   mat.opacity=mat.userData.baseOpacity*reveal;
+   if(mat.isMeshBasicMaterial)mat.depthWrite=reveal>.93;
+ }
+}
+function buildGallery(parent,data,materials){
+ const cube=new T.BoxGeometry(1,1,1);
+ batch(parent,cube,data.walls,materials.wall,materials.edge);
+ batch(parent,cube,data.frames,materials.frame,materials.edge);
+ batch(parent,cube,data.racks,materials.rack,materials.equipmentEdge);
+ batch(parent,cube,data.lamps,materials.lamp,null);
+ batch(parent,cube,data.accents,materials.accent,null);
  const arches=new T.BufferGeometry();arches.setAttribute("position",new T.Float32BufferAttribute(data.arches,3));
- gallery.add(new T.LineSegments(arches,materials.vault));
+ parent.add(new T.LineSegments(arches,materials.vault));
+}
+export function createGalleryEntrance(parent){
+ const group=new T.Group();parent.add(group);
+ const data=entranceArchitecture(),materials=galleryMaterials();
+ buildGallery(group,data,materials);
+ group.visible=false;
+ return {group,niches:data.niches,update(alpha){
+   const reveal=unit(alpha);group.visible=reveal>.002;
+   setGalleryOpacity(materials,reveal);
+ }};
+}
+
+export function createMatteoShaderTunnel(parent){
+ const group=new T.Group();parent.add(group);
+ const gallery=new T.Group();gallery.position.y=ENTRY_Y;gallery.rotation.x=-Math.PI/2;group.add(gallery);
+ const mobile=typeof window!=="undefined"&&window.innerWidth<900;
+ const data=architecture(mobile),materials=galleryMaterials();
+ buildGallery(gallery,data,materials);
  const core=dataCore(gallery,materials,mobile);
  return {group,update(time,travel,open=1){
    const reveal=smooth(open);
-   for(const mat of Object.values(materials)){mat.opacity=mat.userData.baseOpacity*reveal;if(mat.isMeshBasicMaterial)mat.depthWrite=reveal>.93;}
+   setGalleryOpacity(materials,reveal);
    core.update(time,travel,reveal);
  }};
 }
