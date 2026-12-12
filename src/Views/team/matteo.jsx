@@ -603,9 +603,7 @@ projectRows.forEach((row, index) => {
 const lanes = gsap.utils.toArray(
   stack.querySelectorAll("[data-stack-lane]")
 );
-if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  gsap.fromTo(stack.querySelectorAll("[data-stack-heading]"), { yPercent: -112, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.02, stagger: .11, ease: "power4.out", scrollTrigger: { trigger: stack, start: "top 94%", toggleActions: "play none none reverse" } });
-}
+
 
 lanes.forEach((lane, index) => {
   gsap.fromTo(
@@ -1650,28 +1648,9 @@ lanes.forEach((lane, index) => {
         ====================================================== */}
         <section
           ref={securityRef}
-          className="matteo-cinema-security relative border-y border-white/12 bg-[#050506] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[14vh]"
+          className="matteo-cinema-security relative bg-[#05090e]"
         >
-          <div className="matteo-grid pointer-events-none absolute inset-0 opacity-44" />
-
-          <div className="relative z-10 mb-14 border-b border-white/14 pb-9">
-            <p className="avant-legato-font mb-4 text-[10px] uppercase tracking-[.36em] text-fuchsia-400 md:text-xs">
-              03 / SECURITY SURFACE
-            </p>
-
-            <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
-              TRUST
-              <br />
-              THE SYSTEM.
-            </h2>
-
-            <p className="avant-legato-font mt-8 max-w-[880px] text-xl leading-snug text-gray-300 md:text-3xl">
-              La sicurezza non è uno strato aggiunto alla fine. È una rete di
-              controlli distribuiti dentro l’architettura.
-            </p>
-          </div>
-
-          <MatteoSecurityJourney controls={SECURITY_POINTS} />
+          <MatteoSecurityJourney />
         </section>
 
         {/* =====================================================
@@ -1685,7 +1664,7 @@ lanes.forEach((lane, index) => {
           <div className="matteo-grid pointer-events-none absolute inset-0 opacity-42" />
 
           <div className="relative z-10 mb-14 border-b border-white/14 pb-9">
-            <p className="avant-legato-font mb-4 text-[10px] uppercase tracking-[.36em] text-emerald-300 md:text-xs">
+            <p data-stack-intro className="avant-legato-font mb-4 text-[10px] uppercase tracking-[.36em] text-emerald-300 md:text-xs">
               04 / TECHNICAL INFRASTRUCTURE
             </p>
 
@@ -1725,6 +1704,14 @@ lanes.forEach((lane, index) => {
               </article>
             ))}
 
+            <article data-stack-lane className="matteo-stack-lane">
+              <div>
+                <p className="avant-legato-font text-[8px] uppercase tracking-[.30em] text-cyan-300 md:text-[10px]">SECURITY / DEFENSE IN DEPTH</p>
+                <h3 className="avant-legato-font mt-4 text-3xl uppercase leading-[.82] tracking-[-.05em] md:text-5xl">TRUST THE SYSTEM.</h3>
+                <p className="avant-legato-font mt-4 text-sm leading-relaxed text-white/65">La sicurezza è una rete di controlli distribuiti dentro l’architettura.</p>
+              </div>
+              <div className="matteo-stack-marquee">{SECURITY_POINTS.map(point=><span key={point} className="matteo-pill">{point}</span>)}</div>
+            </article>
             <div className="matteo-stack-lane border-b border-white/14">
               <div>
                 <p className="avant-legato-font text-[8px] uppercase tracking-[.30em] text-cyan-300 md:text-[10px]">
@@ -1753,6 +1740,7 @@ lanes.forEach((lane, index) => {
               </div>
             </div>
           </div>
+          <p className="matteo-security-license">Visualizzazione illustrativa. Modello anatomico MRI: <a href="https://commons.wikimedia.org/wiki/File:3DPX-003765_3DModel_of_Brain_Nevit_Dilmen.stl" target="_blank" rel="noreferrer">Nevit Dilmen</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a> · <a href="/models/nevit-brain.stl" download>STL originale</a>. <a href="/models/brain-license.md" target="_blank" rel="noreferrer">Attribuzione e modifiche</a>.</p>
         </section>
 
         {/* =====================================================

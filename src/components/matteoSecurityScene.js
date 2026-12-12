@@ -196,17 +196,8 @@ function brainRig(parent,texture,mri){
  return {rig,brain,cloud,orbit,rings,layerNodes,layerLinks,finalShield,pulses,pulseAttr,paths,glowSprite,plinth};
 }
 
-// OXO / SECURITY — industrial design, studio lighting and a continuous dolly.
-// All parts below are actual beveled meshes; the MRI surface retains its source license.
-const SHOTS=[
- {x:1.55,y:1.30,d:8.9,tx:-.20,ty:.05,fov:39,bg:"#0a121b",scale:1.5},
- {x:-2.7,y:1.45,d:8.5,tx:-.45,ty:.0,fov:42,bg:"#121923",scale:1.0},
- {x:2.2,y:3.05,d:7.8,tx:-.30,ty:.05,fov:40,bg:"#0c2020",scale:1.0},
- {x:2.5,y:2.9,d:8.2,tx:-.4,ty:.03,fov:39,bg:"#1c1725",scale:1.0},
- {x:-3.15,y:1.45,d:9.6,tx:-.35,ty:.12,fov:42,bg:"#0e1a2a",scale:1.0},
- {x:1.1,y:1.55,d:9.3,tx:-.18,ty:.14,fov:40,bg:"#09141d",scale:1.6}
-];
-const END=5,TRAVEL=.82,soft=x=>{x=clamp(x,0,1);return x*x*(3-2*x);},lerp=T.MathUtils.lerp;
+// Isolated brain study and one continuous vertical camera descent.
+const soft=x=>{x=clamp(x,0,1);return x*x*(3-2*x);},lerp=T.MathUtils.lerp;
 function material(color,metalness=.7,roughness=.28,extra={}){
  return new T.MeshStandardMaterial({color,metalness,roughness,...extra});
 }
@@ -236,169 +227,6 @@ function buildPalette(accent){
    paper:material(0xc5c6bd,.02,.78),ink:material(0x303e46,.08,.56)
  };
 }
-function floor(g,m,r=5.1){
- bevel(g,r*2,.24,10.6,.08,m.dark,0,-2.16,-.8);
- const lines=[];for(let i=-4;i<=4;i++)lines.push([i*1.17,-2.025,-.8,0,0,0,.013,.012,10.45]);
- for(let i=-4;i<=4;i++)lines.push([0,-2.023,i*1.17-.8,0,0,0,10.05,.012,.013]);
- instance(g,new T.BoxGeometry(1,1,1),m.steel,lines);
-}
-function lightPanel(g,m,x,y,z,w=2,h=3,ry=0){
- const o=new T.Group();g.add(o);o.position.set(x,y,z);o.rotation.y=ry;
- bevel(o,w+.20,h+.20,.17,.07,m.black);bevel(o,w,h,.025,.012,m.light,0,0,.10);
- return o;
-}
-function portalRoom(g,m){
- floor(g,m,5);
- for(const side of [-1,1]){
-  bevel(g,.48,5.1,8.5,.1,m.dark,side*4.85,.35,-1.2);
-  for(let i=0;i<5;i++){
-   bevel(g,.25,4.5,.40,.04,m.steel,side*4.4,.15,2.4-i*1.4);
-   bevel(g,.045,4.20,.04,.01,m.dim,side*4.22,.15,2.63-i*1.4);
-  }
-  lightPanel(g,m,side*3.9,2.1,-3.3,1.1,2.2,side*-Math.PI/6);
- }
- bevel(g,9.3,.28,.8,.08,m.steel,0,3.8,-3.4);
-}
-function cleanRoom(g,m){
- floor(g,m,5.2);
- for(const side of [-1,1]){
-  bevel(g,.22,4.6,7.8,.05,m.steel,side*4.8,.25,-1.4);
-  lightPanel(g,m,side*4.60,.55,-1.4,4.6,2.4,side*-Math.PI/2);
-  for(let i=0;i<5;i++)bevel(g,.075,.09,7.4,.018,m.dark,side*4.42,-1.50+i*.84,-1.4);
- }
- bevel(g,8.7,.16,2.8,.06,m.steel,0,3.5,-1.5);
- bevel(g,7.7,.028,1.8,.012,m.light,0,3.39,-1.5);
-}
-function serverRoom(g,m){
- floor(g,m,5.7);
- for(const side of [-1,1])for(let i=0;i<5;i++){
-  const rack=new T.Group();g.add(rack);rack.position.set(side*4.25,-.10,2.7-i*1.7);rack.rotation.y=side*-Math.PI/2;
-  bevel(rack,1.43,3.72,1.10,.06,m.black);
-  const rows=[];for(let j=0;j<13;j++)rows.push([0,-1.57+j*.242,.57,0,0,0,1.27,.20,.09]);
-  instance(rack,new RoundedBoxGeometry(1,1,1,2,.08),m.dark,rows);
-  const leds=[];for(let j=0;j<13;j++)leds.push([.49,-1.57+j*.242,.64,0,0,0,.072,.026,.018]);
-  instance(rack,new T.BoxGeometry(1,1,1),m.dim,leds);
- }
- for(const x of [-3.9,3.9]){
-  bevel(g,.22,.21,11,.055,m.steel,x,3.22,-1.2);bevel(g,.075,.035,10.5,.016,m.light,x,3.085,-1.2);
- }
-}
-function coreRoom(g,m,isExit){
- if(!isExit)floor(g,m,5.0);
- // A solid cylindrical chamber with a real hole in the final platform.
- if(isExit){
-  lathe(g,[[2.08,-2.23],[4.92,-2.23],[5.02,-2.13],[5.02,-1.99],[4.92,-1.91],[2.25,-1.91],[2.08,-2.02],[2.08,-2.23]],m.steel);
-  trim(g,2.20,.046,m.light,0,-1.96,0,Math.PI/2);
- }else{
-  lathe(g,[[0,-2.04],[2.0,-2.04],[2.10,-1.96],[2.10,-1.75],[1.97,-1.65],[0,-1.65]],m.dark);
-  trim(g,1.99,.034,m.dim,0,-1.67,0,Math.PI/2);
- }
- const ribs=[];for(let i=0;i<10;i++){const a=i*TAU/10;const x=4.8*Math.cos(a),z=4.8*Math.sin(a);ribs.push([x,.58,z,0,-a,0,.46,5.3,.54]);}
- instance(g,new RoundedBoxGeometry(1,1,1,2,.10),m.dark,ribs);
- for(let i=0;i<5;i++){const a=i*TAU/5+.42;lightPanel(g,m,4.6*Math.cos(a),2.2,4.6*Math.sin(a),.34,2.4,Math.PI/2-a);}
- const ringMat=m.steel;
- trim(g,4.65,.10,ringMat,0,3.25,0,Math.PI/2);
- trim(g,4.40,.035,m.dim,0,3.04,0,Math.PI/2);
-}
-// Identity and organization access: a tangible machined vault, three data cartridges.
-function vaultModel(parent,m){
- const model=new T.Group();parent.add(model);model.position.y=.12;
- bevel(model,3.40,3.15,1.20,.22,m.dark);
- bevel(model,3.10,2.86,.24,.14,m.steel,0,0,.65);
- bevel(model,2.82,2.60,.10,.10,m.black,0,0,.81);
- const door=new T.Group();model.add(door);door.position.z=.86;
- cylinderZ(door,1.16,.22,m.satin,0,0,0);
- cylinderZ(door,1.06,.20,m.dark,0,0,.12);
- trim(door,1.10,.048,m.silver,0,0,.245);
- trim(door,.94,.024,m.dim,0,0,.25);
- const bolts=[];for(let i=0;i<16;i++){const a=i*TAU/16;bolts.push([Math.cos(a)*1.04,Math.sin(a)*1.04,.245,Math.PI/2,0,a,.075,.075,.075]);}
- instance(door,new T.CylinderGeometry(1,1,1,6),m.gold,bolts);
- const wheel=new T.Group();door.add(wheel);wheel.position.z=.29;
- trim(wheel,.55,.09,m.steel);
- cylinderZ(wheel,.23,.17,m.silver,0,0,0);
- const spokes=[];for(let i=0;i<5;i++){const a=i*TAU/5;spokes.push([Math.sin(a)*.37,Math.cos(a)*.37,0,0,0,-a,.12,.46,.10]);}
- instance(wheel,new RoundedBoxGeometry(1,1,1,2,.11),m.steel,spokes);
- cylinderZ(wheel,.12,.11,m.gold,0,0,.13);
- for(const side of [-1,1])for(const y of [-.90,.90])bevel(model,.26,.44,.28,.06,m.silver,side*1.47,y,.70);
- // Three isolated organization storage modules built into the side of the safe.
- for(let i=0;i<3;i++){const cartridge=new T.Group();model.add(cartridge);cartridge.position.set(1.95,-.91+i*.91,-.16);bevel(cartridge,.68,.78,1.02,.08,m.steel);bevel(cartridge,.57,.60,.075,.04,m.black,0,0,.55);bevel(cartridge,.36,.065,.028,.012,m.light,0,.16,.60);bevel(cartridge,.34,.08,.03,.02,m.satin,0,-.17,.60);}
- return {model,animate:(t,p)=>{wheel.rotation.z=t*.18;door.position.z=.86+.19*Math.sin(Math.PI*p);}};
-}
-// Scanner: chassis, precision rails, document, moving optical head and glass.
-function scannerModel(parent,m){
- const model=new T.Group();parent.add(model);model.position.y=-.12;
- bevel(model,3.65,.53,2.65,.18,m.dark,0,-.90,0);
- bevel(model,3.40,.12,2.36,.06,m.steel,0,-.58,0);
- bevel(model,2.65,.035,1.84,.012,m.paper,0,-.49,0);
- const ink=[];for(let i=0;i<13;i++){const width=i===0?1.54:1.85-(i%4)*.18;ink.push([-.13,-.467,-.71+i*.113,0,0,0,width,.006,i===0?.045:.018]);}
- instance(model,new T.BoxGeometry(1,1,1),m.ink,ink);
- const pane=bevel(model,2.92,.025,2.08,.009,m.glass,0,-.39,0);pane.renderOrder=3;
- for(const x of [-1.52,1.52]){
-  bevel(model,.24,.16,2.30,.04,m.silver,x,-.36,0);
-  bevel(model,.035,.038,2.06,.012,m.dim,x,-.25,0);
-  for(const z of [-1.02,1.02])bevel(model,.25,.74,.25,.04,m.dark,x,.02,z);
- }
- const bridge=new T.Group();model.add(bridge);bridge.position.y=.31;
- bevel(bridge,3.29,.34,.46,.09,m.steel);bevel(bridge,2.80,.12,.36,.035,m.black,0,-.23,0);
- bevel(bridge,2.73,.035,.07,.012,m.light,0,-.30,0);
- for(const x of [-1.53,1.53])bevel(bridge,.31,.52,.44,.05,m.dark,x,-.27,0);
- for(let i=0;i<12;i++)bevel(model,.07,.025,.10,.012,m.dim,-1.48+i*.13,-.60,1.35);
- bevel(model,.65,.14,.08,.04,m.black,1.07,-.60,1.35);
- bevel(model,.39,.035,.04,.01,m.dim,1.07,-.57,1.40);
- return {model,animate:(t,p)=>{bridge.position.z=.84*Math.sin(t*.85);}};
-}
-// Processor and gateway: ceramic package, exposed silicon, copper traces, pins.
-function processorModel(parent,m){
- const model=new T.Group();parent.add(model);model.rotation.x=.16;
- const substrate=material(0x163c3a,.38,.43);
- bevel(model,3.56,.18,2.95,.08,substrate,0,-.62,0);
- bevel(model,2.26,.24,1.94,.075,m.black,0,-.35,0);
- bevel(model,1.92,.055,1.60,.025,m.gold,0,-.19,0);
- const chip=new T.Group();model.add(chip);chip.position.y=-.12;
- bevel(chip,1.79,.16,1.46,.06,m.steel);
- const dieMat=new T.MeshPhysicalMaterial({color:0x5d84a0,metalness:.83,roughness:.19,clearcoat:1,iridescence:.55,iridescenceIOR:1.35});
- bevel(chip,1.40,.05,1.08,.02,dieMat,0,.10,0);
- const cells=[];for(let i=0;i<10;i++)for(let j=0;j<8;j++)cells.push([-.58+i*.128,.132,-.43+j*.122,0,0,0,.10,.012,.096]);
- instance(chip,new T.BoxGeometry(1,1,1),m.dim,cells);
- const pins=[];for(let i=0;i<18;i++){const x=-1.04+i*.122;for(const z of [-1.12,1.12])pins.push([x,-.45,z,0,0,0,.058,.07,.38]);}
- for(let i=0;i<14;i++){const z=-.82+i*.126;for(const x of [-1.31,1.31])pins.push([x,-.45,z,0,0,0,.37,.07,.058]);}
- instance(model,new RoundedBoxGeometry(1,1,1,2,.06),m.gold,pins);
- const traces=[];for(let i=0;i<17;i++){const x=-1.47+i*.18;for(const z of [-1.27,1.27])traces.push([x,-.518,z,0,0,0,.026,.006,.31]);}
- for(let i=0;i<15;i++){const z=-1.23+i*.176;for(const x of [-1.50,1.50])traces.push([x,-.518,z,0,0,0,.32,.006,.027]);}
- instance(model,new T.BoxGeometry(1,1,1),m.gold,traces);
- for(const x of [-1.56,1.56])for(const z of [-1.20,1.20]){mesh(model,new T.CylinderGeometry(.11,.11,.08,16),m.silver,x,-.49,z);}
- const cap=new T.Group();model.add(cap);bevel(cap,2.08,.22,1.82,.095,m.satin);
- for(let i=0;i<9;i++)bevel(cap,1.74,.07,.07,.02,m.steel,0,.13,-.66+i*.165);
- return {model,animate:(t,p)=>{cap.position.set(.10*Math.sin(t*.40),.94+.14*Math.sin(t*.68),0);chip.position.y=-.12+.09*Math.sin(t*.68);}};
-}
-// Server assembly: racks, brushed faceplates, vents, fans, cables, patch ports.
-function infrastructureModel(parent,m){
- const model=new T.Group();parent.add(model);model.position.y=.10;
- const fans=[];
- for(let n=0;n<3;n++){
-   const rack=new T.Group();model.add(rack);rack.position.set((n-1)*1.22,0,-Math.abs(n-1)*.36);
-   bevel(rack,1.08,3.14,1.33,.10,m.dark);
-   for(const x of [-.49,.49])bevel(rack,.09,2.94,.08,.024,m.satin,x,0,.70);
-   for(let j=0;j<7;j++){
-     const y=-1.14+j*.38;
-     bevel(rack,.86,.31,.14,.035,m.steel,0,y,.72);
-     bevel(rack,.70,.19,.035,.015,m.black,0,y,.805);
-     const holes=[];for(let k=0;k<8;k++)holes.push([-.29+k*.062,y,.834,0,0,0,.038,.12,.015]);
-     instance(rack,new T.BoxGeometry(1,1,1),m.dark,holes);
-     bevel(rack,.065,.035,.024,.01,m.light,.34,y,.847);
-   }
-   for(const x of [-.25,.25]){
-      const fan=new T.Group();rack.add(fan);fan.position.set(x,1.35,.72);
-      cylinderZ(fan,.18,.07,m.black,0,0,0);
-      trim(fan,.17,.023,m.satin,0,0,.05);
-      const rotor=new T.Group();fan.add(rotor);rotor.position.z=.062;
-      for(let j=0;j<5;j++){const a=j*TAU/5;bevel(rotor,.074,.12,.025,.012,m.steel,Math.sin(a)*.09,Math.cos(a)*.09,0,0,0,-a-.25);}
-      cylinderZ(rotor,.043,.045,m.silver,0,0,.02);fans.push(rotor);
-   }
- }
- const cables=[];for(let i=0;i<4;i++){const x=(i-1.5)*.17;const curve=new T.CatmullRomCurve3([v(-1.22+x,-1.32,-.64),v(-1.22+x,-1.62,-.82),v(x,-1.85,-.90),v(1.22+x,-1.52,-.72),v(1.22+x,-1.32,-.62)]);mesh(model,new T.TubeGeometry(curve,48,.036,10,false),i%2?m.gold:m.dim);}
- return {model,animate:(t,p)=>{fans.forEach((f,i)=>{f.rotation.z=t*(i%2?-.72:.72)+i;});}};
-}
 function shaft(parent,m){
  const g=new T.Group();parent.add(g);
  const inner=material(0x161f2a,.76,.32,{side:T.BackSide});
@@ -415,18 +243,7 @@ function shaft(parent,m){
  mesh(g,new T.CircleGeometry(2.10,64),material(0x020407,0,.95),0,-37.8,0,-Math.PI/2);
  return g;
 }
-function station(parent,i,color){
- const g=new T.Group();g.position.z=-i*depth;parent.add(g);const m=buildPalette(color);
- let obj=null;
- if(i===0||i===END)coreRoom(g,m,i===END);
- else if(i===1){portalRoom(g,m);obj=vaultModel(g,m);}
- else if(i===2){cleanRoom(g,m);obj=scannerModel(g,m);}
- else if(i===3){cleanRoom(g,m);obj=processorModel(g,m);}
- else if(i===4){serverRoom(g,m);obj=infrastructureModel(g,m);}
- if(i===END)shaft(g,m);
- return {g,obj,m};
-}
-export async function mountMatteoSecurityScene(canvas,{palette,onReady,onUnavailable,onModel}={}){
+export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onModel}={}){
  let mri=null;try{mri=await loadMRI();}catch(e){console.warn("OXO MRI model fallback:",e.message);}onModel?.(mri?"mri":"procedural");
  const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:"high-performance"});
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
@@ -444,14 +261,17 @@ export async function mountMatteoSecurityScene(canvas,{palette,onReady,onUnavail
  neural.orbit.visible=false;neural.plinth.visible=false;neural.finalShield.visible=false;neural.glowSprite.material.opacity=.06;
  const brainMaterials=new Map();
  neural.brain.traverse(o=>{if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats)if(m.transparent){if(o.isMesh&&mri&&o.geometry===mri){m.opacity=.94;m.roughness=.31;m.metalness=.31;m.emissiveIntensity=.20;}else if(o.isPoints){m.opacity*=.57;}brainMaterials.set(m,m.opacity);}}});
+
  const world=new T.Group();scene.add(world);
- const stations=palette.map((color,i)=>station(world,i,color));
- const finalZ=-END*depth;
- const rng=random(9145),dust=[];for(let i=0;i<750;i++)dust.push((rng()-.5)*8,(rng()-.5)*5.5+1,7-rng()*110);
- const dustG=new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(dust,3));
- const dustObj=new T.Points(dustG,new T.PointsMaterial({color:0x85d7ff,map:texture,size:.043,transparent:true,opacity:.20,depthWrite:false,blending:T.AdditiveBlending}));scene.add(dustObj);
+ const m=buildPalette("#87c9de");
+ // A machined annular collar and an actual open-ended inner cylinder.
+ const tubeGroup=new T.Group();world.add(tubeGroup);
+ lathe(tubeGroup,[[2.08,-2.23],[4.92,-2.23],[5.02,-2.13],[5.02,-1.99],[4.92,-1.91],[2.25,-1.91],[2.08,-2.02],[2.08,-2.23]],m.steel);
+ trim(tubeGroup,2.20,.043,m.dim,0,-1.96,0,Math.PI/2);
+ shaft(tubeGroup,m);
+ tubeGroup.visible=false;
  let p=0,cursor={x:0,y:0},raf=0,visible=false,disposed=false,ready=false,lastFrame=0,time=0,contextLost=false;
- const accent=new T.Color(),nextAccent=new T.Color(),bg=new T.Color(),nextBg=new T.Color(),target=v(0,0,0);
+ const bg=new T.Color(),entryBg=new T.Color("#080f18"),exitBg=new T.Color("#05090e"),target=v(0,0,0);
  let renderW=0,renderH=0,renderDpr=0;
  const schedule=()=>{if(!disposed&&!contextLost&&visible&&!document.hidden&&!raf)raf=requestAnimationFrame(draw);};
  function draw(now){
@@ -462,58 +282,40 @@ export async function mountMatteoSecurityScene(canvas,{palette,onReady,onUnavail
    time+=lastFrame?Math.min(.06,(now-lastFrame)/1000):0;lastFrame=now;
    if(!compact)postProcess();
    if(w!==renderW||h!==renderH||dpr!==renderDpr){renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);if(composer){composer.setPixelRatio(Math.min(dpr,1.15));composer.setSize(w,h);}renderW=w;renderH=h;renderDpr=dpr;}
-   const step=clamp(p/TRAVEL,0,1)*END,index=Math.min(END-1,Math.floor(step)),f=step-index,t=soft(f);
-   const from=SHOTS[index],to=SHOTS[index+1],travel=index+t,zCenter=-travel*depth;
-   const mix=k=>lerp(from[k],to[k],t),inTransit=Math.sin(Math.PI*f)**2;
-   const descend=clamp((p-TRAVEL)/(1-TRAVEL),0,1),fit=clamp(aspect/.95,.55,1);
-   const lateral=compact?.55:1;
-   let cx=mix("x")*lateral+cursor.x*.28,cy=mix("y")*(compact?.75:1)+cursor.y*.16,cz=zCenter+mix("d")-inTransit*.70;
-   target.set(mix("tx")*(compact?.12:1),mix("ty")-(compact?.48:.03),zCenter);
-   camera.up.set(0,1,0);
-   let lens=mix("fov")+(compact?5:0)+inTransit*4;
-   if(descend>0){
-     // Approach the actual opening, tilt down and then descend INSIDE the
-     // open-ended cylindrical mesh, rather than faking a transition in CSS.
-     const approach=soft(descend/.40),drop=soft((descend-.40)/.60);
-     cx=lerp(cx,0,approach);cy=lerp(cy,2.9,approach);cz=lerp(cz,finalZ+.14,approach);
-     cy=lerp(cy,-35.0,drop);cz=lerp(cz,finalZ,drop);
-     target.set(lerp(target.x,0,approach),lerp(target.y,cy-7,approach),lerp(target.z,finalZ-.10,approach));
-     camera.up.set(0,Math.cos(approach*Math.PI/2),-Math.sin(approach*Math.PI/2));
-     lens=lerp(lens,62,approach)-6*drop;
-   }
-   camera.position.set(cx,cy,cz);camera.aspect=aspect;camera.fov=clamp(lens,36,65);camera.updateProjectionMatrix();camera.lookAt(target);
-   const active=Math.round(step);
-   accent.set(palette[index]);nextAccent.set(palette[index+1]);accent.lerp(nextAccent,t);
-   bg.set(from.bg);nextBg.set(to.bg);bg.lerp(nextBg,t);
-   if(descend>0)bg.lerp(new T.Color("#05090e"),soft(descend));
-   scene.background.copy(bg);scene.fog.color.copy(bg);scene.fog.density=.024+.018*descend;
+   // 0–22%: isolated MRI brain, no chamber, floor, shield or interface.
+   // 22–55%: reveal the shaft as the camera moves over its opening.
+   // 55–100%: descend along -Y, while the actual next DOM section enters.
+   const progress=clamp(p,0,1),orbit=soft(progress/.22),approach=soft((progress-.22)/.33),drop=soft((progress-.55)/.45);
+   const fit=clamp(aspect/.91,.54,1);
+   const pointerStrength=1-approach;
+   let cx=lerp(compact?.65:1.20,compact?-.52:-1.85,orbit)+cursor.x*.30*pointerStrength;
+   let cy=lerp(.60,1.05,orbit)+cursor.y*.16*pointerStrength;
+   let cz=lerp(8.7,8.1,orbit);
+   cx=lerp(cx,0,approach);cy=lerp(cy,3.25,approach);cz=lerp(cz,.15,approach);
+   cy=lerp(cy,-35.25,drop);cz=lerp(cz,0,drop);
+   target.set(0,lerp(.22,cy-7,approach),lerp(0,-.12,approach));
+   camera.up.set(0,Math.cos(approach*Math.PI/2),-Math.sin(approach*Math.PI/2));
+   camera.position.set(cx,cy,cz);camera.aspect=aspect;
+   camera.fov=lerp(compact?44:38,61,approach)-6*drop;camera.updateProjectionMatrix();camera.lookAt(target);
+   bg.copy(entryBg).lerp(exitBg,soft((progress-.33)/.67));scene.background.copy(bg);scene.fog.color.copy(bg);scene.fog.density=.018+.023*approach;
    key.position.set(cx-3.1,cy+4.0,cz+1.6);key.target.position.copy(target);
-   rim.position.set(3.0,2.4,zCenter-3.6);rim.target.position.set(0,0,zCenter);rim.color.copy(accent);
-   fill.position.set(cx,cy+.3,cz-.7);fill.intensity=18+12*descend;fill.color.set(descend>.4?"#b6d5e0":"#ffffff");
-   const entrance=1-soft(step/.82),final=soft((step-(END-.84))/.84),overview=Math.max(entrance,final),departure=1-soft(descend/.36);
-   neural.rig.visible=overview*departure>.02;
+   rim.position.set(3.0,2.4,-3.6);rim.target.position.set(0,0,0);rim.color.set("#85cfe7");
+   fill.position.set(cx,cy+.3,cz-.7);fill.intensity=18+12*drop;fill.color.set("#c8dce8");
+   const shaftReveal=soft((progress-.21)/.25);
+   tubeGroup.visible=shaftReveal>.002;tubeGroup.position.y=-4.5*(1-shaftReveal);
+   const departure=1-soft((progress-.22)/.30);
+   neural.rig.visible=departure>.008;
    if(neural.rig.visible){
-     const reveal=soft(overview),fade=clamp(overview*1.3,0,1)*departure;
-     neural.rig.position.set((compact?0:.18)*reveal,.35+(1-departure)*2.8+Math.sin(time*.58)*.04,zCenter-.22-(1-departure)*1.5);
-     neural.rig.scale.setScalar((.35+mix("scale")*reveal)*fit*(.48+.52*departure));
-     neural.brain.rotation.set(-.10+cursor.y*.15,.72+Math.sin(time*.26)*.22+step*.11+cursor.x*.36,0);
-     neural.cloud.scale.setScalar(1+(1-reveal)*.7);
-     brainMaterials.forEach((opacity,material)=>{material.opacity=opacity*fade;});
+     // No peripheral rings or plinths — just the licensed anatomical surface.
+     neural.rig.position.set(0,.15+(1-departure)*2.1+Math.sin(time*.58)*.035,-(1-departure)*1.3);
+     neural.rig.scale.setScalar(1.70*fit*(.48+.52*departure));
+     neural.brain.rotation.set(-.06+cursor.y*.14,.55+Math.sin(time*.25)*.21+orbit*.62+cursor.x*.37,0);
+     neural.cloud.scale.setScalar(1+(1-departure)*.26);
+     brainMaterials.forEach((opacity,material)=>{material.opacity=opacity*departure;});
      const pos=neural.pulseAttr.array,paths=neural.paths;
      if(paths.length)for(let i=0;i<neural.pulseAttr.count;i++){const [a,b]=paths[(i*7+Math.floor(time*.24))%paths.length];const q=(time*(.17+(i%5)*.042)+i*.137)%1;pos[i*3]=lerp(a.x,b.x,q);pos[i*3+1]=lerp(a.y,b.y,q);pos[i*3+2]=lerp(a.z,b.z,q);}
      neural.pulseAttr.needsUpdate=true;
    }
-   stations.forEach(({g,obj},i)=>{
-     const dist=cz-g.position.z,relative=Math.abs(step-i);
-     g.visible=descend>0?i===END:dist>-7.8&&dist<40&&relative<1.8;
-     if(!g.visible||!obj)return;
-     const presence=1-soft((relative-.20)/.8),retract=soft((dist-1.7)/3.2);
-     obj.model.visible=presence*retract>.012;
-     obj.model.scale.setScalar(Math.max(.02,fit*(.5+.5*presence)*retract));
-     obj.model.position.z=(1-presence)*-.5;
-     obj.animate(time,presence);
-   });
-   dustObj.visible=descend<.35;
    if(!compact&&composer){try{composer.render();}catch(e){postDisabled=true;releasePost();renderer.render(scene,camera);}}else renderer.render(scene,camera);
    if(!ready){ready=true;onReady?.();}
    schedule();
