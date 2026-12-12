@@ -4,23 +4,15 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import SeoMetaTags from "../../components/SeoMetaTags";
+import GabrieleBibliographicJourney from "../../components/GabrieleBibliographicJourney";
 import "../../styles/avant-legato.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SECURITY_NODES = [
-  ["SBN", "CATALOGAZIONE", "12%", "20%", "#35d8ff"],
-  ["PROTO", "Z39.50", "28%", "66%", "#8b5cf6"],
-  ["FORMAT", "UNIMARC", "48%", "28%", "#20f0c7"],
-  ["FORMAT", "MARC 21", "64%", "70%", "#ff4fd8"],
-  ["ACCESS", "OPAC", "78%", "24%", "#35d8ff"],
-  ["DATI", "METADATI", "88%", "62%", "#8b5cf6"],
-];
-
 const STACK_LANES = [
   {
     title: "CATALOGAZIONE",
-    accent: "#35d8ff",
+    accent: "#a7c7da",
     items: [
       "Catalogazione bibliografica",
       "Descrizione documentale",
@@ -32,7 +24,7 @@ const STACK_LANES = [
   },
   {
     title: "SBN / OPAC",
-    accent: "#8b5cf6",
+    accent: "#a5baff",
     items: [
       "SBN",
       "OPAC",
@@ -44,7 +36,7 @@ const STACK_LANES = [
   },
   {
     title: "PROTOCOLLI / FORMATI",
-    accent: "#20f0c7",
+    accent: "#91cfff",
     items: [
       "Z39.50",
       "UNIMARC",
@@ -56,7 +48,7 @@ const STACK_LANES = [
   },
   {
     title: "ARCHIVIO",
-    accent: "#ff4fd8",
+    accent: "#b5c5d5",
     items: [
       "Archivistica",
       "Organizzazione",
@@ -81,21 +73,6 @@ const BUILD_POINTS = [
   "La Spezia, Liguria, Italia",
 ];
 
-const SECURITY_POINTS = [
-  "Catalogazione bibliografica",
-  "SBN",
-  "Z39.50",
-  "UNIMARC",
-  "MARC 21",
-  "OPAC",
-  "ISBN",
-  "BID",
-  "Metadati bibliografici",
-  "Normalizzazione dei record",
-  "Authority / intestazioni",
-  "Ricerca catalografica",
-];
-
 function SplitLetters({ text, attribute = "data-gab-final-letter" }) {
   return text.split("").map((char, index) => (
     <span
@@ -113,8 +90,6 @@ export default function Gab() {
   const heroRef = useRef(null);
   const kernelRef = useRef(null);
   const projectRef = useRef(null);
-  const securityRef = useRef(null);
-  const stackRef = useRef(null);
   const finalRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -122,14 +97,13 @@ export default function Gab() {
     const hero = heroRef.current;
     const kernel = kernelRef.current;
     const project = projectRef.current;
-    const security = securityRef.current;
-    const stack = stackRef.current;
     const finalSection = finalRef.current;
 
-    if (!page || !hero || !kernel || !project || !security || !stack || !finalSection) {
+    if (!page || !hero || !kernel || !project || !finalSection) {
       return undefined;
     }
 
+    const portrait = hero.querySelector("[data-gab-portrait]");
     let pointerMove = null;
     let pointerEnter = null;
     let pointerLeave = null;
@@ -150,7 +124,6 @@ export default function Gab() {
       const heroMeta = gsap.utils.toArray(
         hero.querySelectorAll("[data-gab-meta]")
       );
-      const portrait = hero.querySelector("[data-gab-portrait]");
       const portraitInner = hero.querySelector("[data-gab-portrait-inner]");
       const portraitPixels = gsap.utils.toArray(
         hero.querySelectorAll("[data-gab-pixel]")
@@ -162,8 +135,8 @@ export default function Gab() {
       gsap.fromTo(
         heroLetters,
         {
-          yPercent: 120,
-          rotateX: -78,
+          yPercent: -120,
+          rotateX: 78,
           opacity: 0,
         },
         {
@@ -578,133 +551,6 @@ projectRows.forEach((row, index) => {
     }
   );
 });
-
-/*
- * SECURITY MAP
- */
-const secNodes = gsap.utils.toArray(
-  security.querySelectorAll("[data-security-node]")
-);
-const secLines = gsap.utils.toArray(
-  security.querySelectorAll("[data-security-line]")
-);
-const secCore = security.querySelector("[data-security-core]");
-const secRows = gsap.utils.toArray(
-  security.querySelectorAll("[data-security-row]")
-);
-
-gsap.fromTo(
-  secCore,
-  {
-    scale: 0.72,
-    rotate: -8,
-    opacity: 0,
-  },
-  {
-    scale: 1,
-    rotate: 0,
-    opacity: 1,
-    duration: 1,
-    ease: "power4.out",
-    scrollTrigger: {
-      trigger: security,
-      start: "top 72%",
-      toggleActions: "play none none reverse",
-    },
-  }
-);
-
-gsap.fromTo(
-  secLines,
-  {
-    scaleX: 0,
-    transformOrigin: "left center",
-    opacity: 0,
-  },
-  {
-    scaleX: 1,
-    opacity: 0.45,
-    duration: 0.7,
-    stagger: 0.05,
-    ease: "power3.out",
-    scrollTrigger: {
-      trigger: security,
-      start: "top 72%",
-      toggleActions: "play none none reverse",
-    },
-  }
-);
-
-gsap.fromTo(
-  secNodes,
-  {
-    scale: 0,
-    opacity: 0,
-  },
-  {
-    scale: 1,
-    opacity: 1,
-    duration: 0.55,
-    stagger: 0.06,
-    ease: "back.out(1.8)",
-    scrollTrigger: {
-      trigger: security,
-      start: "top 70%",
-      toggleActions: "play none none reverse",
-    },
-  }
-);
-
-secRows.forEach((row, index) => {
-  gsap.fromTo(
-    row,
-    {
-      y: 20,
-      opacity: 0,
-    },
-    {
-      y: 0,
-      opacity: 1,
-      duration: 0.5,
-      delay: index * 0.02,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: row,
-        start: "top 90%",
-        toggleActions: "play none none reverse",
-      },
-    }
-  );
-});
-
-/*
- * STACK LANES
- */
-const lanes = gsap.utils.toArray(
-  stack.querySelectorAll("[data-stack-lane]")
-);
-
-lanes.forEach((lane, index) => {
-  gsap.fromTo(
-    lane,
-    {
-      xPercent: index % 2 === 0 ? -12 : 12,
-      opacity: 0,
-    },
-    {
-      xPercent: 0,
-      opacity: 1,
-      duration: 0.78,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: lane,
-        start: "top 86%",
-        toggleActions: "play none none reverse",
-      },
-    }
-  );
-});
-
 
       /*
        * FINAL
@@ -1735,442 +1581,24 @@ lanes.forEach((lane, index) => {
           </div>
         </section>
 
-        {/* =====================================================
-            SECURITY / THREAT SURFACE
-        ====================================================== */}
-        <section
-          ref={securityRef}
-          className="relative overflow-hidden border-y border-white/12 bg-[#050506] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[14vh]"
-        >
-          <div className="gab-grid pointer-events-none absolute inset-0 opacity-44" />
-
-          <div className="relative z-10 mb-14 border-b border-white/14 pb-9">
-            <p className="avant-legato-font mb-4 text-[10px] uppercase tracking-[.36em] text-fuchsia-400 md:text-xs">
-              03 / CATALOGUED BY DESIGN
-            </p>
-
-            <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
-              CATALOGUED
-              <br />
-              BY DESIGN.
-            </h2>
-
-            <p className="avant-legato-font mt-8 max-w-[880px] text-xl leading-snug text-gray-300 md:text-3xl">
-              Catalogare significa trasformare un documento in un record preciso, interrogabile e interoperabile: descrizione, standard e accesso diventano un unico sistema.
-            </p>
-          </div>
-
-          <div className="relative z-10 grid gap-8 lg:grid-cols-[1.15fr_.85fr]">
-            <div className="gab-security-field">
-              <div data-security-core className="gab-security-core">
-                <div
-                  className="gab-electric-archive"
-                  aria-label="Catalogued by design — archive and bibliographic record system"
-                >
-                  <svg
-                    className="gab-archive-svg"
-                    viewBox="0 0 460 420"
-                    role="img"
-                    aria-hidden="true"
-                  >
-                    <defs>
-                      <linearGradient
-                        id="gabArchiveGradient"
-                        x1="50"
-                        y1="210"
-                        x2="410"
-                        y2="210"
-                        gradientUnits="userSpaceOnUse"
-                      >
-                        <stop offset="0" stopColor="#35d8ff" />
-                        <stop offset=".5" stopColor="#8b5cf6" />
-                        <stop offset="1" stopColor="#ff4fd8" />
-                      </linearGradient>
-                    </defs>
-
-                    {/* ARCHIVE CABINET / SHELF STRUCTURE */}
-                    <rect
-                      className="gab-archive-shelf"
-                      x="48"
-                      y="72"
-                      width="364"
-                      height="250"
-                      rx="3"
-                    />
-
-                    <path
-                      className="gab-archive-line"
-                      d="M48 147 H412 M48 222 H412"
-                    />
-
-                    <path
-                      className="gab-archive-line gab-archive-line--cyan"
-                      d="M104 72 V322"
-                    />
-                    <path
-                      className="gab-archive-line gab-archive-line--violet"
-                      d="M356 72 V322"
-                    />
-
-                    {/* BOOK SPINES / RECORDS */}
-                    <rect
-                      className="gab-archive-book gab-archive-book--cyan"
-                      x="64"
-                      y="92"
-                      width="19"
-                      height="48"
-                    />
-                    <rect
-                      className="gab-archive-book gab-archive-book--violet"
-                      x="87"
-                      y="82"
-                      width="14"
-                      height="58"
-                    />
-                    <rect
-                      className="gab-archive-book gab-archive-book--pink"
-                      x="111"
-                      y="95"
-                      width="18"
-                      height="45"
-                    />
-
-                    <rect
-                      className="gab-archive-book gab-archive-book--violet"
-                      x="330"
-                      y="91"
-                      width="18"
-                      height="49"
-                    />
-                    <rect
-                      className="gab-archive-book gab-archive-book--cyan"
-                      x="360"
-                      y="84"
-                      width="13"
-                      height="56"
-                    />
-                    <rect
-                      className="gab-archive-book gab-archive-book--pink"
-                      x="381"
-                      y="98"
-                      width="15"
-                      height="42"
-                    />
-
-                    <rect
-                      className="gab-archive-book gab-archive-book--cyan"
-                      x="63"
-                      y="164"
-                      width="17"
-                      height="50"
-                    />
-                    <rect
-                      className="gab-archive-book gab-archive-book--pink"
-                      x="86"
-                      y="175"
-                      width="14"
-                      height="39"
-                    />
-
-                    <rect
-                      className="gab-archive-book gab-archive-book--violet"
-                      x="364"
-                      y="166"
-                      width="15"
-                      height="48"
-                    />
-                    <rect
-                      className="gab-archive-book gab-archive-book--cyan"
-                      x="384"
-                      y="177"
-                      width="12"
-                      height="37"
-                    />
-
-                    {/* OPEN BOOK / CENTRAL RECORD */}
-                    <path
-                      className="gab-archive-page"
-                      d="M230 142
-                         C203 124 166 126 137 139
-                         V267
-                         C170 253 204 255 230 274
-                         Z"
-                    />
-                    <path
-                      className="gab-archive-page"
-                      d="M230 142
-                         C257 124 294 126 323 139
-                         V267
-                         C290 253 256 255 230 274
-                         Z"
-                    />
-
-                    <path
-                      className="gab-archive-line gab-archive-line--cyan"
-                      d="M230 142 V274"
-                    />
-
-                    {/* BIBLIOGRAPHIC LINES / LEFT PAGE */}
-                    <path
-                      className="gab-archive-page-line gab-archive-page-line--accent"
-                      d="M154 158 H207"
-                    />
-                    <path
-                      className="gab-archive-page-line"
-                      d="M154 173 H196"
-                    />
-                    <path
-                      className="gab-archive-page-line"
-                      d="M154 188 H211"
-                    />
-                    <path
-                      className="gab-archive-page-line"
-                      d="M154 203 H189"
-                    />
-                    <path
-                      className="gab-archive-page-line"
-                      d="M154 218 H205"
-                    />
-                    <path
-                      className="gab-archive-page-line"
-                      d="M154 233 H181"
-                    />
-
-                    {/* BIBLIOGRAPHIC LINES / RIGHT PAGE */}
-                    <path
-                      className="gab-archive-page-line gab-archive-page-line--accent"
-                      d="M252 158 H306"
-                    />
-                    <path
-                      className="gab-archive-page-line"
-                      d="M252 173 H294"
-                    />
-                    <path
-                      className="gab-archive-page-line"
-                      d="M252 188 H310"
-                    />
-                    <path
-                      className="gab-archive-page-line"
-                      d="M252 203 H287"
-                    />
-                    <path
-                      className="gab-archive-page-line"
-                      d="M252 218 H302"
-                    />
-                    <path
-                      className="gab-archive-page-line"
-                      d="M252 233 H280"
-                    />
-
-                    {/* PROTOCOL / CATALOG CONNECTIONS */}
-                    <path
-                      className="gab-archive-record gab-archive-record--cyan"
-                      d="M76 116 H126 L151 151"
-                    />
-                    <path
-                      className="gab-archive-record gab-archive-record--violet"
-                      d="M388 118 H342 L310 151"
-                    />
-                    <path
-                      className="gab-archive-record gab-archive-record--pink"
-                      d="M74 190 H120 L151 205"
-                    />
-                    <path
-                      className="gab-archive-record gab-archive-record--cyan"
-                      d="M390 192 H340 L309 205"
-                    />
-
-                    {/* ELECTRIC DATA SIGNALS */}
-                    <path
-                      className="gab-archive-electric gab-archive-electric--cyan"
-                      d="M65 285
-                         L105 277
-                         L96 293
-                         L141 284
-                         L129 304
-                         L180 291
-                         L168 313
-                         L218 296"
-                    />
-
-                    <path
-                      className="gab-archive-electric gab-archive-electric--violet"
-                      d="M395 285
-                         L355 277
-                         L364 293
-                         L319 284
-                         L331 304
-                         L280 291
-                         L292 313
-                         L242 296"
-                    />
-
-                    {/* CATALOG NETWORK NODES */}
-                    <circle
-                      className="gab-archive-node gab-archive-node--cyan"
-                      cx="76"
-                      cy="116"
-                      r="3.2"
-                    />
-                    <circle
-                      className="gab-archive-node gab-archive-node--violet"
-                      cx="388"
-                      cy="118"
-                      r="3.2"
-                    />
-                    <circle
-                      className="gab-archive-node gab-archive-node--pink"
-                      cx="74"
-                      cy="190"
-                      r="3"
-                    />
-                    <circle
-                      className="gab-archive-node gab-archive-node--cyan"
-                      cx="390"
-                      cy="192"
-                      r="3"
-                    />
-
-                    <circle
-                      className="gab-archive-node gab-archive-node--violet"
-                      cx="151"
-                      cy="151"
-                      r="3"
-                    />
-                    <circle
-                      className="gab-archive-node gab-archive-node--pink"
-                      cx="310"
-                      cy="151"
-                      r="3"
-                    />
-
-                    <circle
-                      className="gab-archive-node gab-archive-node--cyan"
-                      cx="230"
-                      cy="142"
-                      r="3.6"
-                    />
-                    <circle
-                      className="gab-archive-node gab-archive-node--violet"
-                      cx="230"
-                      cy="274"
-                      r="3.4"
-                    />
-
-                    {/* lower catalogue rail */}
-                    <path
-                      className="gab-archive-line gab-archive-line--cyan"
-                      d="M78 342 H382"
-                    />
-                    <path
-                      className="gab-archive-record gab-archive-record--violet"
-                      d="M118 342 H180 M206 342 H254 M282 342 H344"
-                    />
-                  </svg>
-
-                  <span className="gab-archive-scanline" />
-
-                  <span className="gab-archive-tag gab-archive-tag--sbn">
-                    SBN
-                  </span>
-
-                  <span className="gab-archive-tag gab-archive-tag--z3950">
-                    Z39.50
-                  </span>
-
-                  <span className="gab-archive-tag gab-archive-tag--unimarc">
-                    UNIMARC
-                  </span>
-
-                  <span className="gab-archive-tag gab-archive-tag--marc">
-                    MARC 21
-                  </span>
-
-                  <p className="gab-archive-meta avant-legato-font">
-                    <strong>CATALOGUED BY DESIGN</strong>
-                    Record / Standard / Access
-                  </p>
-                </div>
-              </div>
-
-              {SECURITY_NODES.map(([a, b, left, top, accent], index) => (
-                <div
-                  key={`${a}-${b}`}
-                  data-security-node
-                  className="gab-security-node"
-                  style={{ left, top }}
-                >
-                  <span
-                    className="mb-3 block h-2 w-2 border"
-                    style={{ borderColor: accent }}
-                  />
-                  <p
-                    className="text-[7px] uppercase tracking-[.28em]"
-                    style={{ color: accent }}
-                  >
-                    {a}
-                  </p>
-                  <p className="avant-legato-font mt-1 text-sm uppercase text-white/68">
-                    {b}
-                  </p>
-                </div>
-              ))}
-
-              {[16, 48, 78, 128, 205, 292].map((deg, index) => (
-                <span
-                  key={deg}
-                  data-security-line
-                  className="gab-security-line"
-                  style={{ transform: `rotate(${deg}deg)` }}
-                />
-              ))}
-
-              <p className="absolute bottom-5 left-5 text-[7px] uppercase tracking-[.28em] text-white/24 md:text-[9px]">
-                RECORD / IN / CONTEXT
-              </p>
-
-              <p className="absolute bottom-5 right-5 text-right text-[7px] uppercase tracking-[.28em] text-white/24 md:text-[9px]">
-                CATALOGUE / CONNECTED
-              </p>
-            </div>
-
-            <div className="border-t border-white/14">
-              {SECURITY_POINTS.map((item, index) => (
-                <div
-                  key={item}
-                  data-security-row
-                  className="grid grid-cols-[48px_1fr] gap-4 border-b border-white/12 py-4"
-                >
-                  <span className="text-[8px] tracking-[.26em] text-white/22">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <p className="avant-legato-font text-sm uppercase tracking-[.04em] text-white/62 md:text-base">
-                    {item}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
+        <GabrieleBibliographicJourney>
         {/* =====================================================
             STACK / BIBLIOGRAPHIC SYSTEMS LANES
         ====================================================== */}
         <section
-          ref={stackRef}
-          className="relative overflow-hidden bg-[#020203] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[14vh]"
+          id="gab-bibliographic-systems"
+          className="gab-records-stack relative overflow-hidden bg-[#020203] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[14vh]"
         >
           <div className="gab-grid pointer-events-none absolute inset-0 opacity-42" />
 
-          <div className="relative z-10 mb-14 border-b border-white/14 pb-9">
-            <p className="avant-legato-font mb-4 text-[10px] uppercase tracking-[.36em] text-emerald-300 md:text-xs">
+          <div data-gab-records-header className="relative z-10 mb-14 border-b border-white/14 pb-9">
+            <p className="avant-legato-font mb-4 text-[10px] uppercase tracking-[.36em] text-[#b4c5df] md:text-xs">
               04 / BIBLIOGRAPHIC SYSTEMS
             </p>
 
             <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
-              RECORDS
-              <br />
-              IN MOTION.
+              <span className="gbj-records-line"><span data-gab-records-line>RECORDS</span></span>
+              <span className="gbj-records-line"><span data-gab-records-line>IN MOTION.</span></span>
             </h2>
           </div>
 
@@ -2204,7 +1632,7 @@ lanes.forEach((lane, index) => {
               </article>
             ))}
 
-            <div className="gab-stack-lane border-b border-white/14">
+            <div data-stack-lane className="gab-stack-lane border-b border-white/14">
               <div>
                 <p className="avant-legato-font text-[8px] uppercase tracking-[.30em] text-cyan-300 md:text-[10px]">
                   05 / METHOD
@@ -2232,6 +1660,8 @@ lanes.forEach((lane, index) => {
             </div>
           </div>
         </section>
+
+        </GabrieleBibliographicJourney>
 
         {/* =====================================================
             FINAL

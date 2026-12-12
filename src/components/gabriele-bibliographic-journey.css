@@ -1,0 +1,56 @@
+/* Independent editorial journey for Gabriele, using the portfolio palette. */
+.gbj{position:relative;isolation:isolate;width:100%;background:#080c14;overflow-anchor:none;--gbj-shade:0;--gbj-exit:0}
+.gbj-stage{position:relative;height:100svh;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#202e3d,#080c14 80%);z-index:1}
+.gbj-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .35s ease}
+.gbj[data-ready=true] canvas{opacity:1}
+.gbj-fallback{position:absolute;inset:17% 15%;display:grid;place-items:center;transition:opacity .25s ease}
+.gbj-fallback svg{width:100%;height:100%;max-height:640px}
+.gbj[data-ready=true] .gbj-fallback{opacity:0}
+.gbj-vignette,.gbj-shade,.gbj-blackout{position:absolute;inset:0;pointer-events:none}
+.gbj-vignette{background:radial-gradient(ellipse at 52% 43%,transparent 50%,#080c1450 100%)}
+.gbj-shade{opacity:var(--gbj-shade);background:linear-gradient(90deg,#080c14f0,#080c14be 33%,#080c1433 65%,#080c1461)}
+.gbj-blackout{background:#020203;opacity:var(--gbj-exit)}
+.gbj-skip{position:absolute;z-index:5;top:15%;left:5vw;transform:translateY(-200vh);padding:12px 16px;border:1px solid #91cfff;background:#101b25;color:#eff4f6}
+.gbj-skip:focus-visible{transform:none;outline:2px solid #b4cfe4}
+.gbj-track{position:relative;z-index:3}
+.gbj[data-active=true] .gbj-track{pointer-events:none}
+.gbj-chapter{min-height:0;padding:clamp(35px,8vh,85px) 6.5vw;display:flex;align-items:center}
+.gbj[data-active=true] .gbj-chapter{min-height:85svh}
+.gbj-copy{width:min(100%,720px);max-width:720px;color:#eff4f5;container-type:inline-size}
+.gbj[data-active=true] .gbj-copy{width:40%;text-shadow:0 2px 22px #080c14e0,0 0 40px #080c148c}
+.gbj-right{justify-content:flex-end}
+.gbj-label{margin:0 0 clamp(16px,3.4vh,36px);font-size:clamp(9px,.86vw,13px);letter-spacing:.15em;color:#a8c0d3;line-height:1.4}
+.gbj-copy h2{margin:0;font-size:clamp(1.8rem,4.6vw,6.8rem);line-height:1.015;letter-spacing:-.063em;text-transform:uppercase}
+@supports(font-size:1cqi){.gbj-copy h2{font-size:min(11.45cqi,6.8rem)}}
+.gbj-title-line{display:block;overflow:hidden;padding:.08em 0;margin:-.08em 0;perspective:850px}
+.gbj-title-line>span{display:block;white-space:nowrap;transform-origin:top center}
+.gbj-description{max-width:41ch;margin-top:clamp(18px,3.6vh,36px);color:#d0dce5;line-height:1.55;font-size:clamp(.86rem,1.25vw,1.24rem)}
+.gbj-progress{display:flex;gap:7px;margin-top:clamp(18px,3.7vh,38px)}
+.gbj-progress i{width:clamp(25px,3.1vw,52px);height:1px;background:#a5bed14a}
+.gbj-progress i[data-current=true]{height:2px;background:#a5baff}
+.gbj[data-active=true] .gab-records-stack{background:transparent!important;overflow:visible!important;border:0!important;padding-top:clamp(45px,9svh,116px)!important;pointer-events:auto}
+.gbj[data-active=true] .gab-records-stack>.gab-grid{display:none}
+.gbj[data-active=true] [data-gab-records-header]{min-height:43svh;display:flex;flex-direction:column;justify-content:center;text-shadow:0 2px 24px #020508}
+.gbj[data-active=true] .gab-records-stack .gab-stack-lane{min-height:35svh;align-items:center;padding:clamp(24px,6svh,66px) 0;border-color:#9bb8c94d}
+.gbj[data-active=true] .gab-records-stack .gab-pill{background:#0b1521c9;border-color:#9bb8c94a;color:#dbe7ed;font-size:clamp(9px,.75vw,12px);letter-spacing:.10em}
+.gbj-records-line{display:block;overflow:hidden;padding:.08em 0;margin:-.08em 0}
+.gbj-records-line>span{display:block}
+#gab-bibliographic-systems{scroll-margin-top:85px}
+@media(max-width:899px){
+ .gbj[data-active=true] .gbj-chapter{min-height:90svh;align-items:flex-end;justify-content:flex-start;padding:20px 6vw 10svh}
+ .gbj[data-active=true] .gbj-copy{width:100%;max-width:none}
+ .gbj-copy h2{font-size:clamp(1.6rem,7.8vw,4rem);line-height:1.045}
+ @supports(font-size:1cqi){.gbj-copy h2{font-size:min(9.3cqi,4rem)}}
+ .gbj-description{font-size:clamp(.78rem,3.3vw,1.04rem);line-height:1.44;margin-top:14px;max-width:43ch}
+ .gbj-label{font-size:9px;margin-bottom:12px;letter-spacing:.12em}
+ .gbj-progress{margin-top:16px;gap:4px}
+ .gbj-progress i{width:24px}
+ .gbj-shade{background:linear-gradient(90deg,#080c14eb,#080c14a6 65%,#080c1452)}
+ .gbj[data-active=true] .gab-records-stack .gab-stack-lane{min-height:32svh;padding:28px 0}
+ .gbj[data-active=true] [data-gab-records-header]{min-height:37svh}
+}
+@media(prefers-reduced-motion:reduce),(max-height:479px){
+ .gbj-stage{height:clamp(280px,52vw,540px)}
+ .gbj-chapter{justify-content:flex-start}
+ .gbj-fallback{inset:9% 12%}
+}
