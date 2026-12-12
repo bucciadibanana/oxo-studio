@@ -79,6 +79,11 @@ void main(){
  float fine=.5+.5*sin(d*105.0+.7*sin(helix*12.0));
  float weave=.5+.5*sin(helix*26.0+d*1.1);
  float wave=.5+.5*sin(d*.42-uTime*.62+sin(helix*2.0));
+ // The entrance carries the same finer branching energy as the aperture.
+ float entrance=exp(-d*.13);
+ float warped=helix*7.0+.65*sin(d*.83+helix*3.0);
+ float weaveLight=pow(.5+.5*cos(warped),28.0);
+ float flow=pow(.5+.5*sin(d*.58-uTime*.83+.9*sin(helix*4.0)),7.0);
  vec3 viewDir=normalize(cameraPosition-vShaftWorld);
  vec3 n=normalize(-vShaftNormal);
  vec3 key=normalize(vec3(.48,.75,-.38));
@@ -96,6 +101,7 @@ void main(){
  color+=tint*(fresnel*.06+collar*.11+filaments*(.26+.26*wave));
  float sweep=exp(-abs(d-uTravel-9.0)*.24);
  color+=tint*sweep*(.06+.16*ridge);
+ color+=tint*entrance*(weaveLight*(.12+.30*flow)+.045*ridge);
  float dist=length(cameraPosition-vShaftWorld);
  float atmosphere=exp(-dist*.043);
  color=mix(vec3(.010,.018,.032),color,atmosphere);
