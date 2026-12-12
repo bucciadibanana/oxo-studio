@@ -45,3 +45,31 @@
    If WebGL fails, keep the full static outline instead of a dim placeholder. */
 .msz-brain-only[data-active=true]:not([data-ready=true]):not([data-model-failed=true]) .msz-fallback{opacity:calc(var(--msz-fallback-alpha)*.14)}
 .msz-brain-only[data-ready=true] .msz-visual canvas{transition:opacity .28s ease}
+
+/* Editorial triptych: cinema rather than a dashboard. The renderer reserves
+   the opposite half of its frustum for each live HTML title. */
+.msz-brain-only .msz-brain-stories{position:absolute;inset:0;z-index:3;pointer-events:none;display:none;overflow:hidden}
+.msz-brain-only[data-active=true] .msz-brain-stories{display:block}
+.msz-brain-only:not([data-ready=true]) .msz-brain-stories{opacity:0}
+.msz-brain-only .msz-brain-story{position:absolute;top:50%;width:36%;max-width:620px;container-type:inline-size;visibility:hidden;transform:translateY(-50%);color:#eff5f5;text-shadow:0 3px 22px #03080c88}
+.msz-brain-only .msz-story-left{left:5vw}
+.msz-brain-only .msz-story-right{right:5vw}
+.msz-brain-only .msz-story-label{font:500 clamp(9px,.8vw,12px)/1.45 var(--oxo-avant-font,sans-serif);letter-spacing:.21em;color:#9cdaeb;margin:0 0 clamp(16px,2.4vh,30px)}
+.msz-brain-only .msz-brain-story h3{margin:0;color:#f3f5f2;font:400 clamp(1.7rem,4.0vw,5.3rem)/.98 var(--oxo-avant-font,sans-serif);letter-spacing:-.07em;text-transform:uppercase}
+@supports(font-size:1cqi){.msz-brain-only .msz-brain-story h3{font-size:min(11.9cqi,5.3rem)}}
+.msz-brain-only .msz-story-line{display:block;overflow:hidden;padding:.08em 0;margin:-.08em 0;perspective:750px}
+.msz-brain-only .msz-story-line>span{display:block;white-space:nowrap;transform-origin:top center}
+.msz-brain-only .msz-story-copy{margin:clamp(18px,3.8vh,38px) 0 0;max-width:39ch;color:#c3d6e0;font:400 clamp(.83rem,1.18vw,1.24rem)/1.56 var(--oxo-avant-font,sans-serif);letter-spacing:-.015em}
+.msz-brain-only[data-active=true] .msz-reading-track{padding-top:245svh}
+@media(max-width:899px){
+ .msz-brain-only[data-active=true] .msz-reading-track{padding-top:225svh}
+ .msz-brain-only .msz-brain-story{top:auto;bottom:max(9svh,38px);left:6vw;right:6vw;width:auto;max-width:none;transform:none}
+ .msz-brain-only .msz-brain-story h3{font-size:clamp(1.65rem,7.8vw,4rem);line-height:1.04}
+ @supports(font-size:1cqi){.msz-brain-only .msz-brain-story h3{font-size:min(9.4cqi,4rem)}}
+ .msz-brain-only .msz-story-label{font-size:8px;letter-spacing:.14em;margin-bottom:12px}
+ .msz-brain-only .msz-story-copy{font-size:clamp(.77rem,3.2vw,1.02rem);line-height:1.43;margin-top:12px;max-width:44ch}
+}
+@media(prefers-reduced-motion:reduce),(max-height:479px){
+ .msz-brain-only .msz-brain-stories{display:none!important}
+ .msz-brain-only[data-active=true] .msz-reading-track{padding-top:0}
+}

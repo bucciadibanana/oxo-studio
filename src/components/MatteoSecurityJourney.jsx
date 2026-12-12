@@ -5,6 +5,13 @@ import "./matteo-security-journey.css";
 gsap.registerPlugin(ScrollTrigger);
 const motionQuery="(prefers-reduced-motion: no-preference) and (min-height: 480px)";
 const unit=x=>Math.max(0,Math.min(1,x));
+// Scroll-normalized editorial beats. Camera framing in the renderer uses
+// the same windows, leaving the brain in its own portion of the image.
+const BRAIN_STORIES=[
+ {label:"01 / DOCUMENT INTELLIGENCE",lines:["AI.","CONOSCENZA."],copy:"Dalle immagini alle informazioni strutturate. OCR, intelligenza artificiale e normalizzazione.",side:"left",enter:.16,exit:.35},
+ {label:"02 / SECURITY BY DESIGN",lines:["DATI.","PROTETTI."],copy:"Identità, autorizzazioni e isolamento delle organizzazioni.",side:"right",enter:.43,exit:.62},
+ {label:"03 / SOFTWARE ARCHITECTURE",lines:["SERVIZI.","CONNESSI."],copy:"Microservizi distinti e comunicazioni autenticate. Un'architettura costruita per livelli.",side:"left",enter:.72,exit:.91}
+];
 function FallbackModel(){
   const folds=["M160 75C120 51 84 80 93 118S63 151 81 181 65 235 99 251 130 285 160 261","M151 99C118 83 105 120 123 143S89 181 112 209 110 247 150 245","M146 124Q98 142 139 175T142 222","M200 75C240 51 276 80 267 118S297 151 279 181 295 235 261 251 230 285 200 261","M209 99C242 83 255 120 237 143S271 181 248 209 250 247 210 245","M214 124Q262 142 221 175T218 222"];
   return <svg viewBox="0 0 360 400" fill="none" aria-hidden="true">
@@ -31,23 +38,43 @@ export default function MatteoSecurityJourney({children}){
    const mm=gsap.matchMedia();let closed=false;
    mm.add(motionQuery,()=>{
      let dead=false,engine,current=0,st,introTween=null,entered=false,renderReady=false,introStarted=false;
+     let headerOffset=0;
      const state={fraction:0},cursor={x:0,y:0},intro={progress:0};
+     const stories=Array.from(root.querySelectorAll(".msz-brain-story"));
+     const captions=gsap.timeline({paused:true});
+     captions.to({clock:0},{clock:1,duration:1,ease:"none"},0);
+     gsap.set(stories,{autoAlpha:0});
+     stories.forEach((card,i)=>{
+       const beat=BRAIN_STORIES[i],lines=card.querySelectorAll(".msz-story-line>span"),meta=card.querySelectorAll("[data-brain-copy]");
+       const side=beat.side==="left"?-1:1;
+       captions.fromTo(card,{autoAlpha:0,rotateY:side*13,rotateX:5,z:-90,transformPerspective:1000,transformOrigin:beat.side==="left"?"left center":"right center"},{autoAlpha:1,rotateY:0,rotateX:0,z:0,duration:.055,ease:"power2.out"},beat.enter)
+         .fromTo(lines,{yPercent:-115,rotateX:62,transformOrigin:"top center",transformPerspective:750},{yPercent:0,rotateX:0,duration:.073,stagger:.013,ease:"power3.out"},beat.enter+.006)
+         .fromTo(meta,{y:-18,opacity:0},{y:0,opacity:1,duration:.065,stagger:.009,ease:"power2.out"},beat.enter+.028)
+         .to(card,{autoAlpha:0,rotateY:side*-8,z:65,y:-13,duration:.052,ease:"sine.inOut"},beat.exit);
+     });
+     const measure=()=>{
+       headerOffset=header?header.getBoundingClientRect().top-root.getBoundingClientRect().top:stage.offsetHeight*3.4;
+     };
      const update=()=>{
        const vh=stage.offsetHeight||window.innerHeight;
        const distance=state.fraction*Math.max(1,(st?.end||vh)-(st?.start||0));
-       const startDescent=vh*.66,firstDepth=vh*1.12;
-       const total=Math.max(firstDepth+1,(st?.end||vh)-(st?.start||0));
-       // Match the camera to the actual position of the original scrolling
-       // DOM. The descent is already inside the tube when the heading arrives.
-       if(distance<=startDescent)current=.55*unit(distance/startDescent);
-       else if(distance<firstDepth)current=.55+.20*unit((distance-startDescent)/(firstDepth-startDescent));
-       else current=.75+.25*unit((distance-firstDepth)/(total-firstDepth));
+       const total=Math.max(vh*2.1,(st?.end||vh)-(st?.start||0));
+       // Extend the isolated brain sequence, then derive the handoff from
+       // the actual header's position, not a hard-coded screen breakpoint.
+       const startDescent=Math.min(total-vh*.35,Math.max(vh*1.55,(headerOffset||vh*3.4)-vh*1.18));
+       const prelude=Math.max(1,startDescent*.77);
+       const firstDepth=Math.min(total-1,Math.max(startDescent+vh*.40,(headerOffset||vh*3.4)-vh*.62));
+       if(distance<=prelude)current=.22*unit(distance/prelude);
+       else if(distance<=startDescent)current=.22+.33*unit((distance-prelude)/Math.max(1,startDescent-prelude));
+       else if(distance<firstDepth)current=.55+.20*unit((distance-startDescent)/Math.max(1,firstDepth-startDescent));
+       else current=.75+.25*unit((distance-firstDepth)/Math.max(1,total-firstDepth));
+       captions.progress(unit(current/.22));
        root.style.setProperty("--msz-text-shade",String(unit((current-.56)/.15)));
        root.style.setProperty("--msz-black",String(unit((state.fraction-.92)/.08)));
        root.style.setProperty("--msz-fallback-alpha",String(1-unit((current-.22)/.30)));
        // Scrolling can advance the intro but never locks the page.
-       if(current>=.22&&intro.progress<1){introTween?.kill();introTween=null;intro.progress=1;introStarted=true;}
-       engine?.update(current,cursor,Math.max(intro.progress,unit(current/.22)));
+       if(current>=.028&&intro.progress<1){introTween?.kill();introTween=null;intro.progress=1;introStarted=true;}
+       engine?.update(current,cursor,Math.max(intro.progress,unit(current/.028)));
      };
      const startIntro=()=>{
        if(dead||introStarted||!entered||!renderReady)return;
@@ -73,9 +100,9 @@ export default function MatteoSecurityJourney({children}){
      }).catch(()=>{if(!dead)root.dataset.modelFailed="true";});
      const tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{
        trigger:root,pin:stage,pinSpacing:false,start:"top top",end:"bottom bottom",
-       scrub:.75,anticipatePin:1,invalidateOnRefresh:true,refreshPriority:2
+       scrub:.86,anticipatePin:1,invalidateOnRefresh:true,refreshPriority:2,onRefresh:self=>{st=self;measure();update();}
      }});
-     st=tl.scrollTrigger;
+     st=tl.scrollTrigger;measure();
      tl.to(state,{fraction:1,duration:1,onUpdate:update},0);
      if(header){
        const reveal=gsap.timeline({scrollTrigger:{trigger:header,start:"top 98%",end:"top 35%",scrub:.55,invalidateOnRefresh:true}});
@@ -97,7 +124,7 @@ export default function MatteoSecurityJourney({children}){
      return()=>{
        dead=true;cancelAnimationFrame(frame);introObserver.disconnect();introTween?.kill();engine?.dispose();
        root.removeEventListener("pointermove",move);root.removeEventListener("pointerleave",leave);
-       px.tween.kill();py.tween.kill();
+       px.tween.kill();py.tween.kill();captions.kill();
        delete root.dataset.ready;delete root.dataset.active;delete root.dataset.modelFailed;
        ["--msz-text-shade","--msz-black","--msz-fallback-alpha"].forEach(k=>root.style.removeProperty(k));
      };
@@ -110,6 +137,13 @@ export default function MatteoSecurityJourney({children}){
        <div className="msz-fallback"><FallbackModel/></div>
        <canvas/>
        <div className="msz-vignette"/>
+     </div>
+     <div className="msz-brain-stories" aria-hidden="true">
+       {BRAIN_STORIES.map(beat=><article className={"msz-brain-story msz-story-"+beat.side} key={beat.label}>
+         <p className="msz-story-label" data-brain-copy>{beat.label}</p>
+         <h3 className="avant-legato-font">{beat.lines.map(line=><span className="msz-story-line" key={line}><span>{line}</span></span>)}</h3>
+         <p className="msz-story-copy" data-brain-copy>{beat.copy}</p>
+       </article>)}
      </div>
      <div className="msz-reading-shade" aria-hidden="true"/>
      <div className="msz-blackout" aria-hidden="true"/>

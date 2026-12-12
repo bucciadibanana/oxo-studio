@@ -253,7 +253,7 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    brainMaterials.set(m,m.opacity);
  }}});
  const introCloud=createMatteoBrainIntro(neural.brain,neural.cloud);
- const revealNormal=new T.Vector3(),revealPoint=new T.Vector3();
+ const revealNormal=new T.Vector3(),revealPoint=new T.Vector3(),frameRight=new T.Vector3(),frameUp=new T.Vector3();
 
  const world=new T.Group();scene.add(world);
  const m=buildPalette("#87c9de");
@@ -280,12 +280,25 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    // 55–100%: descend along -Y, while the actual next DOM section enters.
    const progress=clamp(p,0,1),orbit=soft(progress/.22),approach=soft((progress-.22)/.33),drop=soft((progress-.55)/.45);
    const fit=clamp(aspect/.91,.54,1);
+   const sequence=clamp(progress/.22,0,1);
+   const envelope=(a,b,c,d)=>soft((sequence-a)/(b-a))*(1-soft((sequence-c)/(d-c)));
+   // Three composed camera moves. Each starts before its type reveal and
+   // recentres after the last word, before the original tunnel transition.
+   const shotA=envelope(.075,.155,.405,.43);
+   const shotB=envelope(.365,.425,.675,.72);
+   const shotC=envelope(.645,.715,.965,.999);
+   const framing=clamp(shotA+shotB+shotC,0,1);
+   const side=clamp(shotA-shotB+shotC,-1,1);
    const opening=soft(intro),introRemainder=(1-opening)*(1-orbit);
    const pointerStrength=(1-approach)*(.30+.70*opening);
    // Gentle oblique-to-frontal dolly during the introductory assembly.
    let cx=lerp(compact?.65:1.20,compact?-.52:-1.85,orbit)+cursor.x*.30*pointerStrength+introRemainder*(compact?.7:1.9);
    let cy=lerp(.60,1.05,orbit)+cursor.y*.16*pointerStrength+introRemainder*.65;
    let cz=lerp(8.7,8.1,orbit)+introRemainder*2.7;
+   // Actual camera translation and focal variation, not a flat image pan.
+   cx+=(shotA*2.25-shotB*2.0+shotC*1.65)*(compact?.40:1);
+   cy+=shotA*.38+shotB*1.85+shotC*.82;
+   cz+=shotA*.20-shotB*.40+shotC*.58;
    cx=lerp(cx,0,approach);cy=lerp(cy,3.25,approach);cz=lerp(cz,.15,approach);
    const travel=drop*(SHAFT_LENGTH-4.0);
    const inner=shaftCenter(travel),ahead=shaftCenter(Math.min(SHAFT_LENGTH,travel+6.6));
@@ -302,7 +315,7 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    tunnel.update(time,travel);
    camera.up.set(0,Math.cos(approach*Math.PI/2),-Math.sin(approach*Math.PI/2));
    camera.position.set(cx,cy,cz);camera.aspect=aspect;
-   camera.fov=lerp(compact?44:38,65,approach)-5*drop;camera.updateProjectionMatrix();camera.lookAt(target);camera.rotateZ(Math.sin(drop*Math.PI)*.085);
+   camera.fov=lerp((compact?44:38)+shotA*1.5-shotB*2.5+shotC*3.0,65,approach)-5*drop;camera.updateProjectionMatrix();camera.lookAt(target);camera.rotateZ(Math.sin(drop*Math.PI)*.085+(!compact?-.025*shotA+.023*shotB-.012*shotC:0));
    bg.copy(entryBg).lerp(exitBg,soft((progress-.33)/.67));scene.background.copy(bg);scene.fog.color.copy(bg);scene.fog.density=.018+.023*approach;
    key.position.set(cx-3.1+introRemainder*2.1,cy+4.0,cz+1.6);key.target.position.copy(target);
    key.intensity=2.4*(.15+.85*soft((intro-.36)/.64));
@@ -315,8 +328,18 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    if(neural.rig.visible){
      // No peripheral rings or plinths — just the licensed anatomical surface.
      neural.rig.position.set(0,.15+(1-departure)*2.1+Math.sin(time*.58)*.035,-(1-departure)*1.3);
-     neural.rig.scale.setScalar(1.70*fit*(.48+.52*departure));
-     neural.brain.rotation.set(-.06+cursor.y*.14+introRemainder*.11,.55+Math.sin(time*.25)*.21+orbit*.62+cursor.x*.37-introRemainder*.65,0);
+     const textFit=compact?.72:.69*clamp(aspect/1.35,.75,1);
+     neural.rig.scale.setScalar(1.70*fit*(.48+.52*departure)*lerp(1,textFit,framing));
+     if(framing>.0001){
+       // Reserve space for the HTML typography in the actual camera frustum.
+       // Offsets are measured in world units from the visible camera plane.
+       const halfH=camera.position.distanceTo(neural.rig.position)*Math.tan(T.MathUtils.degToRad(camera.fov*.5));
+       frameRight.set(1,0,0).applyQuaternion(camera.quaternion);
+       frameUp.set(0,1,0).applyQuaternion(camera.quaternion);
+       neural.rig.position.addScaledVector(frameRight,compact?0:halfH*aspect*.45*side);
+       neural.rig.position.addScaledVector(frameUp,compact?halfH*.38*framing:halfH*.12*framing);
+     }
+     neural.brain.rotation.set(-.06+cursor.y*.14+introRemainder*.11+shotB*.16,.55+Math.sin(time*.25)*.21+orbit*.62+cursor.x*.37-introRemainder*.65+shotA*.32-shotB*.62+shotC*.38,0);
      neural.cloud.scale.setScalar(1+(1-departure)*.26);
      // A real clipping plane scans across the physical cortical surface.
      // At completion the plane lies below all anatomy; no persistent slicing.
