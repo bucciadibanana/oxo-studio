@@ -8,21 +8,22 @@ function seeded(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;r
 // Preserve the MRI mesh and its lighting model. A local-space field creates
 // fine optical variations and travelling light within the anatomical folds.
 export function finishCortex(material,uniforms){
- material.color.set("#b6c0c2");material.vertexColors=false;
- material.metalness=.13;material.roughness=.43;
+ material.color.set("#9dafbe");material.vertexColors=false;
+ material.metalness=.19;material.roughness=.32;
  material.emissive.set("#07111b");material.emissiveIntensity=.09;
- if("clearcoat" in material){material.clearcoat=.24;material.clearcoatRoughness=.46;}
- if("iridescence" in material){material.iridescence=.055;material.iridescenceIOR=1.33;}
- if("sheen" in material){material.sheen=.16;material.sheenColor.set("#bcc5c4");material.sheenRoughness=.76;}
+ if("clearcoat" in material){material.clearcoat=.65;material.clearcoatRoughness=.28;}
+ if("iridescence" in material){material.iridescence=.10;material.iridescenceIOR=1.36;}
+ if("sheen" in material){material.sheen=.13;material.sheenColor.set("#b5d3eb");material.sheenRoughness=.69;}
  material.onBeforeCompile=shader=>{
    shader.uniforms.uOxoTime=uniforms.time;
    shader.uniforms.uOxoEnergy=uniforms.energy;
    shader.uniforms.uOxoScan=uniforms.scan;
    shader.uniforms.uOxoMode=uniforms.mode;
    shader.uniforms.uOxoDissolve=uniforms.dissolve;
-   shader.vertexShader="varying vec3 vOxoCortex;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvOxoCortex=position;");
+   shader.vertexShader="attribute float aOxoCavity; varying float vOxoCavity; varying vec3 vOxoCortex;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvOxoCortex=position; vOxoCavity=aOxoCavity;");
    shader.fragmentShader=`
 varying vec3 vOxoCortex;
+varying float vOxoCavity;
 uniform float uOxoTime;
 uniform float uOxoEnergy;
 uniform float uOxoScan;
@@ -49,22 +50,28 @@ float oxoThreshold=mix(-.11,1.11,uOxoDissolve);
 if(oxoCut<oxoThreshold)discard;
 float oxoEdge=exp(-abs(oxoCut-oxoThreshold)*26.0)*sin(3.14159265*uOxoDissolve);
 float oxoFront=exp(-abs(oxoP.y-uOxoScan)*20.0)*uOxoMode;
-vec3 oxoStone=mix(vec3(.24,.28,.30),vec3(.58,.61,.59),oxoBroad);
-diffuseColor.rgb=oxoStone*(.78+.18*oxoRidge+.07*oxoGrain);
-diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.28,.39,.46),uOxoMode*.30);
+float oxoCrease=smoothstep(.49,.80,vOxoCavity);
+float oxoSurface=smoothstep(.12,.56,1.0-vOxoCavity);
+float oxoMarble=.5+.5*sin(oxoP.y*3.5+oxoP.z*4.2+oxoBroad*2.2);
+vec3 oxoStone=mix(vec3(.095,.16,.245),vec3(.40,.48,.56),oxoSurface*.75+oxoBroad*.20);
+oxoStone=mix(oxoStone,vec3(.13,.21,.33),oxoCrease*.63);
+diffuseColor.rgb=oxoStone*(.86+.15*oxoRidge+.065*oxoGrain);
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.28,.43),uOxoMode*.30);
 
 `);
    shader.fragmentShader=shader.fragmentShader.replace("#include <roughnessmap_fragment>",`
 #include <roughnessmap_fragment>
-roughnessFactor=clamp(roughnessFactor+(oxoGrain-.5)*.12+(oxoRidge-.5)*.10,.28,.61);
+roughnessFactor=clamp(roughnessFactor+(oxoGrain-.5)*.12+(oxoRidge-.5)*.10+oxoCrease*.11,.23,.54);
 `);
    shader.fragmentShader=shader.fragmentShader.replace("#include <emissivemap_fragment>",`
 #include <emissivemap_fragment>
 float oxoPulse=pow(.5+.5*sin(oxoP.y*4.5+oxoP.z*2.0-uOxoTime*.56+oxoBroad*3.0),7.0);
-totalEmissiveRadiance+=vec3(.20,.47,.66)*(oxoEdge*.72+oxoFront*.23+oxoPulse*.025*uOxoEnergy);
+vec3 oxoLight=mix(vec3(.045,.40,.83),vec3(.32,.16,.66),oxoMarble);
+float oxoSignal=oxoCrease*(.055+.42*oxoPulse)*uOxoEnergy;
+totalEmissiveRadiance+=oxoLight*(oxoEdge*.72+oxoFront*.30+oxoSignal);
 `);
  };
- material.customProgramCacheKey=()=>"oxo-cortex-mineral-v2";
+ material.customProgramCacheKey=()=>"oxo-cortex-observatory-v3";
  material.needsUpdate=true;
 }
 

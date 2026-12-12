@@ -86,3 +86,36 @@
 @media(max-width:899px){
  .msz-brain-only .msz-reading-shade{background:linear-gradient(90deg,#05090ee2,#05090e9c 68%,#05090e55)}
 }
+
+/* Editorial observatory composition. Position the live type as a vertically
+   centred flex column so GSAP rotation never overrides its CSS alignment. */
+.msz-brain-only .msz-visual{background:radial-gradient(ellipse at 68% 42%,#1d334b,#081522 56%,#040910 100%)}
+.msz-brain-only .msz-stage{background:#081522}
+.msz-brain-only .msz-vignette{background:radial-gradient(ellipse at 52% 43%,transparent 42%,#03091118 74%,#03071155 100%)}
+.msz-brain-only .msz-brain-story{top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;transform:none;width:41%;max-width:760px;padding-bottom:3vh;text-shadow:0 2px 26px #020711a0}
+.msz-brain-only .msz-story-left{left:7vw}
+.msz-brain-only .msz-story-right{right:6vw}
+.msz-brain-only .msz-story-label{display:flex;align-items:center;gap:10px;font-size:clamp(9px,.86vw,13px);letter-spacing:.14em;color:#bbddeb;margin-bottom:clamp(21px,3.4vh,42px)}
+.msz-brain-only .msz-story-label:before{content:"";width:20px;height:2px;background:#a4e7ff;box-shadow:0 0 12px #63d1ff80;flex:none}
+.msz-brain-only .msz-brain-story h3{width:100%;font-size:clamp(1.8rem,4.6vw,6.8rem);line-height:1.01;letter-spacing:-.063em;color:#f0f3f5}
+@supports(font-size:1cqi){.msz-brain-only .msz-brain-story h3{font-size:min(11.45cqi,6.8rem)}}
+.msz-brain-only .msz-story-copy{max-width:40ch;margin-top:clamp(23px,4.1vh,45px);font-size:clamp(.85rem,1.27vw,1.27rem);line-height:1.58;color:#d0e0e9}
+.msz-brain-only .msz-story-progress{display:flex;gap:6px;margin-top:clamp(22px,4.5vh,47px)}
+.msz-brain-only .msz-story-progress i{width:clamp(24px,3.2vw,55px);height:1px;background:#adcbda45}
+.msz-brain-only .msz-story-progress i[data-current=true]{height:2px;background:#9bdfff;box-shadow:0 0 9px #57bfff}
+@media(min-width:900px) and (max-height:690px){
+ .msz-brain-only .msz-brain-story{padding-top:7vh;padding-bottom:0}
+ .msz-brain-only .msz-story-label{margin-bottom:20px}
+ .msz-brain-only .msz-story-copy{margin-top:19px}
+ .msz-brain-only .msz-story-progress{margin-top:19px}
+}
+@media(max-width:899px){
+ .msz-brain-only .msz-brain-story{top:auto;bottom:max(7svh,32px);width:auto;max-width:none;left:6vw;right:6vw;display:block;padding:0}
+ .msz-brain-only .msz-brain-story h3{font-size:clamp(1.6rem,7.8vw,4rem);line-height:1.04}
+ @supports(font-size:1cqi){.msz-brain-only .msz-brain-story h3{font-size:min(9.4cqi,4rem)}}
+ .msz-brain-only .msz-story-label{font-size:8px;gap:7px;letter-spacing:.12em;margin-bottom:12px}
+ .msz-brain-only .msz-story-label:before{width:13px}
+ .msz-brain-only .msz-story-copy{font-size:clamp(.77rem,3.2vw,1.02rem);line-height:1.42;margin-top:13px;max-width:44ch}
+ .msz-brain-only .msz-story-progress{margin-top:15px;gap:4px}
+ .msz-brain-only .msz-story-progress i{width:24px}
+}

@@ -43,7 +43,7 @@ export default function MatteoSecurityJourney({children}){
      const stories=Array.from(root.querySelectorAll(".msz-brain-story"));
      const captions=gsap.timeline({paused:true});
      captions.to({clock:0},{clock:1,duration:1,ease:"none"},0);
-     gsap.set(stories,{autoAlpha:0});
+     gsap.set(stories,{autoAlpha:0,y:0,yPercent:0});
      stories.forEach((card,i)=>{
        const beat=BRAIN_STORIES[i],lines=card.querySelectorAll(".msz-story-line>span"),meta=card.querySelectorAll("[data-brain-copy]");
        const side=beat.side==="left"?-1:1;
@@ -143,6 +143,7 @@ export default function MatteoSecurityJourney({children}){
          <p className="msz-story-label" data-brain-copy>{beat.label}</p>
          <h3 className="avant-legato-font">{beat.lines.map(line=><span className="msz-story-line" key={line}><span>{line}</span></span>)}</h3>
          <p className="msz-story-copy" data-brain-copy>{beat.copy}</p>
+         <div className="msz-story-progress" aria-hidden="true" data-brain-copy>{BRAIN_STORIES.map((item,i)=><i key={item.label} data-current={item===beat?"true":"false"}/>)}</div>
        </article>)}
      </div>
      <div className="msz-reading-shade" aria-hidden="true"/>
