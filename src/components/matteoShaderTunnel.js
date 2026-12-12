@@ -1,157 +1,153 @@
 import * as T from "three";
-// OXO / PRISM DESCENT — original spatial architecture, no imported shaders.
-// One continuous folded shell, with an open flared throat and five vaulted
-// chambers. The same geometry function drives both the walls and the camera.
-export const SHAFT_LENGTH=84;
-const ENTRY=-2.65,TAU=Math.PI*2;
+// OXO / SYNAPTIC FLUX. An open, spatial fibre vortex, not a tube wall.
+// All ribbons and particles live in the same world as the MRI brain.
+export const SHAFT_LENGTH=96;
+const ENTRY=-3.4,TAU=Math.PI*2;
 const unit=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=unit(x);return x*x*(3-2*x);};
-const mix=T.MathUtils.lerp;
+function seeded(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
 export function shaftCenter(d){
-  const k=smooth(d/11);
-  return new T.Vector3(k*(1.12*Math.sin(d*.105)+.30*Math.sin(d*.23)),-1.99-d,k*(.91*Math.sin(d*.092+.45)+.20*Math.sin(d*.19)));
+ const k=smooth(d/13);
+ return new T.Vector3(k*(.88*Math.sin(d*.115)+.34*Math.sin(d*.24)), -1.99-d, k*(.75*Math.sin(d*.093)+.25*Math.sin(d*.21)));
 }
-// d / outer radius / polygon sides. The narrow necks are kept above 1.8
-// world units of clear radial space even after inserting the metal frames.
-const PROFILE=[
- [ENTRY,4.85,8],[-1.40,3.95,8],[0,2.10,0],
- [4,2.76,6],[9,4.38,6],[15,3.90,6],[18,2.62,6],
- [24,4.60,4],[30,4.38,4],[34,2.72,6],
- [40,4.64,8],[46,4.10,8],[51,2.66,6],
- [56,4.40,5],[63,4.72,5],[67,2.72,6],
- [72,4.46,6],[78,3.96,6],[81,2.75,6],[84,2.35,6]
-];
-function rotation(d){return d*.078+.24*Math.sin(d*.135);}
-function polygon(a,n){
- if(n===0)return 1;
- const step=TAU/n,x=((a+Math.PI/n)%step+step)%step-Math.PI/n;
- return mix(1,Math.cos(Math.PI/n)/Math.cos(x),.87);
+function radial(d){
+ const flare=1-smooth((d-ENTRY)/3.4);
+ const depth=smooth(d/9);
+ return 2.36+3.45*flare+depth*(.72+.38*Math.sin(d*.205)+.20*Math.sin(d*.46));
 }
-function profile(d){
- let i=0;
- while(i<PROFILE.length-2&&d>PROFILE[i+1][0])i++;
- const a=PROFILE[i],b=PROFILE[i+1],f=smooth((d-a[0])/(b[0]-a[0]));
- return {r:mix(a[1],b[1],f),n0:a[2],n1:b[2],f,theta:rotation(d)};
+function twist(d){
+ // At the mouth the strands curl into a coherent vortex, then stretch
+ // into slower, intertwined helices instead of repeated solid rings.
+ return 1.5*(1-smooth((d-ENTRY)/6.7))+.105*d+.29*Math.sin(d*.14);
 }
-function radius(p,a){
- const shape=mix(polygon(a-p.theta,p.n0),polygon(a-p.theta,p.n1),p.f);
- return p.r*shape;
+function fibrePoint(d,phase,layer,seed,side){
+ const c=shaftCenter(d),entry=1-smooth((d-ENTRY)/5.5);
+ const a=phase+twist(d)+.19*Math.sin(d*.29+seed*TAU)+layer*.12;
+ const r=radial(d)+layer*(.65+.22*Math.sin(d*.16+phase))+.17*Math.sin(d*.34+phase*3.0);
+ const width=(layer===0?.12:layer===1?.051:.021)*(1+.45*entry)*(.70+.65*seed);
+ const angle=a+side*width;
+ return new T.Vector3(c.x+Math.cos(angle)*(r+side*.055),c.y+side*.12*Math.sin(a+d*.2),c.z+Math.sin(angle)*(r+side*.055));
 }
-function wallPoint(d,a,inset=0,p=profile(d),c=shaftCenter(d)){
- const r=radius(p,a)-inset;
- return new T.Vector3(c.x+Math.cos(a)*r,c.y,c.z+Math.sin(a)*r);
-}
-// Build indexed geometry with consistent outward winding. The visible faces
-// are the inner faces, including the entrance's upward-facing flare.
-function buildSurface(rows,around){
- const positions=[],uv=[],indices=[];
- rows.forEach(({d,inset})=>{
-   const p=profile(d),c=shaftCenter(d);
-   for(let j=0;j<=around;j++){
-     const a=j/around*TAU;
-     positions.push(...wallPoint(d,a,inset,p,c).toArray());
-     uv.push(j/around,(d-ENTRY)/(SHAFT_LENGTH-ENTRY));
+function fibres(){
+ const rng=seeded(14593),positions=[],indices=[],uv=[],kind=[],seedAttr=[];
+ const count=[12,28,40],steps=340;
+ for(let layer=0;layer<3;layer++)for(let f=0;f<count[layer];f++){
+   const seed=rng(),phase=TAU*(f+.18*(rng()-.5))/count[layer],offset=positions.length/3;
+   for(let j=0;j<=steps;j++){
+     const d=ENTRY+(SHAFT_LENGTH-ENTRY)*j/steps;
+     for(const side of [-1,1]){
+       positions.push(...fibrePoint(d,phase,layer,seed,side).toArray());
+       uv.push((side+1)*.5,j/steps);kind.push(layer);seedAttr.push(seed);
+     }
    }
- });
- for(let i=0;i<rows.length-1;i++)for(let j=0;j<around;j++){
-   const a=i*(around+1)+j,b=a+1,c=a+around+1,e=c+1;
-   indices.push(a,b,c,b,e,c);
+   for(let j=0;j<steps;j++){const a=offset+j*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}
  }
  const g=new T.BufferGeometry();
  g.setAttribute("position",new T.Float32BufferAttribute(positions,3));
  g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
- g.setIndex(indices);g.computeVertexNormals();
- // Smooth the periodic angular seam, retaining the actual polygon folds.
- const normal=g.attributes.normal,p=new T.Vector3(),q=new T.Vector3();
- for(let i=0;i<rows.length;i++){
-   const a=i*(around+1),b=a+around;
-   p.fromBufferAttribute(normal,a).add(q.fromBufferAttribute(normal,b)).normalize();
-   normal.setXYZ(a,p.x,p.y,p.z);normal.setXYZ(b,p.x,p.y,p.z);
- }
- normal.needsUpdate=true;g.computeBoundingSphere();return g;
+ g.setAttribute("aLayer",new T.Float32BufferAttribute(kind,1));
+ g.setAttribute("aSeed",new T.Float32BufferAttribute(seedAttr,1));
+ g.setIndex(indices);g.computeBoundingSphere();return g;
 }
-function makeShell(){
- // More samples near the mouth for smooth flare-to-throat transition.
- const rows=Array.from({length:29},(_,i)=>({d:ENTRY*(1-i/28),inset:0}));
- for(let i=1;i<=360;i++)rows.push({d:SHAFT_LENGTH*i/360,inset:0});
- return buildSurface(rows,120);
+const fibreVertex=`
+attribute float aLayer;
+attribute float aSeed;
+varying vec2 vFibreUv;
+varying float vLayer;
+varying float vSeed;
+varying vec3 vWorld;
+void main(){
+ vFibreUv=uv;vLayer=aLayer;vSeed=aSeed;
+ vec4 p=modelMatrix*vec4(position,1.0);vWorld=p.xyz;
+ gl_Position=projectionMatrix*viewMatrix*p;
 }
-function band(d,w,inset){
- return buildSurface([
-   {d:d-w,inset:.008},{d:d-w*.69,inset},
-   {d:d+w*.69,inset},{d:d+w,inset:.008}
- ],120);
+`;
+const fibreFragment=`
+uniform float uTime;
+uniform float uTravel;
+uniform float uOpen;
+varying vec2 vFibreUv;
+varying float vLayer;
+varying float vSeed;
+varying vec3 vWorld;
+void main(){
+ float d=-3.4+99.4*vFibreUv.y;
+ float across=abs(vFibreUv.x*2.0-1.0);
+ float core=exp(-across*across*mix(7.5,2.7,step(.5,vLayer)));
+ float skirt=(1.0-smoothstep(.15,1.0,across));
+ float packet=pow(.5+.5*cos(d*.56-uTime*.97+vSeed*6.283),9.0);
+ float signal=pow(.5+.5*cos(d*.17-uTime*.38+vSeed*13.0),3.0);
+ float sweep=exp(-abs(d-uTravel-8.0)*.11);
+ float nearMouth=1.0-smoothstep(-1.0,8.0,d);
+ float head=smoothstep(-3.4,-2.5,d);
+ float tail=1.0-smoothstep(90.0,96.0,d);
+ float distanceToEye=length(cameraPosition-vWorld);
+ float depth=exp(-distanceToEye*.028);
+ float chroma=.5+.5*sin(vSeed*13.5+d*.065);
+ vec3 cyan=vec3(.055,.48,1.05),violet=vec3(.47,.15,.94);
+ vec3 color=mix(cyan,violet,chroma);
+ float wide=1.0-step(.5,vLayer);
+ color=mix(color,vec3(.76,.91,1.16),core*packet*.55);
+ float weight=mix(.42,.12,wide)*mix(1.0,.62,step(1.5,vLayer));
+ float alpha=(core*weight+skirt*wide*.085)*( .58+.64*packet+.26*signal+.23*sweep+.12*nearMouth);
+ gl_FragColor=vec4(color*(.82+.50*packet),alpha*depth*head*tail*uOpen);
+ #include <colorspace_fragment>
 }
-function inlay(d,w,inset){
- return buildSurface([{d:d-w,inset},{d:d+w,inset}],120);
+`;
+const dustVertex=`
+attribute float aSeed;
+attribute float aPhase;
+attribute float aDepth;
+uniform float uTime;
+uniform float uTravel;
+uniform float uPixel;
+uniform float uOpen;
+varying float vAlpha;
+varying vec3 vColor;
+void main(){
+ float s=fract(aDepth+uTime*(.017+.012*aSeed));
+ float d=-3.4+99.4*s;
+ float k=smoothstep(0.0,13.0,d);
+ float cx=k*(.88*sin(d*.115)+.34*sin(d*.24));
+ float cz=k*(.75*sin(d*.093)+.25*sin(d*.21));
+ float r=2.36+3.45*(1.0-smoothstep(-3.4,0.0,d))+smoothstep(0.0,9.0,d)*(.72+.38*sin(d*.205)+.20*sin(d*.46));
+ float a=aPhase+1.5*(1.0-smoothstep(-3.4,3.3,d))+.105*d+.29*sin(d*.14)+.20*sin(d*.29+aSeed*6.283);
+ r*=.66+.77*aSeed;
+ vec3 p=vec3(cx+r*cos(a),-1.99-d,cz+r*sin(a));
+ vec4 world=modelMatrix*vec4(p,1.0);
+ vec4 mv=viewMatrix*world;
+ gl_Position=projectionMatrix*mv;
+ gl_PointSize=clamp((1.1+3.1*aSeed)*uPixel*5.0/max(1.0,-mv.z),.8,5.4);
+ float near=exp(-abs(d-uTravel-9.0)*.040);
+ vAlpha=smoothstep(0.0,.035,s)*(1.0-smoothstep(.91,1.0,s))*(.14+.56*near)*uOpen;
+ vColor=mix(vec3(.12,.58,1.0),vec3(.66,.32,1.0),aSeed);
 }
-// Real PBR lighting/environment reflections, with a small original GLSL
-// extension for the anodized facets and integrated optical inlays.
-function vaultMaterial(uniforms){
- const mat=new T.MeshPhysicalMaterial({
-   color:0x66707c,metalness:.90,roughness:.27,clearcoat:.65,
-   clearcoatRoughness:.23,iridescence:.12,iridescenceIOR:1.42,
-   emissive:0x04070c,emissiveIntensity:1,side:T.BackSide
- });
- mat.onBeforeCompile=shader=>{
-   shader.uniforms.uVaultTime=uniforms.time;
-   shader.uniforms.uVaultTravel=uniforms.travel;
-   shader.uniforms.uVaultOpen=uniforms.open;
-   shader.vertexShader="varying vec2 vOxoVaultUv;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvOxoVaultUv=uv;");
-   shader.fragmentShader="varying vec2 vOxoVaultUv;\nuniform float uVaultTime;\nuniform float uVaultTravel;\nuniform float uVaultOpen;\n"+shader.fragmentShader;
-   shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",`
-#include <color_fragment>
-float oxoDepth=-2.65+vOxoVaultUv.y*86.65;
-float oxoA=vOxoVaultUv.x*6.28318530718;
-float oxoPhi=oxoA-oxoDepth*.078-.24*sin(oxoDepth*.135);
-float oxoTint=.5+.5*sin(oxoDepth*.093+.65*cos(oxoPhi*2.0));
-float oxoPanel=.5+.5*cos(oxoPhi*6.0+.33*sin(oxoDepth*.6));
-float oxoFold=pow(oxoPanel,2.0);
-float oxoBrush=.5+.5*sin(oxoDepth*58.0+.3*sin(oxoPhi*6.0));
-float oxoSeam=pow(.5+.5*cos(oxoDepth*1.38+1.25*sin(oxoPhi*3.0)),36.0);
-float oxoLong=pow(.5+.5*cos(oxoPhi*2.0+.20*sin(oxoDepth*.17)),62.0);
-float oxoShort=pow(.5+.5*cos(oxoPhi*6.0),85.0)*smoothstep(.72,.93,.5+.5*cos(oxoDepth*.76));
-float oxoPulse=pow(.5+.5*sin(oxoDepth*.52-uVaultTime*.74),6.0);
-vec3 oxoSteel=mix(vec3(.055,.078,.115),vec3(.11,.12,.17),oxoTint);
-diffuseColor.rgb=oxoSteel*(.69+.66*oxoFold+.05*oxoBrush)*(1.0-.33*oxoSeam);
-
-`);
-   shader.fragmentShader=shader.fragmentShader.replace("#include <roughnessmap_fragment>",`
-#include <roughnessmap_fragment>
-roughnessFactor=clamp(roughnessFactor+.11*(1.0-oxoFold)+.03*oxoBrush-.035*oxoLong,.20,.43);
-
-`);
-   shader.fragmentShader=shader.fragmentShader.replace("#include <emissivemap_fragment>",`
-#include <emissivemap_fragment>
-vec3 oxoIce=mix(vec3(.12,.52,.86),vec3(.40,.27,.76),oxoTint);
-float oxoSweep=exp(-abs(oxoDepth-uVaultTravel-7.5)*.19);
-float oxoMouth=1.0-smoothstep(-1.7,4.0,oxoDepth);
-float oxoGlow=(oxoLong*(.20+.34*oxoPulse)+oxoShort*.14+oxoSeam*.012+oxoMouth*.06+oxoSweep*.065)*uVaultOpen;
-totalEmissiveRadiance+=oxoIce*oxoGlow;
-
-`);
- };
- mat.customProgramCacheKey=()=>"oxo-prismatic-vault-v1";
- return mat;
+`;
+const dustFragment=`
+varying float vAlpha;
+varying vec3 vColor;
+void main(){
+ float r=length(gl_PointCoord-.5)*2.0;
+ float a=exp(-r*r*5.8)*(1.0-smoothstep(.72,1.0,r));
+ gl_FragColor=vec4(vColor,a*vAlpha);
+ #include <colorspace_fragment>
 }
+`;
 export function createMatteoShaderTunnel(parent){
  const group=new T.Group();parent.add(group);
- const uniforms={time:{value:0},travel:{value:0},open:{value:0}};
- group.add(new T.Mesh(makeShell(),vaultMaterial(uniforms)));
- const frameMat=new T.MeshStandardMaterial({color:0x394550,metalness:.92,roughness:.26,side:T.DoubleSide});
- const lightMat=new T.MeshStandardMaterial({color:0xb5dce7,metalness:.32,roughness:.22,emissive:0x77b7df,emissiveIntensity:.75,side:T.DoubleSide});
- // Architectural ribs mark chamber thresholds, not a row of repetitive
- // floating rings. The metal frame follows the exact wall and has depth.
- const frames=[[-1.86,.24,.13],[2.25,.25,.16],[18,.40,.19],[34,.42,.19],[51,.40,.19],[67,.42,.19],[81,.32,.16]];
- for(const [d,w,h] of frames){
-   group.add(new T.Mesh(band(d,w,h),frameMat));
-   group.add(new T.Mesh(inlay(d,w*.065,h+.012),lightMat));
- }
- // A dark endcap is beyond the final camera mark.
- const end=new T.Mesh(new T.CircleGeometry(5.1,64),new T.MeshBasicMaterial({color:0x05090e,side:T.DoubleSide}));
- end.rotation.x=Math.PI/2;end.position.copy(shaftCenter(SHAFT_LENGTH));group.add(end);
- return {group,update(time,travel,open=1){
-   uniforms.time.value=time;uniforms.travel.value=travel;uniforms.open.value=open;
-   lightMat.emissiveIntensity=.08+open*(.66+.07*Math.sin(time*.6));
+ const uniforms={uTime:{value:0},uTravel:{value:0},uOpen:{value:0},uPixel:{value:1}};
+ const mat=new T.ShaderMaterial({uniforms,vertexShader:fibreVertex,fragmentShader:fibreFragment,transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false});
+ const mesh=new T.Mesh(fibres(),mat);mesh.frustumCulled=false;group.add(mesh);
+ const rng=seeded(8229),count=2700,seeds=[],phases=[],depths=[];
+ for(let i=0;i<count;i++){seeds.push(rng());phases.push(rng()*TAU);depths.push(rng());}
+ const g=new T.BufferGeometry();
+ g.setAttribute("position",new T.BufferAttribute(new Float32Array(count*3),3));
+ g.setAttribute("aSeed",new T.Float32BufferAttribute(seeds,1));
+ g.setAttribute("aPhase",new T.Float32BufferAttribute(phases,1));
+ g.setAttribute("aDepth",new T.Float32BufferAttribute(depths,1));
+ const points=new T.Points(g,new T.ShaderMaterial({uniforms,vertexShader:dustVertex,fragmentShader:dustFragment,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));
+ points.frustumCulled=false;group.add(points);
+ return {group,update(time,travel,open=1,dpr=1){
+   uniforms.uTime.value=time;uniforms.uTravel.value=travel;uniforms.uOpen.value=open;uniforms.uPixel.value=dpr;
  }};
 }

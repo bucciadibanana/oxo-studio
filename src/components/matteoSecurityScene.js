@@ -1,4 +1,5 @@
 import * as T from "three";
+import { createCortexSpectrum } from "./matteoCortexSpectrum.js";
 import { finishCortex, createNeuralTransfer } from "./matteoNeuralMatter.js";
 import { createMatteoBrainIntro } from "./matteoBrainIntro.js";
 import { createMatteoShaderTunnel, shaftCenter, SHAFT_LENGTH } from "./matteoShaderTunnel.js";
@@ -247,7 +248,7 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
  const texture=haloTexture(),neural=brainRig(scene,texture,mri);
  neural.orbit.visible=false;neural.plinth.visible=false;neural.finalShield.visible=false;neural.glowSprite.material.opacity=.06;
  const brainMaterials=new Map(),brainSurfaceMaterials=new Set(),revealPlane=new T.Plane();
- const cortexUniforms={time:{value:0},energy:{value:0}};
+ const cortexUniforms={time:{value:0},energy:{value:0},scan:{value:-2},mode:{value:0}};
  neural.brain.traverse(o=>{if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats)if(m.transparent){
    if(o.isMesh&&mri&&o.geometry===mri){m.opacity=.98;m.emissiveIntensity=.14;finishCortex(m,cortexUniforms);}
    else if(o.isPoints){m.opacity*=.57;}
@@ -255,11 +256,12 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    brainMaterials.set(m,m.opacity);
  }}});
  const introCloud=createMatteoBrainIntro(neural.brain,neural.cloud);
+ const spectrum=createCortexSpectrum(neural.brain,neural.cloud,mri,neural.paths);
  const transfer=createNeuralTransfer(scene,neural.cloud);
  const revealNormal=new T.Vector3(),revealPoint=new T.Vector3(),frameRight=new T.Vector3(),frameUp=new T.Vector3();
 
  const world=new T.Group();scene.add(world);
- // One continuous sculpted aperture and prismatic vault, no separate collar.
+ // Open 3D fibre vortex, no solid walls, no mechanical collar.
  const tubeGroup=new T.Group();world.add(tubeGroup);
  const tunnel=createMatteoShaderTunnel(tubeGroup);
  tubeGroup.visible=false;
@@ -287,6 +289,9 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    const shotA=envelope(.075,.155,.405,.43);
    const shotB=envelope(.365,.425,.675,.72);
    const shotC=envelope(.645,.715,.965,.999);
+   const digital=clamp(shotB*.95+shotC*.56,0,1);
+   const spread=clamp(shotC*.82+soft((progress-.235)/.10)*(1-soft((progress-.34)/.14)),0,1);
+   const scanY=lerp(-1.48,1.48,soft((sequence-.365)/.31));
    const framing=clamp(shotA+shotB+shotC,0,1);
    const side=clamp(shotA-shotB+shotC,-1,1);
    const opening=soft(intro),introRemainder=(1-opening)*(1-orbit);
@@ -296,20 +301,20 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    let cy=lerp(.60,1.05,orbit)+cursor.y*.16*pointerStrength+introRemainder*.65;
    let cz=lerp(8.7,8.1,orbit)+introRemainder*2.7;
    // Actual camera translation and focal variation, not a flat image pan.
-   cx+=(shotA*2.25-shotB*2.0+shotC*1.65)*(compact?.40:1);
-   cy+=shotA*.38+shotB*1.85+shotC*.82;
-   cz+=shotA*.20-shotB*.40+shotC*.58;
+   cx+=(shotA*3.0-shotB*2.75+shotC*2.1)*(compact?.42:1);
+   cy+=shotA*.18+shotB*2.6+shotC*.64;
+   cz+=shotA*.02-shotB*.70+shotC*.38;
    // A macro beat on the folds, then a continuous camera tilt into the
    // illuminated throat. The macro shot happens after the third caption.
    const macro=Math.sin(Math.PI*clamp((progress-.22)/.17,0,1))**2;
    const tip=soft((progress-.29)/.26);
    cx+=macro*(compact?.45:1.10);cy+=macro*.64;cz-=macro*2.0;
    cx=lerp(cx,0,tip);cy=lerp(cy,3.25,tip);cz=lerp(cz,.15,tip);
-   const travel=drop*(SHAFT_LENGTH-4.0);
-   const inner=shaftCenter(travel),ahead=shaftCenter(Math.min(SHAFT_LENGTH,travel+6.6));
+   const travel=drop*(SHAFT_LENGTH-9.0);
+   const inner=shaftCenter(travel),ahead=shaftCenter(Math.min(SHAFT_LENGTH,travel+8.8));
    // Move down the actual centreline after clearing the opening. The initial
    // offset is five units above the opening and diminishes during the entry.
-   const enter=soft(drop/.16);
+   const enter=soft(drop/.115);
    target.set(0,.22+macro*.40,0).lerp(ahead,tip);
    if(drop>0){
      cx=lerp(0,inner.x,enter);cz=lerp(.15,inner.z,enter);
@@ -317,22 +322,23 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    }
    camera.up.set(0,Math.cos(tip*Math.PI/2),-Math.sin(tip*Math.PI/2));
    camera.position.set(cx,cy,cz);camera.aspect=aspect;
-   camera.fov=lerp((compact?44:38)+shotA*1.5-shotB*2.5+shotC*3.0-macro*5.5,65,tip)-5*drop;camera.updateProjectionMatrix();camera.lookAt(target);camera.rotateZ(Math.sin(drop*Math.PI)*.075+enter*Math.sin(travel*.135)*(compact?.065:.14)+(!compact?-.025*shotA+.023*shotB-.012*shotC:0));
+   camera.fov=lerp((compact?44:38)+shotA*1.5-shotB*2.5+shotC*3.0-macro*5.5,69,tip)-7*drop;camera.updateProjectionMatrix();camera.lookAt(target);camera.rotateZ(Math.sin(drop*Math.PI)*.12+enter*Math.sin(travel*.115)*(compact?.065:.17)+(!compact?-.03*shotA+.04*shotB-.02*shotC:0));
    bg.copy(entryBg).lerp(exitBg,soft((progress-.33)/.67));scene.background.copy(bg);scene.fog.color.copy(bg);scene.fog.density=.018+.023*approach;
    key.position.set(cx-3.1+introRemainder*2.1,cy+4.0,cz+1.6);key.target.position.copy(target);
    key.intensity=2.4*(.15+.85*soft((intro-.36)/.64))*(1+.18*macro);
-   cortexUniforms.time.value=time;cortexUniforms.energy.value=opening*(.65+.35*framing+.50*macro);
+   cortexUniforms.time.value=time;cortexUniforms.energy.value=opening*(.75+.50*framing+.60*macro);
+   cortexUniforms.scan.value=scanY;cortexUniforms.mode.value=digital;
    rim.position.set(3.0,2.4,-3.6);rim.target.position.set(0,0,0);rim.color.set("#85cfe7");rim.intensity=2.6*(.45+.55*opening);
    fill.position.set(cx,cy+.3,cz-.7);fill.intensity=18+12*drop;fill.color.set("#c8dce8");
-   const shaftReveal=soft((progress-.255)/.245);
-   tubeGroup.visible=shaftReveal>.002;tubeGroup.position.y=-3.4*(1-shaftReveal);
-   tunnel.update(time,travel,shaftReveal);
-   const departure=1-soft((progress-.27)/.25);
+   const shaftReveal=soft((progress-.235)/.215);
+   tubeGroup.visible=shaftReveal>.002;tubeGroup.position.y=-1.85*(1-shaftReveal);
+   tunnel.update(time,travel,shaftReveal,dpr);
+   const departure=1-soft((progress-.285)/.235);
    neural.rig.visible=departure>.008;
    if(neural.rig.visible||(progress>.22&&progress<.57)){
      // No peripheral rings or plinths — just the licensed anatomical surface.
      neural.rig.position.set(0,.15+(1-departure)*1.15+Math.sin(time*.58)*.035,-(1-departure)*.85);
-     const textFit=compact?.72:.69*clamp(aspect/1.35,.75,1);
+     const textFit=compact?.68:.67*clamp(aspect/1.35,.75,1);
      neural.rig.scale.setScalar(1.70*fit*(.48+.52*departure)*lerp(1,textFit,framing));
      if(framing>.0001){
        // Reserve space for the HTML typography in the actual camera frustum.
@@ -352,7 +358,8 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
      revealNormal.set(0,1,0).transformDirection(neural.brain.matrixWorld);
      revealPoint.set(0,lerp(1.65,-1.65,shell)+(1-departure)*3.25,0).applyMatrix4(neural.brain.matrixWorld);
      revealPlane.setFromNormalAndCoplanarPoint(revealNormal,revealPoint);
-     brainMaterials.forEach((opacity,material)=>{const surface=brainSurfaceMaterials.has(material);material.opacity=opacity*departure*(surface?shell:network);if(surface)material.depthWrite=shell*departure>.66;});
+     brainMaterials.forEach((opacity,material)=>{const surface=brainSurfaceMaterials.has(material);const alpha=surface?shell*departure*(1-.79*digital)*(1-.42*spread):network*departure*(.67+.33*digital);material.opacity=opacity*alpha;if(surface)material.depthWrite=alpha>.72;});
+     spectrum.update(time,scanY,digital,spread,network*departure,dpr);
      neural.glowSprite.material.opacity=.06*opening*departure;
      introCloud.update(intro,dpr);
      const pos=neural.pulseAttr.array,paths=neural.paths;

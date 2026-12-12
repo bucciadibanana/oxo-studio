@@ -14,19 +14,23 @@ export function finishCortex(material,uniforms){
  material.onBeforeCompile=shader=>{
    shader.uniforms.uOxoTime=uniforms.time;
    shader.uniforms.uOxoEnergy=uniforms.energy;
+   shader.uniforms.uOxoScan=uniforms.scan;
+   shader.uniforms.uOxoMode=uniforms.mode;
    shader.vertexShader="varying vec3 vOxoCortex;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvOxoCortex=position;");
-   shader.fragmentShader="varying vec3 vOxoCortex;\nuniform float uOxoTime;\nuniform float uOxoEnergy;\n"+shader.fragmentShader;
+   shader.fragmentShader="varying vec3 vOxoCortex;\nuniform float uOxoTime;\nuniform float uOxoEnergy;\nuniform float uOxoScan;\nuniform float uOxoMode;\n"+shader.fragmentShader;
    shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",`
 #include <color_fragment>
 vec3 oxoP=vOxoCortex;
 float oxoWarp=sin(oxoP.x*9.1+sin(oxoP.z*6.2))*cos(oxoP.y*7.4-oxoP.z*4.1);
 float oxoField=sin(oxoP.z*16.0+oxoP.y*7.5+oxoWarp*2.7+sin(oxoP.x*14.0));
 float oxoDetail=.5+.5*sin(oxoP.x*72.0+oxoP.y*64.0+oxoP.z*42.0+oxoWarp*1.4);
-float oxoVeins=pow(.5+.5*oxoField,12.0);
+float oxoVeins=pow(.5+.5*oxoField,10.0);
+float oxoFront=exp(-abs(oxoP.y-uOxoScan)*18.0)*uOxoMode;
 float oxoWave=pow(.5+.5*sin(oxoP.y*5.6+oxoP.z*2.8-uOxoTime*.85+oxoWarp),5.0);
 float oxoTint=.5+.5*sin(oxoP.x*2.1+oxoP.z*2.4+oxoWarp*.55);
 vec3 oxoAlloy=mix(vec3(.12,.25,.34),vec3(.27,.19,.36),oxoTint);
-diffuseColor.rgb=mix(diffuseColor.rgb*.61,oxoAlloy,.49)*(.86+.14*oxoDetail);
+diffuseColor.rgb=mix(diffuseColor.rgb*.81,oxoAlloy,.42)*(.85+.15*oxoDetail);
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.62,.89),oxoFront*.74);
 
 `);
    shader.fragmentShader=shader.fragmentShader.replace("#include <roughnessmap_fragment>",`
@@ -36,7 +40,7 @@ roughnessFactor=clamp(roughnessFactor+oxoDetail*.095-oxoVeins*.06,.17,.48);
    shader.fragmentShader=shader.fragmentShader.replace("#include <emissivemap_fragment>",`
 #include <emissivemap_fragment>
 vec3 oxoSignal=mix(vec3(.10,.62,.91),vec3(.50,.26,.92),oxoTint);
-totalEmissiveRadiance+=oxoSignal*oxoVeins*(.025+oxoWave*.19)*uOxoEnergy;
+totalEmissiveRadiance+=oxoSignal*(oxoVeins*(.045+oxoWave*.32)*uOxoEnergy+oxoFront*.65);
 `);
  };
  material.customProgramCacheKey=()=>"oxo-cortex-alloy-v1";

@@ -15,3 +15,7 @@ Visual references: BigWings' Aya Tunnel (documented in https://github.com/exssta
 ## Prismatic vault revision
 
 The previous folded cylindrical tunnel and separate mouth have been replaced by an original continuous 84-unit prismatic vault, with an eight-sided flare, five changing chamber profiles (hexagonal, quadrangular, octagonal, pentagonal, hexagonal), seven inset architectural ribs and a matching centreline camera path. The walls use Three.js physical materials with environment reflections and original GLSL optical details. No new third-party source, shader or asset was imported. Earlier visual references are retained for historical attribution; this revision was designed in code, not copied from Shadertoy. Brain model, captions, and the original stack reading track remain unchanged.
+
+## Synaptic Flux revision
+
+The solid prismatic shell has been replaced by 80 continuous spatial ribbons (12 broad, 28 middle, 40 fine) and 2,700 animated points. The entrance curls into a fibre vortex; its centreline, camera trajectory, and all geometry share one coordinate system. Original GLSL handles moving light packets, depth attenuation and colour, with no imported shader or remote assets. The MRI-based cortex retains the licensed source geometry; 15 actual cross-sections, surface point scan and conceptual interior arcs animate as artistic effects, not medical measurements. The original typographic sequence, stack content and scroll linkage are retained.
