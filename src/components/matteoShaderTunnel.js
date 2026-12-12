@@ -1,235 +1,212 @@
 import * as T from "three";
 
-// OXO / APERTURE. One sculptural space, not repeated tunnel rings.
-// Original geometry: thick swept surfaces, an opening iris, three monumental
-// folded metal wings, and a second offset layer of transparent light fins.
-// Every architectural element follows the same world-space camera path.
-export const SHAFT_LENGTH=108;
-const ENTRY=-3.6,TAU=Math.PI*2;
+// OXO / DATA GALLERY
+// Direct architectural adaptation of museumJourneyScene.js and
+// libraryJourneyScene.js: dark solid geometry, blue-grey edge outlines,
+// illuminated rails, a straight axial corridor and a monumental final hall.
+// Local gallery -Z is rotated into the existing brain journey's world -Y.
+export const SHAFT_LENGTH=142;
+const ENTRY_Y=-1.99,TAU=Math.PI*2;
 const unit=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=unit(x);return x*x*(3-2*x);};
-const mix=T.MathUtils.lerp;
+export function shaftCenter(d){return new T.Vector3(0,ENTRY_Y-d,0);}
 function seeded(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
-export function shaftCenter(d){
- const k=smooth(d/12);
- return new T.Vector3(k*(1.12*Math.sin(d*.086)+.36*Math.sin(d*.213)),-1.99-d,k*(.92*Math.sin(d*.078+.38)+.23*Math.sin(d*.19)));
-}
-// Compression, an enormous central gallery, then a final illuminated throat.
-// No periodic repetition; the section and its scale develop over the journey.
-const profile=[[-3.6,5.25],[0,2.95],[7,3.55],[17,5.75],[28,6.65],[39,4.35],[48,3.25],[62,5.65],[76,7.10],[89,5.20],[98,3.35],[108,3.05]];
-function radiusAt(d){
- let i=0;
- while(i<profile.length-2&&d>profile[i+1][0])i++;
- const a=profile[i],b=profile[i+1];
- return mix(a[1],b[1],smooth((d-a[0])/(b[0]-a[0])));
-}
-function twistAt(d){return .077*d+.35*Math.sin(d*.11)+.16*Math.sin(d*.23);}
-function wingPoint(d,t,band,layer=0,skin=0){
- const c=shaftCenter(d),f=smooth((d-2)/18);
- const phase=band*TAU/3+layer*TAU/6+twistAt(d)+.11*Math.sin(d*.18+band*2.1);
- const half=(layer?.40:.76)+.14*f*Math.sin(d*.091+band*.45);
- const a=phase+t*half;
- // Roll the actual cross-section outward at the edges: every wing is a
- // curved solid, not a flat glowing stripe on the wall.
- const crease=.24*Math.cos(t*Math.PI)+.24*t*Math.sin(d*.14+band*2.1);
- const fold=.18*Math.sin(t*TAU+d*.16+band)*Math.cos(t*Math.PI*.5);
- const r=radiusAt(d)+layer*(1.15+.16*Math.sin(d*.13))+crease+fold+.20*t*t+skin;
- return new T.Vector3(c.x+Math.cos(a)*r,c.y+.22*t*Math.sin(d*.095+band),c.z+Math.sin(a)*r);
-}
-function petalPoint(d,t,band,skin=0){
- const c=shaftCenter(d),f=smooth((d-ENTRY)/6.7);
- const a=band*TAU/6+(1-f)*.94+twistAt(d)*.38+t*(.49-.07*Math.sin(f*Math.PI));
- const r=radiusAt(d)+.24*(1-t*t)+.18*Math.sin(t*Math.PI+f*2.1)+.14*(1-f)+skin;
- return new T.Vector3(c.x+Math.cos(a)*r,c.y+(1-f)*.48*Math.sin(t*Math.PI*.5),c.z+Math.sin(a)*r);
-}
-// Indexed solid strip with two skins and four closed edges. UVs stay aligned
-// on the two skins. All vertices/indices are static; only light changes.
-function solidStrip(point,start,end,rows,cols,thickness){
- const positions=[],uv=[],indices=[];
- const stride=cols+1,side=(rows+1)*stride;
- for(let k=0;k<2;k++)for(let i=0;i<=rows;i++){
-   const d=mix(start,end,i/rows);
-   for(let j=0;j<=cols;j++){
-     const t=-1+2*j/cols,p=point(d,t,k*thickness);
-     positions.push(p.x,p.y,p.z);uv.push(j/cols,(d-ENTRY)/(SHAFT_LENGTH-ENTRY));
+
+// Define all volumes in the same readable gallery coordinates as Musei.
+// The passage remains open: no door, ceiling slab or prop crosses its axis.
+function architecture(mobile){
+ const frames=[],walls=[],racks=[],lamps=[],accents=[],arches=[];
+ const add=(arr,x,y,z,w,h,d,color)=>arr.push({x,y,z,w,h,d,color});
+ const frame=(...args)=>add(frames,...args);
+ const wall=(...args)=>add(walls,...args);
+ const rack=(...args)=>add(racks,...args);
+ const lamp=(...args)=>add(lamps,...args);
+ const accent=(...args)=>add(accents,...args);
+ const rand=seeded(8261);
+ // The entrance echoes the original Museum portico. Two open archways are
+ // followed by the regular bays, all in the same dark architectural palette.
+ for(const z of [1.5,-2.5,-6.5]){
+   for(const side of [-1,1]){
+     frame(side*3.1,-.05,z,.60,6.15,.85);
+     frame(side*3.1,-3.04,z,.94,.33,1.04);
+     frame(side*3.1,2.95,z,1.04,.35,1.04);
+     lamp(side*2.78,-.03,z+.43,.022,5.25,.025);
+     frame(0,side*3.24,z,6.55,.38,.85);
    }
  }
- const quad=(a,b,c,d,flip=false)=>{
-   if(flip)indices.push(a,c,b,b,c,d);else indices.push(a,b,c,b,d,c);
- };
- for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
-   const a=i*stride+j,b=a+1,c=a+stride,d=c+1;
-   quad(a,b,c,d,true);quad(a+side,b+side,c+side,d+side);
- }
- for(let i=0;i<rows;i++){
-   let a=i*stride,b=a+stride;quad(a,a+side,b,b+side);
-   a+=cols;b+=cols;quad(a,a+side,b,b+side,true);
- }
- for(let j=0;j<cols;j++){
-   let a=j,b=j+1;quad(a,b,a+side,b+side,true);
-   a+=rows*stride;b+=rows*stride;quad(a,b,a+side,b+side);
- }
- const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(positions,3));
- g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();return g;
-}
-function edgeGeometry(point,start,end,rows,edge){
- // A narrow inlaid face following the solid surface, not a floating line.
- const pos=[],uv=[],idx=[];
- for(let i=0;i<=rows;i++){
-   const d=mix(start,end,i/rows);
-   for(const t of [edge-.013,edge+.013]){
-     const p=point(d,t,-.018);pos.push(p.x,p.y,p.z);uv.push(t*.5+.5,(d-ENTRY)/(SHAFT_LENGTH-ENTRY));
+ // The entire shaft is a square architectural gallery, not a twisting
+ // tube. Its walls, cross members and repeated bays create the strong
+ // one-point perspective of Biblioteche and Musei.
+ const start=-6.5,end=-108,mid=(start+end)/2,len=start-end;
+ wall(0,-3.36,mid,8.2,.18,len);
+ wall(0,3.36,mid,8.2,.18,len);
+ for(const side of [-1,1]){
+   wall(side*4.05,0,mid,.18,6.9,len);
+   // Continuous edge and ceiling lights directly recall both portfolio halls.
+   for(const y of [-2.84,2.84]){
+     frame(side*2.91,y,mid,.18,.18,len);
+     lamp(side*2.79,y,mid,.025,.025,len);
    }
  }
- for(let i=0;i<rows;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
- const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));
- g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();return g;
+ // Keep the density close to the library scene, but use rack units,
+ // recessed equipment, patch panels and cable channels instead of books.
+ const bays=mobile?23:34,step=101/bays;
+ for(let i=0;i<bays;i++){
+   const z=-7.8-i*step;
+   for(const side of [-1,1]){
+     frame(side*3.22,0,z,.42,6.3,.46);
+     frame(side*3.22,-2.94,z,.77,.39,.83);
+     frame(side*3.22,2.93,z,.81,.28,.84);
+     const zc=z-step*.50;
+     // Equipment sits against the wall, leaving a clear 5.4-unit aisle.
+     rack(side*3.52,-.13,zc,.86,4.92,step*.86,0x182530);
+     frame(side*3.05,-2.68,zc,.12,.17,step*.86);
+     frame(side*3.05,2.43,zc,.12,.15,step*.86);
+     for(const edge of [-1,1])frame(side*3.05,-.10,zc+edge*step*.40,.12,4.98,.09);
+     const units=mobile?6:9;
+     for(let level=0;level<units;level++){
+       const y=-2.18+level*(4.27/(units-1));
+       const tint=[0x182530,0x1d303e,0x20323d][Math.floor(rand()*3)];
+       rack(side*3.015,y,zc,.12,.37,step*.69,tint);
+       // Ventilation and individual status lamps are actual volumes.
+       const vents=mobile?3:6;
+       for(let v=0;v<vents;v++){
+         rack(side*2.944,y,zc-step*.25+step*.50*(v+.5)/vents,.022,.15,step*.043,0x0c1720);
+       }
+       accent(side*2.933,y+.10,zc+step*.27,.028,.034,.052,level%4===0?0xa9dce6:0x508298);
+     }
+     lamp(side*2.78,2.62,zc,.035,.035,step*.82);
+     frame(side*3.18,-2.79,zc,.60,.12,step*.94);
+   }
+   for(const y of [-3.02,3.02])frame(0,y,z,6.48,.24,.46);
+   // Floor joints and an understated ceiling grid run across the bays.
+   for(const y of [-3.245,3.245])accent(0,y,z,7.77,.018,.022,0x7197aa);
+   if(i%4===0){
+     // Vault profiles are borrowed from the museum's actual architectural ribs.
+     for(const r of [2.93,3.08]){
+       for(let j=0;j<48;j++){
+         const a=Math.PI*j/48,b=Math.PI*(j+1)/48;
+         arches.push(Math.cos(a)*r,-.08+Math.sin(a)*r,z,Math.cos(b)*r,-.08+Math.sin(b)*r,z);
+       }
+     }
+   }
+ }
+ // At the end the corridor expands into a genuine double-height data hall.
+ // Return walls frame the entrance without closing the central passage.
+ const roomStart=-108,roomEnd=-143,roomMid=(roomStart+roomEnd)/2;
+ wall(0,-6.30,roomMid,14,.18,35);
+ wall(0,6.30,roomMid,14,.18,35);
+ wall(0,0,roomEnd,14,12.6,.24);
+ for(const side of [-1,1]){
+   wall(side*6.93,0,roomMid,.18,12.6,35);
+   wall(side*5.45,0,roomStart,3.05,12.6,.30);
+   for(const y of [-4.6,4.6])wall(0,y,roomStart,7.5,3.15,.30);
+   for(let j=0;j<7;j++){
+     const z=-110.3-j*4.6;
+     frame(side*5.80,0,z,.64,11.50,.69);
+     for(const y of [-5.67,5.67])frame(side*5.80,y,z,1.16,.52,1.13);
+     if(j<6){
+       // Wide, recessed glass/equipment cabinets in the final gallery.
+       rack(side*6.25,0,z-2.10,.88,8.4,3.8,0x1a2835);
+       for(let k=0;k<10;k++){
+         const y=-3.6+k*.8;
+         rack(side*5.75,y,z-2.10,.12,.53,3.48,0x233541);
+         accent(side*5.66,y+.13,z-2.10+1.40,.028,.045,.080,0x90d3e2);
+       }
+       lamp(side*5.67,4.48,z-2.10,.043,.045,3.58);
+     }
+   }
+   for(const y of [-5.36,5.36]){
+     frame(side*5.35,y,roomMid,.19,.19,34);
+     lamp(side*5.22,y,roomMid,.038,.038,34);
+   }
+ }
+ for(const z of [-111,-117,-123,-129,-135,-141]){
+   for(const r of [5.82,6.04])for(let i=0;i<64;i++){
+     const a=Math.PI*i/64,b=Math.PI*(i+1)/64;
+     arches.push(Math.cos(a)*r,-.12+Math.sin(a)*r,z,Math.cos(b)*r,-.12+Math.sin(b)*r,z);
+   }
+   for(const y of [-6.18,6.18])accent(0,y,z,13.8,.02,.025,0x7197aa);
+ }
+ // Final focal point: a physical data core at the far end of the hall.
+ // It uses the point-cloud visual language of the sculpture finale in Musei.
+ return {frames,walls,racks,lamps,accents,arches};
 }
-function metalMaterial(uniforms){
- const mat=new T.MeshPhysicalMaterial({
-   color:0x68819a,metalness:.76,roughness:.30,clearcoat:.71,clearcoatRoughness:.22,
-   iridescence:.14,iridescenceIOR:1.41,emissive:0x040a15,emissiveIntensity:.6,
-   envMapIntensity:1.08,side:T.DoubleSide,transparent:true,opacity:0,depthWrite:false
- });
- mat.onBeforeCompile=shader=>{
-   shader.uniforms.uApertureTime=uniforms.time;
-   shader.uniforms.uApertureTravel=uniforms.travel;
-   shader.uniforms.uApertureOpen=uniforms.open;
-   shader.vertexShader="varying vec2 vApertureUv;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvApertureUv=uv;");
-   shader.fragmentShader="varying vec2 vApertureUv;\nuniform float uApertureTime;\nuniform float uApertureTravel;\nuniform float uApertureOpen;\n"+shader.fragmentShader;
-   shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",[
-     "#include <color_fragment>",
-     "float oxoD=-3.6+vApertureUv.y*111.6;",
-     "float oxoU=vApertureUv.x;",
-     "float oxoEdge=pow(abs(oxoU*2.0-1.0),11.0);",
-     "float oxoGrain=.5+.5*sin(oxoD*71.0+oxoU*18.0+sin(oxoU*30.0)*.35);",
-     "float oxoSilk=.5+.5*cos(oxoU*6.2831853+oxoD*.065);",
-     "float oxoChroma=smoothstep(.15,.88,.5+.5*sin(oxoD*.076-oxoU*1.5));",
-     "vec3 oxoMetal=mix(vec3(.036,.073,.12),vec3(.16,.23,.32),oxoSilk);",
-     "oxoMetal=mix(oxoMetal,vec3(.15,.095,.23),oxoChroma*.44);",
-     "diffuseColor.rgb=oxoMetal*(.93+.07*oxoGrain)+vec3(.08,.14,.18)*oxoEdge;"
-   ].join("\n"));
-   shader.fragmentShader=shader.fragmentShader.replace("#include <roughnessmap_fragment>",[
-     "#include <roughnessmap_fragment>",
-     "roughnessFactor=clamp(roughnessFactor+.065*oxoGrain+.12*(1.0-oxoSilk)-.075*oxoEdge,.21,.49);"
-   ].join("\n"));
-   shader.fragmentShader=shader.fragmentShader.replace("#include <emissivemap_fragment>",[
-     "#include <emissivemap_fragment>",
-     "float oxoSweep=exp(-abs(oxoD-uApertureTravel-7.5)*.13);",
-     "float oxoFlow=pow(.5+.5*cos(oxoD*.34-uApertureTime*.63+oxoU*2.0),6.0);",
-     "float oxoInlay=exp(-pow((oxoU-.12)*43.0,2.0))+exp(-pow((oxoU-.88)*43.0,2.0));",
-     "vec3 oxoLight=mix(vec3(.055,.46,.85),vec3(.40,.16,.76),oxoChroma);",
-     "totalEmissiveRadiance+=oxoLight*(.045+.12*oxoSweep+.12*oxoSilk*oxoSweep+oxoEdge*.07+oxoInlay*(.06+.20*oxoFlow))*uApertureOpen;"
-   ].join("\n"));
- };
- mat.customProgramCacheKey=()=>"oxo-aperture-metal-v1";
- return mat;
+function batch(parent,geometry,data,material,outlined){
+ if(!data.length)return null;
+ const dummy=new T.Object3D(),mesh=new T.InstancedMesh(geometry,material,data.length);
+ for(let i=0;i<data.length;i++){
+   const v=data[i];dummy.position.set(v.x,v.y,v.z);dummy.scale.set(v.w,v.h,v.d);dummy.updateMatrix();
+   mesh.setMatrixAt(i,dummy.matrix);
+   if(v.color!==undefined)mesh.setColorAt(i,new T.Color(v.color));
+ }
+ mesh.computeBoundingSphere();parent.add(mesh);
+ if(outlined){
+   const outline=new T.EdgesGeometry(geometry),p=outline.attributes.position;
+   const vertices=new Float32Array(data.length*p.count*3);let cursor=0;
+   for(const v of data)for(let i=0;i<p.count;i++){
+     vertices[cursor++]=v.x+p.getX(i)*v.w;vertices[cursor++]=v.y+p.getY(i)*v.h;vertices[cursor++]=v.z+p.getZ(i)*v.d;
+   }
+   outline.dispose();
+   const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(vertices,3));
+   parent.add(new T.LineSegments(g,outlined));
+ }
+ return mesh;
 }
-const surfaceVertex=[
- "varying vec2 vUv;varying vec3 vWorld;varying vec3 vNormal;",
- "void main(){vUv=uv;vec4 p=modelMatrix*vec4(position,1.0);vWorld=p.xyz;vNormal=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*p;}"
-].join("\n");
-const glassFragment=[
- "uniform float uTime;uniform float uTravel;uniform float uOpen;",
- "varying vec2 vUv;varying vec3 vWorld;varying vec3 vNormal;",
- "void main(){",
- " float d=-3.6+vUv.y*111.6;float u=vUv.x;vec3 eye=normalize(cameraPosition-vWorld);",
- " float f=pow(1.0-clamp(abs(dot(normalize(vNormal),eye)),0.0,1.0),2.3);",
- " float edge=pow(abs(2.0*u-1.0),13.0);",
- " float fold=pow(.5+.5*cos(u*6.2831853+d*.052),3.0);",
- " float beam=exp(-pow((d-uTravel-9.0)*.12,2.0));",
- " float light=pow(.5+.5*sin(d*.31-uTime*.62+u*2.0),4.0);",
- " float colorMix=.5+.5*sin(d*.068+u);",
- " vec3 tint=mix(vec3(.055,.35,.60),vec3(.32,.13,.53),colorMix);",
- " vec3 color=tint*(.48+.85*f+.35*light+.52*beam)+vec3(.24,.43,.58)*edge;",
- " float alpha=(.035+.16*f+.19*edge+.09*fold+.085*beam)*uOpen;",
- " gl_FragColor=vec4(color,alpha);",
- " #include <colorspace_fragment>",
- "}"
-].join("\n");
-const inlayFragment=[
- "uniform float uTime;uniform float uTravel;uniform float uOpen;",
- "varying vec2 vUv;varying vec3 vWorld;varying vec3 vNormal;",
- "void main(){",
- " float d=-3.6+vUv.y*111.6;float wave=pow(.5+.5*cos(d*.43-uTime*.76),7.0);",
- " float near=exp(-abs(d-uTravel-8.0)*.055);",
- " vec3 c=mix(vec3(.12,.61,1.12),vec3(.53,.24,.92),.5+.5*sin(d*.079));",
- " gl_FragColor=vec4(c*(.40+.60*wave),(.19+.41*wave+.19*near)*uOpen);",
- " #include <colorspace_fragment>",
- "}"
-].join("\n");
-const dustVertex=[
- "attribute float aSeed;uniform float uTime;uniform float uOpen;uniform float uPixel;",
- "varying float vAlpha;varying vec3 vTint;",
- "void main(){",
- " vec3 p=position;p.x+=.12*sin(uTime*.21+aSeed*17.0);p.z+=.09*cos(uTime*.18+aSeed*19.0);",
- " vec4 mv=modelViewMatrix*vec4(p,1.0);gl_Position=projectionMatrix*mv;",
- " gl_PointSize=clamp((.9+1.6*aSeed)*uPixel*6.0/max(1.0,-mv.z),.75,3.1);",
- " float near=exp(-max(0.0,-mv.z)*.035);",
- " vAlpha=(.15+.22*aSeed)*near*uOpen;",
- " vTint=mix(vec3(.12,.40,.65),vec3(.60,.54,.73),aSeed);",
- "}"
-].join("\n");
-const dustFragment=[
- "varying float vAlpha;varying vec3 vTint;",
- "void main(){float r=length(gl_PointCoord-.5)*2.0;float a=exp(-r*r*5.0)*(1.0-smoothstep(.65,1.0,r));gl_FragColor=vec4(vTint,a*vAlpha);",
- "#include <colorspace_fragment>",
- "}"
-].join("\n");
+function dataCore(parent,materials,mobile){
+ const g=new T.Group();g.position.z=-138.4;parent.add(g);
+ // Same base/point-cloud pairing used by the museum finale. Here the
+ // sculpture is an abstract physical data core, not a second anatomical model.
+ const base=new T.BoxGeometry(3.0,.38,2.65);
+ const m=new T.Mesh(base,materials.frame);m.position.y=-3.24;g.add(m);
+ const edges=new T.LineSegments(new T.EdgesGeometry(base),materials.edge);edges.position.copy(m.position);g.add(edges);
+ const plinth=new T.Mesh(new T.BoxGeometry(2.52,.23,2.26),materials.frame);plinth.position.y=-2.94;g.add(plinth);
+ const edge2=new T.LineSegments(new T.EdgesGeometry(plinth.geometry),materials.edge);edge2.position.copy(plinth.position);g.add(edge2);
+ const cloudGroup=new T.Group();cloudGroup.position.y=-.22;g.add(cloudGroup);
+ const points=[],colors=[],rng=seeded(329),tint=new T.Color(),count=mobile?12000:26000;
+ // Layered chamfered cuboid surface with a second hollow shell.
+ for(let i=0;i<count;i++){
+   const face=Math.floor(rng()*6),a=rng()*2-1,b=rng()*2-1,sgn=face%2?1:-1;
+   let p=[a,b,sgn];if(face<2)p=[sgn,a,b];else if(face<4)p=[a,sgn,b];
+   const k=i%7===0?.73:1;
+   const round=(Math.abs(p[0])**6+Math.abs(p[1])**6+Math.abs(p[2])**6)**(-1/6);
+   const scale=1.87*k*round;points.push(p[0]*scale,p[1]*scale,p[2]*scale);
+   tint.setHSL(.545+rng()*.045,.21+rng()*.20,.37+rng()*.36);colors.push(tint.r,tint.g,tint.b);
+ }
+ const geo=new T.BufferGeometry();geo.setAttribute("position",new T.Float32BufferAttribute(points,3));geo.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+ const mat=new T.PointsMaterial({size:mobile?.019:.015,vertexColors:true,transparent:true,opacity:0,depthWrite:false,sizeAttenuation:true});
+ const cloud=new T.Points(geo,mat);cloudGroup.add(cloud);
+ // The same subtle display light seen in the museum gallery.
+ const halo=new T.Mesh(new T.RingGeometry(2.18,2.22,72),new T.MeshBasicMaterial({color:0x88c9dd,transparent:true,opacity:0,side:T.DoubleSide}));
+ halo.rotation.x=-Math.PI/2;halo.position.y=-2.80;g.add(halo);
+ return {update(time,travel,opacity){const reveal=smooth((travel-99)/23)*opacity;g.visible=reveal>.001;mat.opacity=reveal*.90;halo.material.opacity=reveal*.58;cloudGroup.rotation.y=time*.095;}};
+}
 export function createMatteoShaderTunnel(parent){
  const group=new T.Group();parent.add(group);
- const uniforms={time:{value:0},travel:{value:0},open:{value:0}};
- const optical={uTime:uniforms.time,uTravel:uniforms.travel,uOpen:uniforms.open,uPixel:{value:1}};
- const metal=metalMaterial(uniforms);
- const glass=new T.ShaderMaterial({uniforms:optical,vertexShader:surfaceVertex,fragmentShader:glassFragment,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.NormalBlending,toneMapped:false});
- const inlay=new T.ShaderMaterial({uniforms:optical,vertexShader:surfaceVertex,fragmentShader:inlayFragment,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,toneMapped:false});
+ const gallery=new T.Group();gallery.position.y=ENTRY_Y;gallery.rotation.x=-Math.PI/2;group.add(gallery);
  const mobile=typeof window!=="undefined"&&window.innerWidth<900;
- const petals=new T.Group();group.add(petals);
- // The six sculpted petals rotate open around the actual centre of the
- // entrance. Their profile joins the first wings in depth, not a CSS overlay.
- for(let i=0;i<6;i++){
-   const leaf=new T.Group();petals.add(leaf);
-   const p=(d,t,k)=>petalPoint(d,t,0,k);
-   leaf.add(new T.Mesh(solidStrip(p,ENTRY,3.1,mobile?24:40,18,.125),metal));
-   leaf.add(new T.Mesh(edgeGeometry(p,ENTRY,3.1,40,.90),inlay));
-   leaf.rotation.y=-i*TAU/6;
- }
- const rows=mobile?220:350,cols=mobile?16:24;
- for(let i=0;i<3;i++){
-   const p=(d,t,k)=>wingPoint(d,t,i,0,k);
-   group.add(new T.Mesh(solidStrip(p,1.9,SHAFT_LENGTH,rows,cols,.19),metal));
-   group.add(new T.Mesh(edgeGeometry(p,1.9,SHAFT_LENGTH,rows,-.86),inlay));
-   group.add(new T.Mesh(edgeGeometry(p,1.9,SHAFT_LENGTH,rows,.86),inlay));
-   const q=(d,t,k)=>wingPoint(d,t,i,1,k);
-   const fin=new T.Mesh(solidStrip(q,5.5,SHAFT_LENGTH-2,Math.floor(rows*.8),Math.floor(cols*.75),.055),glass);
-   group.add(fin);
- }
- // Widely spaced depth particles occupy the open void around the sculpture.
- const rng=seeded(901732),count=mobile?650:1350,positions=[],seeds=[];
- for(let i=0;i<count;i++){
-   const d=ENTRY+(SHAFT_LENGTH-ENTRY)*rng(),c=shaftCenter(d),a=rng()*TAU;
-   const r=radiusAt(d)*(.72+.62*rng());
-   positions.push(c.x+r*Math.cos(a),c.y,c.z+r*Math.sin(a));seeds.push(rng());
- }
- const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(positions,3));g.setAttribute("aSeed",new T.Float32BufferAttribute(seeds,1));
- group.add(new T.Points(g,new T.ShaderMaterial({uniforms:optical,vertexShader:dustVertex,fragmentShader:dustFragment,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false})));
- // Two actual light sources travel in front of the camera and reveal
- // different faces of the solid wings. Zero intensity outside the descent.
- const ice=new T.PointLight(0x7bcfff,0,24,2),amethyst=new T.PointLight(0xa58aff,0,23,2);
- group.add(ice,amethyst);
- return {group,update(time,travel,open=1,dpr=1){
+ const data=architecture(mobile),cube=new T.BoxGeometry(1,1,1);
+ // Exact base/edge palette of libraryJourneyScene and museumJourneyScene.
+ const basic=(color,opacity=1,extra={})=>new T.MeshBasicMaterial({color,opacity:0,transparent:true,depthWrite:false,userData:{baseOpacity:opacity},...extra});
+ const line=(color,opacity)=>new T.LineBasicMaterial({color,opacity:0,transparent:true,depthWrite:false,userData:{baseOpacity:opacity}});
+ const materials={
+   wall:basic(0x0b141c),frame:basic(0x142029),rack:basic(0xffffff),
+   lamp:basic(0x91cfff,.82),accent:basic(0xffffff,.72),
+   edge:line(0x7197aa,.52),equipmentEdge:line(0x62899e,.33),vault:line(0x7197aa,.58)
+ };
+ // Batch every architectural category, rather than issuing a draw call
+ // for every cabinet and column. The original pages use this same approach.
+ batch(gallery,cube,data.walls,materials.wall,materials.edge);
+ batch(gallery,cube,data.frames,materials.frame,materials.edge);
+ batch(gallery,cube,data.racks,materials.rack,materials.equipmentEdge);
+ batch(gallery,cube,data.lamps,materials.lamp,null);
+ batch(gallery,cube,data.accents,materials.accent,null);
+ const arches=new T.BufferGeometry();arches.setAttribute("position",new T.Float32BufferAttribute(data.arches,3));
+ gallery.add(new T.LineSegments(arches,materials.vault));
+ const core=dataCore(gallery,materials,mobile);
+ return {group,update(time,travel,open=1){
    const reveal=smooth(open);
-   uniforms.time.value=time;uniforms.travel.value=travel;uniforms.open.value=reveal;optical.uPixel.value=dpr;
-   metal.opacity=reveal;metal.depthWrite=reveal>.80;
-   petals.children.forEach((leaf,i)=>{
-     const turn=(1-reveal)*.44;
-     leaf.rotation.y=-i*TAU/6+turn;
-     const expand=.87+.13*reveal;leaf.scale.set(expand,1,expand);
-   });
-   const d=Math.min(SHAFT_LENGTH-2,travel+8.8),c=shaftCenter(d),a=twistAt(d)+.5;
-   ice.position.set(c.x+1.42*Math.cos(a),c.y,c.z+1.42*Math.sin(a));
-   const e=shaftCenter(Math.min(SHAFT_LENGTH-2,travel+15.0));
-   amethyst.position.set(e.x-1.6*Math.cos(a),e.y,e.z-1.6*Math.sin(a));
-   ice.intensity=reveal*(58+9*Math.sin(time*.4));amethyst.intensity=reveal*47;
+   for(const mat of Object.values(materials)){mat.opacity=mat.userData.baseOpacity*reveal;if(mat.isMeshBasicMaterial)mat.depthWrite=reveal>.93;}
+   core.update(time,travel,reveal);
  }};
 }

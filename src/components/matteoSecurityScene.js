@@ -267,7 +267,7 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
  const frameRight=new T.Vector3(),frameUp=new T.Vector3(),truck=new T.Vector3();
 
  const world=new T.Group();scene.add(world);
- // Sculptural aperture and continuous folded wings. Only the tunnel changes.
+ // Architectural data gallery, directly adapted from the museum and library scenes.
  const tubeGroup=new T.Group();world.add(tubeGroup);
  const tunnel=createMatteoShaderTunnel(tubeGroup);
  tubeGroup.visible=false;
@@ -315,20 +315,22 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    cx+=macro*.75;cz-=macro*3.0;cy+=macro*.72;
    cx=lerp(cx,0,tip);cy=lerp(cy,3.25,tip);cz=lerp(cz,.15,tip);
    const travel=lerp(-5.24,SHAFT_LENGTH-9,drop);
-   const chamber=soft((travel-7)/15)*(1-soft((travel-76)/24));
-   const inner=shaftCenter(travel),ahead=shaftCenter(Math.min(SHAFT_LENGTH,travel+8.4+2.6*chamber));
+   const chamber=soft((travel-101)/18);
+   const inner=shaftCenter(travel),ahead=shaftCenter(Math.min(SHAFT_LENGTH,travel+10));
    const enter=soft(drop/.12);
    target.set(0,.15+macro*.14,0).lerp(ahead,tip);
    if(drop>0){
-     // A controlled lateral drift creates true parallax through the open wings.
-     // All offsets remain well inside the measured minimum clearance.
-     const excursion=enter*(compact?.22:.47)*(.65+.35*chamber);
-     cx=inner.x+excursion*Math.sin(travel*.135);cy=inner.y;
-     cz=inner.z+.15*(1-enter)+excursion*Math.cos(travel*.102);
+     // Match the near-axial dolly in Biblioteche and Musei: no spinning
+     // camera or exaggerated lateral sway. World -Y is gallery -Z.
+     const walk=clamp(travel/SHAFT_LENGTH,0,1);
+     cx=inner.x+Math.sin(walk*Math.PI*5)*.09*Math.sin(walk*Math.PI);
+     cy=inner.y;cz=inner.z+.15*(1-enter)+.28*chamber;
    }
    camera.up.set(0,Math.cos(tip*Math.PI/2),-Math.sin(tip*Math.PI/2));
    camera.position.set(cx,cy,cz);camera.aspect=aspect;
-   camera.fov=lerp((compact?44:38)+framing*(compact?3:4)+shotB*2.0-macro*4.0,69,tip)+enter*chamber*(compact?2.5:5.0)-6*drop;
+   // The same restrained lens as the library hall (wider in portrait).
+   const galleryLens=(camera.aspect<.85?62:46)-3*chamber;
+   camera.fov=lerp((compact?44:38)+framing*(compact?3:4)+shotB*2.0-macro*4.0,galleryLens,tip);
    camera.updateProjectionMatrix();camera.lookAt(target);
    if(framing>.0001){
      const halfH=camera.position.distanceTo(target)*Math.tan(T.MathUtils.degToRad(camera.fov*.5));
@@ -338,15 +340,16 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
        .addScaledVector(frameUp,compact?-halfH*.39*framing:-halfH*.035*framing);
      camera.position.add(truck);target.add(truck);camera.lookAt(target);
    }
-   camera.rotateZ(Math.sin(drop*Math.PI)*.038+enter*Math.sin(travel*.091)*(compact?.038:.105));
+   // Keep architectural verticals straight, like the reference pages.
+   if(drop<.001)camera.rotateZ(0);
    cx=camera.position.x;cy=camera.position.y;cz=camera.position.z;
-   bg.copy(entryBg).lerp(exitBg,soft((progress-.33)/.67));scene.background.copy(bg);scene.fog.color.copy(bg);scene.fog.density=.018+.023*approach;
+   bg.copy(entryBg).lerp(new T.Color("#080c14"),soft((progress-.33)/.29)).lerp(new T.Color("#101e29"),chamber*.65);scene.background.copy(bg);scene.fog.color.copy(bg);scene.fog.density=.018+.006*approach;
    // A warm broad key, cool contour and a physically positioned light ahead.
    // The tunnel grows darker with distance, rather than glowing uniformly.
    const underground=soft((progress-.43)/.23);
    hemi.intensity=lerp(.45,.21,underground);
-   scene.environmentIntensity=lerp(.41,.46,underground);
-   scene.fog.density=lerp(.018,.038,underground);
+   scene.environmentIntensity=lerp(.41,.23,underground);
+   scene.fog.density=lerp(.018,.024,underground);
    key.position.set(-3.7+cx*.16,4.1+cy*.12,3.4+cz*.18);key.target.position.set(0,.15,0);
    key.intensity=2.45*(.08+.92*soft((intro-.20)/.72))*(1-underground*.93);
    rim.position.set(3.4,1.6,-4.2);rim.target.position.set(0,.15,0);rim.color.set("#78b9ff");rim.intensity=2.5*(.45+.55*opening)*(1-underground*.94);
@@ -356,7 +359,7 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    cortexUniforms.time.value=time;cortexUniforms.energy.value=opening*(.82+.34*shotA+.46*shotC);
    cortexUniforms.scan.value=scanY;cortexUniforms.mode.value=digital;
    const shaftReveal=soft((progress-.255)/.235);
-   tubeGroup.visible=shaftReveal>.002;tubeGroup.position.y=-.45*(1-shaftReveal);
+   tubeGroup.visible=shaftReveal>.002;tubeGroup.position.y=-.24*(1-shaftReveal);
    tunnel.update(time,Math.max(0,travel),shaftReveal,dpr);
    const departure=1-soft((progress-.285)/.235);
    neural.rig.visible=departure>.008;

@@ -27,3 +27,7 @@ The open fibre vortex is replaced by a single organic folded 3D cavity. The 160Ã
 ## Aperture revision
 
 The solid organic cavity is replaced by six opening sculptural petals and three massive swept metal wings, with three offset translucent optical fins. Each strip has two indexed skins and closed edges, varying cross-section, thickness, nonperiodic scale changes and matching edge inlays. PBR materials, original shader optical detail, and two moving point lights are used. The camera follows the common centreline with a small lateral drift and wider focal length in the open galleries. The existing brain, editorial beats and GSAP stack reading track are preserved. No imported shader, external artwork or static image.
+
+## Data Gallery revision
+
+At the user's request, replace the abstract Aperture sculpture with a direct architectural adaptation of the current Biblioteche and Musei implementation (libraryJourneyScene.js and museumJourneyScene.js at 494fb3d). Shared conventions: exact dark solid and blue-grey outline palette, regular illuminated bays, unobstructed axial camera, 46-degree desktop / 62-degree portrait lens, low fog density, instanced architecture, recessed exhibits and a monumental final hall with a point-cloud sculpture. The gallery is rotated by -90 degrees around X to retain the existing vertical descent; equipment replaces books and museum exhibits. The brain, GSAP editorial beats and reading track are retained. The other portfolio pages are not modified.
