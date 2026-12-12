@@ -12,7 +12,7 @@ uniform float uPixel;
 varying vec3 vTint;
 varying float vAlpha;
 void main(){
- float t=clamp((uIntro-aDelay)/.68,0.0,1.0);
+ float t=clamp((uIntro-aDelay)/.44,0.0,1.0);
  float e=t*t*(3.0-2.0*t);
  vec3 p=mix(aOrigin,position,e);
  // The curved trajectory disappears exactly as each particle reaches its point.
@@ -26,9 +26,12 @@ void main(){
  gl_Position=projectionMatrix*mv;
  float shimmer=.66+.34*sin(aSeed*87.0+uIntro*15.0);
  gl_PointSize=clamp((.9+1.5*aSeed)*uPixel*6.0/max(1.0,-mv.z),.85,3.5);
- float birth=smoothstep(0.0,.13,uIntro);
- float handoff=1.0-smoothstep(.72,1.0,uIntro);
- vAlpha=birth*handoff*(.30+.47*shimmer);
+ float birth=smoothstep(0.0,.10,uIntro)*smoothstep(aDelay-.055,aDelay+.055,uIntro);
+ float scan=smoothstep(.06,.94,uIntro);
+ float height=mix(1.59,-1.59,scan);
+ float uncovered=1.0-smoothstep(height-.10,height+.11,position.y);
+ float handoff=(1.0-smoothstep(.91,1.0,uIntro))*mix(.16,1.0,uncovered);
+ vAlpha=birth*handoff*(.28+.51*shimmer);
  vTint=mix(vec3(.28,.44,.55),vec3(.77,.87,.94),aSeed*.79);
 }
 `;
@@ -49,11 +52,11 @@ export function createMatteoBrainIntro(parent,surface){
  const initial=new Float32Array(count*3),delay=new Float32Array(count),seed=new Float32Array(count);
  for(let i=0;i<count;i++){
    const x=source.getX(i),y=source.getY(i),z=source.getZ(i),a=rng()*Math.PI*2;
-   const r=.55+1.50*Math.pow(rng(),.65),h=(rng()-.5)*2.5;
-   // A narrow luminous field stretches into a spatial point cloud, then
-   // folds inward from the upper cortex towards the stem.
-   initial.set([Math.cos(a)*r*.83+.24*x,h*.34+.32*y,Math.sin(a)*r*.77+.18*z],i*3);
-   delay[i]=Math.max(0,Math.min(.24,.13*(1-y/1.5)*.5+rng()*.10));
+   const r=.17+.40*rng(),h=(rng()-.5)*.35;
+   // Start close to the anatomical surface and progress from cortex to
+   // stem. This keeps the silhouette legible throughout the scan.
+   initial.set([x*1.16+Math.cos(a)*r,y*1.07+h,z*1.16+Math.sin(a)*r],i*3);
+   delay[i]=Math.max(0,Math.min(.43,.36*(1-y/1.50)*.5+rng()*.065));
    seed[i]=rng();
  }
  const geo=new T.BufferGeometry();

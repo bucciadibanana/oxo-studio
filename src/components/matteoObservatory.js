@@ -41,10 +41,13 @@ export function createMatteoObservatory(scene){
      // The first anatomical reveal is isolated. The architecture emerges
      // around it as the editorial sequence begins, and remains physically
      // joined to the corridor during the downward camera movement.
-     const arrival=smooth((progress-.012)/.072)*smooth((intro-.36)/.64);
-     const leaving=1-smooth((progress-.555)/.095);
+     // Reveal the room during the final part of the anatomical scan,
+     // then bring its architecture to full visibility with the first title.
+     const arrival=smooth((intro-.34)/.66)*(.65+.35*smooth(progress/.075));
+     const leaving=1-smooth((progress-.575)/.095);
      const alpha=arrival*leaving;
-     entrance.update(alpha);
+     const opening=unit((progress-.225)/.205);
+     entrance.update(alpha,opening,Math.max(intro*.65,unit(progress/.16)));
      displays.visible=alpha>.01&&!compact;
      if(!displays.visible)return;
      for(const exhibit of exhibits){

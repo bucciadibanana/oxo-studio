@@ -178,3 +178,16 @@
 .msz-brain-only .msz-story-progress i[data-current=true]{background:#a5baff;box-shadow:none}
 .msz-brain-only .msz-brain-story h3{color:#f0f3f5;text-shadow:0 2px 24px #080c14}
 .msz-brain-only .msz-story-copy{color:#c0d2df;text-shadow:0 1px 15px #080c14}
+
+/* Architectural opening: subtle contrast on the editorial type, with
+   enough space for the actual illuminated vault behind the subject. */
+.msz-brain-only .msz-brain-story h3{
+ text-shadow:0 2px 18px #080c14e0,0 0 42px #080c1470;
+}
+.msz-brain-only .msz-story-label{letter-spacing:.16em}
+.msz-brain-only .msz-story-copy{color:#d1dce7;line-height:1.55}
+.msz-brain-only .msz-vignette{background:radial-gradient(ellipse at 50% 46%,transparent 55%,#080c1424 83%,#080c1445 100%)}
+@media(max-width:899px){
+ .msz-brain-only .msz-story-label{letter-spacing:.12em}
+ .msz-brain-only .msz-story-copy{line-height:1.43}
+}

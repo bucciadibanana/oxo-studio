@@ -253,7 +253,9 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
  const observatory=createMatteoObservatory(scene);
  neural.orbit.visible=false;neural.plinth.visible=false;neural.finalShield.visible=false;neural.glowSprite.material.opacity=.06;
  const brainMaterials=new Map(),brainSurfaceMaterials=new Set();
- const cortexUniforms={time:{value:0},energy:{value:0},scan:{value:-2},mode:{value:0},dissolve:{value:1}};
+ const cortexUniforms={time:{value:0},energy:{value:0},scan:{value:-2},mode:{value:0},dissolve:{value:0},assembly:{value:0}};
+ if(mri)mri.computeBoundingBox();
+ const anatomicalBottom=mri?.boundingBox?.min.y??-1.12;
  neural.brain.traverse(o=>{if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats)if(m.transparent){
    if(o.isMesh&&mri&&o.geometry===mri){m.opacity=1;finishCortex(m,cortexUniforms);}
    else if(o.isPoints){m.opacity*=.32;}
@@ -312,13 +314,18 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    // Move close to the anatomical folds before turning over the throat.
    const macro=Math.sin(Math.PI*clamp((progress-.22)/.17,0,1))**2;
    const tip=soft((progress-.28)/.27);
+   const monumental=compact?1:1+.16*clamp((aspect-1.10)/.52,0,1)+.035*(1-framing);
+   const brainScale=1.70*fit*monumental*(compact?1.0:1-.10*narrow)*(1-.035*macro);
+   // Respect the actual normalized anatomical lower bound, including a
+   // small rotation allowance. The model never intersects the split deck.
+   const brainY=Math.max(.15,-1.79-(anatomicalBottom-.06)*brainScale);
    cx+=macro*.36;cz-=macro*1.65;cy+=macro*.55;
    cx=lerp(cx,0,tip);cy=lerp(cy,3.25,tip);cz=lerp(cz,.15,tip);
    const travel=lerp(-5.24,SHAFT_LENGTH-9,drop);
    const chamber=soft((travel-101)/18);
    const inner=shaftCenter(travel),ahead=shaftCenter(Math.min(SHAFT_LENGTH,travel+10));
    const enter=soft(drop/.12);
-   target.set(0,.15+macro*.14,0).lerp(ahead,tip);
+   target.set(0,brainY+macro*.14,0).lerp(ahead,tip);
    if(drop>0){
      // Match the near-axial dolly in Biblioteche and Musei: no spinning
      // camera or exaggerated lateral sway. World -Y is gallery -Z.
@@ -350,31 +357,30 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    hemi.intensity=lerp(.45,.21,underground);
    scene.environmentIntensity=lerp(.41,.23,underground);
    scene.fog.density=lerp(.018,.024,underground);
-   key.position.set(-3.7+cx*.16,4.1+cy*.12,3.4+cz*.18);key.target.position.set(0,.15,0);
+   key.position.set(-3.7+cx*.16,4.1+cy*.12,3.4+cz*.18);key.target.position.set(0,brainY,0);
    key.intensity=2.45*(.08+.92*soft((intro-.20)/.72))*(1-underground*.93);
-   rim.position.set(3.4,1.6,-4.2);rim.target.position.set(0,.15,0);rim.color.set("#78b9ff");rim.intensity=2.5*(.45+.55*opening)*(1-underground*.94);
+   rim.position.set(3.4,1.6,-4.2);rim.target.position.set(0,brainY,0);rim.color.set("#78b9ff");rim.intensity=2.5*(.45+.55*opening)*(1-underground*.94);
    fill.position.set(cx+.65,cy+.65,cz-.15);fill.intensity=lerp(4.5,24,underground);fill.color.set("#bcd9ee");
    violet.intensity=(6+3*shotB)*opening*(1-underground);under.intensity=(8+4*shotC)*opening*(1-underground);
    const lightAt=shaftCenter(Math.min(SHAFT_LENGTH-1,travel+7.5));aheadLight.position.copy(lightAt);aheadLight.intensity=28*underground*(.90+.10*Math.sin(time*.40));
    cortexUniforms.time.value=time;cortexUniforms.energy.value=opening*(.82+.34*shotA+.46*shotC);
    cortexUniforms.scan.value=scanY;cortexUniforms.mode.value=digital;
    // The same stationary shaft is already visible through the room opening.
-   const shaftReveal=soft((progress-.035)/.155)*soft((intro-.36)/.64);
+   const shaftReveal=soft((progress-.23)/.17)*soft((intro-.36)/.64);
    tubeGroup.visible=shaftReveal>.002;tubeGroup.position.y=0;
    tunnel.update(time,Math.max(0,travel),shaftReveal,dpr);
    const departure=1-soft((progress-.285)/.235);
    neural.rig.visible=departure>.008;
    if(neural.rig.visible||(progress>.22&&progress<.57)){
-     neural.rig.position.set(0,.15+Math.sin(time*.40)*.015,0);
-     // Enlarge on spacious desktop shots, preserve headroom on mobile and short screens.
-     const monumental=compact?1.0:1+.16*clamp((aspect-1.10)/.52,0,1);
-     neural.rig.scale.setScalar(1.70*fit*monumental*(compact?1.0:1-.10*narrow)*(1-.035*macro));
+     neural.rig.position.set(0,brainY+Math.sin(time*.40)*.012,0);
+     neural.rig.scale.setScalar(brainScale);
      // The slow rotation is primarily the camera's orbit, not a floating UI prop.
      neural.brain.rotation.set(-.035,1.12+Math.sin(time*.16)*.075+cursor.x*.08*pointerStrength,0);
      neural.cloud.scale.setScalar(1.005+spread*.035);
-     const shell=soft((intro-.30)/.67),network=soft((intro-.55)/.43);
+     const shell=soft((intro-.09)/.36),network=soft((intro-.55)/.43);
      neural.brain.updateWorldMatrix(true,false);
-     cortexUniforms.dissolve.value=Math.max(1-shell,1-departure);
+     cortexUniforms.assembly.value=soft((intro-.06)/.88);
+     cortexUniforms.dissolve.value=1-departure;
      brainMaterials.forEach((opacity,material)=>{
        const surface=brainSurfaceMaterials.has(material);
        const alpha=surface?(mri?Math.min(1,shell*1.5)*(1-.43*digital):shell*departure*(1-.43*digital)):network*departure*(.20+.80*digital);

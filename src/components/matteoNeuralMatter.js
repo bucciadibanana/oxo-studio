@@ -20,6 +20,7 @@ export function finishCortex(material,uniforms){
    shader.uniforms.uOxoScan=uniforms.scan;
    shader.uniforms.uOxoMode=uniforms.mode;
    shader.uniforms.uOxoDissolve=uniforms.dissolve;
+   shader.uniforms.uOxoAssembly=uniforms.assembly;
    shader.vertexShader="attribute float aOxoCavity; varying float vOxoCavity; varying vec3 vOxoCortex;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvOxoCortex=position; vOxoCavity=aOxoCavity;");
    shader.fragmentShader=`
 varying vec3 vOxoCortex;
@@ -29,6 +30,7 @@ uniform float uOxoEnergy;
 uniform float uOxoScan;
 uniform float uOxoMode;
 uniform float uOxoDissolve;
+uniform float uOxoAssembly;
 float oxoHash(vec3 p){
  p=fract(p*.3183099+vec3(.11,.37,.73));p*=17.0;
  return fract(p.x*p.y*p.z*(p.x+p.y+p.z));
@@ -47,7 +49,10 @@ float oxoBroad=oxoNoise(oxoP*4.5);
 float oxoRidge=oxoNoise(oxoP*16.0+oxoBroad*2.0);
 float oxoCut=.65*oxoNoise(oxoP*28.0)+.35*oxoNoise(oxoP*65.0);
 float oxoThreshold=mix(-.11,1.11,uOxoDissolve);
+float oxoAssemblyHeight=mix(1.59,-1.59,uOxoAssembly);
+if(oxoP.y<oxoAssemblyHeight+.045*(oxoGrain-.5))discard;
 if(oxoCut<oxoThreshold)discard;
+float oxoAssemblyEdge=exp(-abs(oxoP.y-oxoAssemblyHeight)*22.0)*(1.0-smoothstep(.88,1.0,uOxoAssembly));
 float oxoEdge=exp(-abs(oxoCut-oxoThreshold)*26.0)*sin(3.14159265*uOxoDissolve);
 float oxoFront=exp(-abs(oxoP.y-uOxoScan)*20.0)*uOxoMode;
 float oxoCrease=smoothstep(.46,.79,vOxoCavity);
@@ -68,10 +73,10 @@ roughnessFactor=clamp(roughnessFactor+(oxoGrain-.5)*.12+(oxoRidge-.5)*.10+oxoCre
 float oxoPulse=pow(.5+.5*sin(oxoP.y*4.5+oxoP.z*2.0-uOxoTime*.56+oxoBroad*3.0),7.0);
 vec3 oxoLight=mix(vec3(.12,.38,.53),vec3(.37,.49,.59),oxoMarble);
 float oxoSignal=oxoCrease*(.025+.26*oxoPulse)*uOxoEnergy;
-totalEmissiveRadiance+=oxoLight*(oxoEdge*.72+oxoFront*.30+oxoSignal);
+totalEmissiveRadiance+=oxoLight*(oxoEdge*.72+oxoFront*.30+oxoSignal)+vec3(.18,.50,.70)*oxoAssemblyEdge*.68;
 `);
  };
- material.customProgramCacheKey=()=>"oxo-cortex-gallery-v5";
+ material.customProgramCacheKey=()=>"oxo-cortex-gallery-scan-v6";
  material.needsUpdate=true;
 }
 

@@ -236,14 +236,13 @@ function entranceArchitecture(){
    frame(x,6.47,0,.32,.38,26.7);
    lamp(x,6.235,0,.038,.038,26.2);
  }
- // Thin vault profiles like the library and museum halls, placed beyond
- // the foreground subject and camera rather than surrounding it with HUDs.
- for(const z of [-12.5,-8.2,-3.9,5.1,9.4]){
-   for(const r of [6.25,6.48])for(let i=0;i<64;i++){
-     const a=Math.PI*i/64,b=Math.PI*(i+1)/64;
-     arches.push(Math.cos(a)*r,-.08+Math.sin(a)*r,z,Math.cos(b)*r,-.08+Math.sin(b)*r,z);
-   }
- }
+ // Solid arch profiles support the actual roof; the inner illuminated
+ // curve belongs to the stone arch rather than floating in the room.
+ const portals=[
+   {z:-4.75,r:4.72,spring:.54},
+   {z:-8.75,r:5.48,spring:.52},
+   {z:-12.50,r:5.88,spring:.46}
+ ];
  // Recessed display cabinets for actual 3D technical objects.
  const niches=[];
  for(const side of [-1,1])for(let i=0;i<3;i++){
@@ -255,7 +254,7 @@ function entranceArchitecture(){
    lamp(x,1.40,z+.24,1.95,.035,.035);
    niches.push({x,y:-.39,z:z+.25,kind:(side<0?0:3)+i});
  }
- return {frames,walls,racks,lamps,accents,arches,niches};
+ return {frames,walls,racks,lamps,accents,arches,niches,portals};
 }
 function galleryMaterials(){
  const basic=(color,opacity=1,extra={})=>new T.MeshBasicMaterial({color,opacity:0,transparent:true,depthWrite:false,userData:{baseOpacity:opacity},...extra});
@@ -282,14 +281,71 @@ function buildGallery(parent,data,materials){
  const arches=new T.BufferGeometry();arches.setAttribute("position",new T.Float32BufferAttribute(data.arches,3));
  parent.add(new T.LineSegments(arches,materials.vault));
 }
+// An arch is one extruded open profile, including its two supporting
+// piers. The luminous inner reveal follows the same analytic curve.
+function solidPortal(parent,spec,materials){
+ const {z,r,spring}=spec,inner=r-.32,base=-2.215,depth=.34;
+ const shape=new T.Shape();
+ shape.moveTo(r,base);shape.lineTo(r,spring);
+ shape.absarc(0,spring,r,0,Math.PI,false);
+ shape.lineTo(-r,base);shape.lineTo(-inner,base);
+ shape.lineTo(-inner,spring);shape.absarc(0,spring,inner,Math.PI,0,true);
+ shape.lineTo(inner,base);shape.closePath();
+ const geo=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:48,steps:1});
+ const mesh=new T.Mesh(geo,materials.frame);mesh.position.z=z-depth*.5;parent.add(mesh);
+ const edge=new T.LineSegments(new T.EdgesGeometry(geo,24),materials.edge);
+ edge.position.copy(mesh.position);parent.add(edge);
+ const points=[new T.Vector3(inner,base,z+depth*.5+.009),new T.Vector3(inner,spring,z+depth*.5+.009)];
+ for(let i=1;i<=96;i++){
+   const a=Math.PI*i/96;
+   points.push(new T.Vector3(inner*Math.cos(a),spring+inner*Math.sin(a),z+depth*.5+.009));
+ }
+ points.push(new T.Vector3(-inner,base,z+depth*.5+.009));
+ const light=new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:0x9bd6ef,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
+ parent.add(light);
+ return light;
+}
+// Two shallow architectural deck panels slide along the existing floor,
+// using the same materials, rather than a separate decorative door model.
+// The clear opening is the original 6.70 x 6.90 aperture.
+function apertureDeck(parent,materials){
+ const leaves=[];
+ for(const side of [-1,1]){
+   const leaf=new T.Group();parent.add(leaf);
+   const cube=new T.BoxGeometry(1,1,1);
+   const slabs=[{x:0,y:-2.29,z:0,w:3.34,h:.18,d:6.88}];
+   const inlays=[{x:-side*1.56,y:-2.19,z:0,w:.032,h:.013,d:6.75}];
+   const joints=[];
+   for(const z of [-2.30,-1.15,0,1.15,2.30])joints.push({x:0,y:-2.191,z,w:3.27,h:.012,d:.016,color:0x547b91});
+   batch(leaf,cube,slabs,materials.frame,materials.edge);
+   batch(leaf,cube,inlays,materials.lamp,null);
+   batch(leaf,cube,joints,materials.accent,null);
+   leaves.push({leaf,side});
+ }
+ return {update(progress,opacity){
+   const open=smooth(progress);
+   for(const {leaf,side} of leaves){
+     leaf.position.x=side*(1.677+3.51*open);
+     leaf.visible=opacity>.002&&open<.999;
+   }
+ }};
+}
+
 export function createGalleryEntrance(parent){
  const group=new T.Group();parent.add(group);
  const data=entranceArchitecture(),materials=galleryMaterials();
  buildGallery(group,data,materials);
+ const portals=data.portals.map(spec=>solidPortal(group,spec,materials));
+ const deck=apertureDeck(group,materials);
  group.visible=false;
- return {group,niches:data.niches,update(alpha){
+ return {group,niches:data.niches,update(alpha,opening=0,sequence=0){
    const reveal=unit(alpha);group.visible=reveal>.002;
    setGalleryOpacity(materials,reveal);
+   deck.update(opening,reveal);
+   portals.forEach((light,i)=>{
+     const lit=smooth((sequence-i*.085)/.45);
+     light.material.opacity=reveal*(.23+.61*lit);
+   });
  }};
 }
 
