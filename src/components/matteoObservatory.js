@@ -1,4 +1,5 @@
 import * as T from "three";
+import { createObservatoryVolume, createPhysicalExhibit } from "./matteoObservatoryFX.js";
 // OXO / neural observatory. A real, lightweight spatial set, with procedural
 // optical surfaces, atmospheric layers and a few semantic glass exhibits.
 // The original reference image is NOT used as a texture.
@@ -98,45 +99,6 @@ function frame(g,w,h,depth=0){
  const pts=[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(p=>new T.Vector3(p[0],p[1],depth));
  return thinLine(g,pts,0x71a1b6,.14,true);
 }
-function panelTexture(kind){
- const c=document.createElement("canvas");c.width=768;c.height=304;const x=c.getContext("2d");
- x.clearRect(0,0,c.width,c.height);
- const grad=x.createLinearGradient(0,0,c.width,c.height);
- grad.addColorStop(0,"rgba(22,51,74,.86)");grad.addColorStop(1,"rgba(6,19,32,.64)");
- x.fillStyle=grad;x.strokeStyle="rgba(116,188,216,.44)";x.lineWidth=2;
- x.beginPath();x.roundRect(2,2,c.width-4,c.height-4,17);x.fill();x.stroke();
- x.strokeStyle="rgba(137,217,248,.85)";x.lineWidth=3.5;
- const path=(pts)=>{x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();};
- if(kind===0){
-   for(let i=0;i<3;i++){x.strokeRect(48+i*12,56+i*14,94,126);}
-   for(let j=0;j<4;j++)path([[84,112+j*15],[151-(j%2)*12,112+j*15]]);
- }else if(kind===1){
-   x.font="500 104px monospace";x.fillStyle="#a5d9ec";x.fillText("{ }",34,174);
- }else if(kind===2){
-   path([[108,58],[160,78],[150,144],[108,189],[66,144],[56,78],[108,58]]);
-   path([[83,121],[102,140],[135,99]]);
- }else if(kind===3){
-   for(let i=0;i<3;i++){x.strokeRect(59+i*9,67+i*37,106,29);x.fillStyle="#8dc4d8";x.fillRect(72+i*9,76+i*37,12,10);}
- }else if(kind===4){
-   x.strokeRect(54,63,112,112);x.strokeRect(75,84,70,70);
-   for(let j=0;j<5;j++){path([[42,75+j*20],[54,75+j*20]]);path([[166,75+j*20],[178,75+j*20]]);}
- }else{
-   const pts=[[60,78],[162,85],[111,127],[61,178],[162,175]];
-   pts.forEach((p,i)=>{if(i!==2)path([pts[2],p]);x.beginPath();x.arc(p[0],p[1],7,0,TAU);x.stroke();});
- }
- x.font="500 22px monospace";x.fillStyle="#c1dfeb";
- x.fillText(["DOCUMENT INPUT","STRUCTURED RECORD","AUTHORIZATION","TENANT ISOLATION","SERVICE CORE","AUTHENTICATED API"][kind],222,83);
- for(let i=0;i<4;i++){x.fillStyle="rgba(126,187,209,"+(.42-i*.065)+")";x.fillRect(224,111+i*31,Math.min(500,350-(i%3)*49),5);}
- x.fillStyle="#79a8ba";x.font="17px monospace";x.fillText("OXO / ARCHITECTURE",222,267);
- const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex;
-}
-function panel(parent,kind){
- const tex=panelTexture(kind),mat=new T.MeshBasicMaterial({map:tex,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,toneMapped:false});
- const mesh=new T.Mesh(new T.PlaneGeometry(2.15,.85),mat);parent.add(mesh);
- const leader=new T.Line(new T.BufferGeometry().setAttribute("position",new T.BufferAttribute(new Float32Array(9),3)),new T.LineBasicMaterial({color:0x91bfda,transparent:true,opacity:0,depthWrite:false}));
- leader.frustumCulled=false;parent.add(leader);
- return {mesh,leader,tex};
-}
 export function addCortexRelief(geometry){
  // Curvature proxy from the actual MRI triangle adjacency. Creases receive
  // deeper occlusion and light rather than a painted regular stripe pattern.
@@ -175,7 +137,8 @@ export function createMatteoObservatory(scene){
  const arc=thinLine(halo,arcPoints,0x79b9dd,.22);
  halo.rotation.set(.30,-.26,-.32);
  const exhibits=new T.Group();group.add(exhibits);
- const panels=Array.from({length:6},(_,i)=>panel(exhibits,i));
+ const panels=Array.from({length:6},(_,i)=>createPhysicalExhibit(exhibits,i));
+ const volume=createObservatoryVolume(group);
  const layers=[];
  const specs=[
   {x:-5,y:2.7,z:-8.5,w:17,h:11,c:0x18446e,opacity:.27,seed:1,beam:0},
@@ -203,9 +166,10 @@ export function createMatteoObservatory(scene){
  const right=new T.Vector3(),up=new T.Vector3(),forward=new T.Vector3(),anchor=new T.Vector3(),projected=new T.Vector3(),tmp=new T.Vector3(),viewCenter=new T.Vector3();
  return {
    update({time,progress,intro,framing,side,shots,compact,dpr,camera,brain,fit}){
-     const alpha=unit((1-Math.max(0,(progress-.23)/.17)))*unit(.24+.76*framing)*intro;
+     const alpha=unit((1-Math.max(0,(progress-.245)/.155)))*unit(.36+.64*framing)*intro;
      const env=alpha>.002;group.visible=env;
      if(!env)return;
+     volume.update(time,alpha,shots[1]*.8+shots[2]*1.6,compact);
      // Floor sits beneath the anatomical stem in the same scene.
      floorGroup.position.y=-1.42*brain.scale.x+.12;
      floorUniforms.uAlpha.value=alpha;floorUniforms.uTime.value=time;
@@ -216,11 +180,11 @@ export function createMatteoObservatory(scene){
      layers.forEach(({mesh,uniforms,s})=>{
        mesh.quaternion.copy(camera.quaternion);
        if(s.beam)mesh.rotateZ(-.32);
-       uniforms.uAlpha.value=alpha*s.opacity*(compact?.63:1);
+       uniforms.uAlpha.value=alpha*s.opacity*(compact?.72:1.04);
        uniforms.uTime.value=time;
      });
      stream.obj.position.copy(brain.position);stream.obj.scale.setScalar(Math.max(.64,fit));
-     stream.uniforms.uAlpha.value=alpha*framing*(compact?.60:.88);stream.uniforms.uTime.value=time;stream.uniforms.uDpr.value=dpr;stream.uniforms.uMode.value=shots[1]*2+shots[2]*4;
+     stream.uniforms.uAlpha.value=alpha*(.22+.78*framing)*(compact?.50:.90);stream.uniforms.uTime.value=time;stream.uniforms.uDpr.value=dpr;stream.uniforms.uMode.value=shots[1]*2+shots[2]*4;
      planeFrames.forEach(([p,f],i)=>{p.material.opacity=.035*alpha;f.material.opacity=alpha*(.10+i*.023);});
      exhibits.visible=!compact&&framing>.10&&progress<.22;
      if(!exhibits.visible)return;
@@ -232,16 +196,16 @@ export function createMatteoObservatory(scene){
      const halfH=depth*Math.tan(T.MathUtils.degToRad(camera.fov*.5)),halfW=halfH*camera.aspect;
      viewCenter.copy(camera.position).addScaledVector(forward,depth);
      const direction=side>=0?1:-1;
-     panels.forEach(({mesh,leader},i)=>{
+     panels.forEach(({mesh,leader,update},i)=>{
        const beat=Math.floor(i/2),weight=shots[beat],which=i%2;
        const opacity=weight*alpha*.87;
        mesh.visible=leader.visible=opacity>.025;
        if(!mesh.visible)return;
-       const cx=direction*(which? .80:.19),cy=which?-.47:.60;
+       const cx=direction*(which? .79:.20),cy=which?-.57:.67;
        mesh.position.copy(viewCenter).addScaledVector(right,cx*halfW).addScaledVector(up,cy*halfH);
        mesh.quaternion.copy(camera.quaternion);mesh.rotateY(direction*(which?-.08:.09));
-       mesh.scale.setScalar(Math.min(1.05,halfW*.165));
-       mesh.material.opacity=opacity;
+       mesh.scale.setScalar(Math.min(1.02,halfW*.145));
+       update(time,opacity,direction);
        // Short, quiet leader to a point on the edge of the 3D silhouette.
        const start=mesh.position.clone().addScaledVector(right,-direction*(which?1.06:-1.06)*mesh.scale.x);
        const end=anchor.clone().addScaledVector(right,direction*(which?.79:-.80)).addScaledVector(up,which?-.48:.80);

@@ -235,14 +235,14 @@ function buildPalette(accent){
 export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onModel}={}){
  let mri=null;try{mri=await loadMRI();addCortexRelief(mri);}catch(e){console.warn("OXO MRI model fallback:",e.message);}onModel?.(mri?"mri":"procedural");
  const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:"high-performance"});
- renderer.localClippingEnabled=true;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.91;
+ renderer.localClippingEnabled=true;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
  const scene=new T.Scene();scene.background=new T.Color("#0a121b");scene.fog=new T.FogExp2("#0a121b",.025);
  const pmrem=new T.PMREMGenerator(renderer),room=new RoomEnvironment();const env=pmrem.fromScene(room,.06);
  scene.environment=env.texture;scene.environmentIntensity=.71;room.dispose();pmrem.dispose();
  const camera=new T.PerspectiveCamera(40,1,.075,160);
  let composer=null,bloom=null,renderPass=null,outputPass=null,postDisabled=false;
  const releasePost=()=>{bloom?.dispose();renderPass?.dispose?.();outputPass?.dispose?.();composer?.dispose();composer=null;bloom=null;renderPass=null;outputPass=null;};
- const postProcess=()=>{if(composer||postDisabled)return;try{composer=new EffectComposer(renderer);renderPass=new RenderPass(scene,camera);bloom=new UnrealBloomPass(new T.Vector2(1,1),.30,.52,.86);outputPass=new OutputPass();composer.addPass(renderPass);composer.addPass(bloom);composer.addPass(outputPass);}catch(e){postDisabled=true;releasePost();}};
+ const postProcess=()=>{if(composer||postDisabled)return;try{composer=new EffectComposer(renderer);renderPass=new RenderPass(scene,camera);bloom=new UnrealBloomPass(new T.Vector2(1,1),.34,.48,.92);outputPass=new OutputPass();composer.addPass(renderPass);composer.addPass(bloom);composer.addPass(outputPass);}catch(e){postDisabled=true;releasePost();}};
  const hemi=new T.HemisphereLight(0xa6c9eb,0x14162c,.45);scene.add(hemi);
  const key=new T.DirectionalLight(0xd6e8ff,2.45),rim=new T.DirectionalLight(0x548dd8,2.5),fill=new T.PointLight(0xb8dbfc,8,16,2);
  const violet=new T.PointLight(0x8c65c7,11,12,2);violet.position.set(3.2,.25,-2.3);scene.add(violet);
@@ -281,7 +281,7 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    const compact=w<900,aspect=w/h,dpr=Math.min(window.devicePixelRatio||1,compact?1.05:1.45);
    if(lastFrame&&now-lastFrame<(compact?32:22)){schedule();return;}
    time+=lastFrame?Math.min(.06,(now-lastFrame)/1000):0;lastFrame=now;
-   if(!compact)postProcess();
+   if(!compact&&!composer&&!postDisabled){postProcess();renderW=0;}
    if(w!==renderW||h!==renderH||dpr!==renderDpr){renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);if(composer){composer.setPixelRatio(Math.min(dpr,1.15));composer.setSize(w,h);}renderW=w;renderH=h;renderDpr=dpr;}
    // 0–22%: isolated MRI brain, no chamber, floor, shield or interface.
    // 22–55%: reveal the shaft as the camera moves over its opening.
@@ -305,14 +305,14 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    // One object in world space. A restrained orbital dolly and camera truck
    // create the alternating compositions; the model no longer slides from
    // one side of the screen to the other or shrinks at each title.
-   const angle=lerp(.62,-.52,orbit)+shotA*.50-shotB*.50+shotC*.36+cursor.x*.20*pointerStrength;
+   const angle=lerp(.82,-.57,orbit)+shotA*.66-shotB*.62+shotC*.45+cursor.x*.25*pointerStrength;
    const narrow=compact?0:clamp(1.45/aspect-1,0,.72);
-   const radius=8.50+introRemainder*2.2+framing*(.46+narrow*2.0)-shotB*.35;
-   let cx=Math.sin(angle)*radius,cz=Math.cos(angle)*radius,cy=.62+shotA*.30+shotB*1.82+shotC*.68+introRemainder*.65+cursor.y*.55*pointerStrength;
+   const radius=8.50+introRemainder*3.0+framing*(.46+narrow*2.0)-shotB*.46;
+   let cx=Math.sin(angle)*radius,cz=Math.cos(angle)*radius,cy=.62+shotA*.34+shotB*2.12+shotC*.82+introRemainder*.90+cursor.y*.65*pointerStrength;
    // Move close to the anatomical folds before turning over the throat.
    const macro=Math.sin(Math.PI*clamp((progress-.22)/.17,0,1))**2;
    const tip=soft((progress-.28)/.27);
-   cx+=macro*.53;cz-=macro*2.7;cy+=macro*.55;
+   cx+=macro*.75;cz-=macro*3.0;cy+=macro*.72;
    cx=lerp(cx,0,tip);cy=lerp(cy,3.25,tip);cz=lerp(cz,.15,tip);
    const travel=lerp(-5.24,SHAFT_LENGTH-9,drop);
    const inner=shaftCenter(travel),ahead=shaftCenter(Math.min(SHAFT_LENGTH,travel+8.1));
@@ -321,13 +321,13 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    if(drop>0){cx=inner.x;cy=inner.y;cz=inner.z+.15*(1-enter);}
    camera.up.set(0,Math.cos(tip*Math.PI/2),-Math.sin(tip*Math.PI/2));
    camera.position.set(cx,cy,cz);camera.aspect=aspect;
-   camera.fov=lerp((compact?44:38)+framing*(compact?3:4)+shotB*2.0-macro*4.0,66,tip)-4*drop;
+   camera.fov=lerp((compact?44:38)+framing*(compact?3:4)+shotB*2.0-macro*4.0,69,tip)-6*drop;
    camera.updateProjectionMatrix();camera.lookAt(target);
    if(framing>.0001){
      const halfH=camera.position.distanceTo(target)*Math.tan(T.MathUtils.degToRad(camera.fov*.5));
      frameRight.set(1,0,0).applyQuaternion(camera.quaternion);
      frameUp.set(0,1,0).applyQuaternion(camera.quaternion);
-     truck.set(0,0,0).addScaledVector(frameRight,compact?0:-halfH*aspect*.47*side)
+     truck.set(0,0,0).addScaledVector(frameRight,compact?0:-halfH*aspect*.49*side)
        .addScaledVector(frameUp,compact?-halfH*.39*framing:-halfH*.035*framing);
      camera.position.add(truck);target.add(truck);camera.lookAt(target);
    }
@@ -341,12 +341,12 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    scene.environmentIntensity=lerp(.41,.23,underground);
    scene.fog.density=lerp(.018,.075,underground);
    key.position.set(-3.7+cx*.16,4.1+cy*.12,3.4+cz*.18);key.target.position.set(0,.15,0);
-   key.intensity=2.45*(.12+.88*soft((intro-.25)/.70))*(1-underground*.93);
+   key.intensity=2.45*(.08+.92*soft((intro-.20)/.72))*(1-underground*.93);
    rim.position.set(3.4,1.6,-4.2);rim.target.position.set(0,.15,0);rim.color.set("#78b9ff");rim.intensity=2.5*(.45+.55*opening)*(1-underground*.94);
    fill.position.set(cx+.65,cy+.65,cz-.15);fill.intensity=lerp(4.5,24,underground);fill.color.set("#bcd9ee");
-   violet.intensity=12*opening*(1-underground);under.intensity=15*opening*(1-underground);
+   violet.intensity=(13+5*shotB)*opening*(1-underground);under.intensity=(16+5*shotC)*opening*(1-underground);
    const lightAt=shaftCenter(Math.min(SHAFT_LENGTH-1,travel+7.5));aheadLight.position.copy(lightAt);aheadLight.intensity=44*underground*(.90+.10*Math.sin(time*.40));
-   cortexUniforms.time.value=time;cortexUniforms.energy.value=opening;
+   cortexUniforms.time.value=time;cortexUniforms.energy.value=opening*(.82+.34*shotA+.46*shotC);
    cortexUniforms.scan.value=scanY;cortexUniforms.mode.value=digital;
    const shaftReveal=soft((progress-.255)/.235);
    tubeGroup.visible=shaftReveal>.002;tubeGroup.position.y=-.45*(1-shaftReveal);
@@ -355,7 +355,9 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    neural.rig.visible=departure>.008;
    if(neural.rig.visible||(progress>.22&&progress<.57)){
      neural.rig.position.set(0,.15+Math.sin(time*.40)*.015,0);
-     neural.rig.scale.setScalar(1.70*fit*(compact?1.0:1-.10*narrow));
+     // Enlarge on spacious desktop shots, preserve headroom on mobile and short screens.
+     const monumental=compact?1.0:1+.16*clamp((aspect-1.10)/.52,0,1);
+     neural.rig.scale.setScalar(1.70*fit*monumental*(compact?1.0:1-.10*narrow)*(1-.035*macro));
      // The slow rotation is primarily the camera's orbit, not a floating UI prop.
      neural.brain.rotation.set(-.035,1.12+Math.sin(time*.16)*.075+cursor.x*.08*pointerStrength,0);
      neural.cloud.scale.setScalar(1.005+spread*.035);
@@ -367,7 +369,7 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
        const alpha=surface?(mri?Math.min(1,shell*1.5)*(1-.31*digital):shell*departure*(1-.31*digital)):network*departure*(.14+.86*digital);
        material.opacity=opacity*alpha;if(surface)material.depthWrite=alpha>.70;
      });
-     spectrum.update(time,scanY,digital,spread,network*departure*(.09+.91*Math.max(digital,spread)),dpr);
+     spectrum.update(time,scanY,digital,spread,network*departure*(.13+.87*Math.max(digital,spread)),dpr);
      neural.glowSprite.material.opacity=.014*opening*departure;
      introCloud.update(intro,dpr);
      const pos=neural.pulseAttr.array,paths=neural.paths;

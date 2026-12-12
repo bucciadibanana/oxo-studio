@@ -9,9 +9,9 @@ function seeded(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;r
 // fine optical variations and travelling light within the anatomical folds.
 export function finishCortex(material,uniforms){
  material.color.set("#9dafbe");material.vertexColors=false;
- material.metalness=.19;material.roughness=.32;
+ material.metalness=.23;material.roughness=.30;
  material.emissive.set("#07111b");material.emissiveIntensity=.09;
- if("clearcoat" in material){material.clearcoat=.65;material.clearcoatRoughness=.28;}
+ if("clearcoat" in material){material.clearcoat=.77;material.clearcoatRoughness=.23;}
  if("iridescence" in material){material.iridescence=.10;material.iridescenceIOR=1.36;}
  if("sheen" in material){material.sheen=.13;material.sheenColor.set("#b5d3eb");material.sheenRoughness=.69;}
  material.onBeforeCompile=shader=>{
@@ -50,11 +50,11 @@ float oxoThreshold=mix(-.11,1.11,uOxoDissolve);
 if(oxoCut<oxoThreshold)discard;
 float oxoEdge=exp(-abs(oxoCut-oxoThreshold)*26.0)*sin(3.14159265*uOxoDissolve);
 float oxoFront=exp(-abs(oxoP.y-uOxoScan)*20.0)*uOxoMode;
-float oxoCrease=smoothstep(.49,.80,vOxoCavity);
+float oxoCrease=smoothstep(.46,.79,vOxoCavity);
 float oxoSurface=smoothstep(.12,.56,1.0-vOxoCavity);
 float oxoMarble=.5+.5*sin(oxoP.y*3.5+oxoP.z*4.2+oxoBroad*2.2);
 vec3 oxoStone=mix(vec3(.095,.16,.245),vec3(.40,.48,.56),oxoSurface*.75+oxoBroad*.20);
-oxoStone=mix(oxoStone,vec3(.13,.21,.33),oxoCrease*.63);
+oxoStone=mix(oxoStone,vec3(.052,.105,.18),oxoCrease*.68);
 diffuseColor.rgb=oxoStone*(.86+.15*oxoRidge+.065*oxoGrain);
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.28,.43),uOxoMode*.30);
 
@@ -67,11 +67,11 @@ roughnessFactor=clamp(roughnessFactor+(oxoGrain-.5)*.12+(oxoRidge-.5)*.10+oxoCre
 #include <emissivemap_fragment>
 float oxoPulse=pow(.5+.5*sin(oxoP.y*4.5+oxoP.z*2.0-uOxoTime*.56+oxoBroad*3.0),7.0);
 vec3 oxoLight=mix(vec3(.045,.40,.83),vec3(.32,.16,.66),oxoMarble);
-float oxoSignal=oxoCrease*(.055+.42*oxoPulse)*uOxoEnergy;
+float oxoSignal=oxoCrease*(.035+.56*oxoPulse)*uOxoEnergy;
 totalEmissiveRadiance+=oxoLight*(oxoEdge*.72+oxoFront*.30+oxoSignal);
 `);
  };
- material.customProgramCacheKey=()=>"oxo-cortex-observatory-v3";
+ material.customProgramCacheKey=()=>"oxo-cortex-observatory-v4";
  material.needsUpdate=true;
 }
 

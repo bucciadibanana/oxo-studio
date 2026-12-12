@@ -119,3 +119,20 @@
  .msz-brain-only .msz-story-progress{margin-top:15px;gap:4px}
  .msz-brain-only .msz-story-progress i{width:24px}
 }
+
+/* Final observatory direction. Stronger title without breaking the OXO font. */
+.msz-brain-only .msz-brain-story{width:42%;max-width:780px;padding-bottom:2vh}
+.msz-brain-only .msz-story-left{left:6.5vw}
+.msz-brain-only .msz-story-right{right:5.5vw}
+.msz-brain-only .msz-brain-story h3{font-size:clamp(1.85rem,4.85vw,7.15rem);line-height:1.015;letter-spacing:-.067em}
+@supports(font-size:1cqi){.msz-brain-only .msz-brain-story h3{font-size:min(11.65cqi,7.15rem)}}
+.msz-brain-only .msz-story-label{letter-spacing:.18em;margin-bottom:clamp(21px,3.6vh,45px)}
+.msz-brain-only .msz-story-copy{max-width:37ch;color:#d4e4ed;line-height:1.55}
+.msz-brain-only .msz-story-progress{margin-top:clamp(20px,4.2vh,44px)}
+@media(max-width:899px){
+ .msz-brain-only .msz-brain-story{width:auto;max-width:none;left:6vw;right:6vw;padding:0}
+ .msz-brain-only .msz-brain-story h3{font-size:clamp(1.6rem,7.8vw,4rem);line-height:1.04}
+ @supports(font-size:1cqi){.msz-brain-only .msz-brain-story h3{font-size:min(9.4cqi,4rem)}}
+ .msz-brain-only .msz-story-label{letter-spacing:.12em;margin-bottom:12px}
+ .msz-brain-only .msz-story-progress{margin-top:15px}
+}

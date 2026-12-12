@@ -81,8 +81,8 @@ function texture(){
 }
 function wallMaterial(bump){
  return new T.MeshPhysicalMaterial({
-   color:0xffffff,vertexColors:true,metalness:.31,roughness:.48,
-   clearcoat:.19,clearcoatRoughness:.44,bumpMap:bump,bumpScale:.060,
+   color:0xffffff,vertexColors:true,metalness:.34,roughness:.39,
+   clearcoat:.30,clearcoatRoughness:.34,bumpMap:bump,bumpScale:.077,
    side:T.BackSide,transparent:true,opacity:0,depthWrite:false,
    emissive:0x050b12,emissiveIntensity:.23,envMapIntensity:.60
  });
@@ -108,6 +108,6 @@ export function createMatteoShaderTunnel(parent){
  end.rotation.x=Math.PI/2;end.position.copy(shaftCenter(SHAFT_LENGTH));group.add(end);
  return {group,update(time,travel,open=1){
    wall.opacity=smooth(open);wall.depthWrite=open>.88;
-   fibres.opacity=.84*smooth(open);fibres.emissiveIntensity=.08+.15*open*(.65+.35*Math.sin(time*.66));
+   fibres.opacity=.87*smooth(open);fibres.emissiveIntensity=.10+.18*open*(.65+.35*Math.sin(time*.66-travel*.048));
  },dispose(){bump.dispose();}};
 }

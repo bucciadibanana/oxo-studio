@@ -47,10 +47,10 @@ export default function MatteoSecurityJourney({children}){
      stories.forEach((card,i)=>{
        const beat=BRAIN_STORIES[i],lines=card.querySelectorAll(".msz-story-line>span"),meta=card.querySelectorAll("[data-brain-copy]");
        const side=beat.side==="left"?-1:1;
-       captions.fromTo(card,{autoAlpha:0,rotateY:side*13,rotateX:5,z:-90,transformPerspective:1000,transformOrigin:beat.side==="left"?"left center":"right center"},{autoAlpha:1,rotateY:0,rotateX:0,z:0,duration:.055,ease:"power2.out"},beat.enter)
-         .fromTo(lines,{yPercent:-115,rotateX:62,transformOrigin:"top center",transformPerspective:750},{yPercent:0,rotateX:0,duration:.073,stagger:.013,ease:"power3.out"},beat.enter+.006)
+       captions.fromTo(card,{autoAlpha:0,rotateY:side*21,rotateX:9,z:-155,transformPerspective:1050,transformOrigin:beat.side==="left"?"left center":"right center"},{autoAlpha:1,rotateY:0,rotateX:0,z:0,duration:.055,ease:"power2.out"},beat.enter)
+         .fromTo(lines,{yPercent:-115,rotateX:76,transformOrigin:"top center",transformPerspective:850},{yPercent:0,rotateX:0,duration:.085,stagger:.018,ease:"power4.out"},beat.enter+.006)
          .fromTo(meta,{y:-18,opacity:0},{y:0,opacity:1,duration:.065,stagger:.009,ease:"power2.out"},beat.enter+.028)
-         .to(card,{autoAlpha:0,rotateY:side*-8,z:65,y:-13,duration:.052,ease:"sine.inOut"},beat.exit);
+         .to(card,{autoAlpha:0,rotateY:side*-13,z:95,y:-18,duration:.052,ease:"sine.inOut"},beat.exit);
      });
      const measure=()=>{
        headerOffset=header?header.getBoundingClientRect().top-root.getBoundingClientRect().top:stage.offsetHeight*3.4;
@@ -79,7 +79,7 @@ export default function MatteoSecurityJourney({children}){
      const startIntro=()=>{
        if(dead||introStarted||!entered||!renderReady)return;
        introStarted=true;
-       introTween=gsap.to(intro,{progress:1,duration:2.65,ease:"none",onUpdate:update,onComplete:()=>{introTween=null;}});
+       introTween=gsap.to(intro,{progress:1,duration:2.35,ease:"none",onUpdate:update,onComplete:()=>{introTween=null;}});
      };
      const introObserver=new IntersectionObserver(([entry])=>{
        entered=entry.isIntersecting&&entry.intersectionRatio>=.38;
