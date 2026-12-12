@@ -1,7 +1,6 @@
 import * as T from "three";
 
-const COL=["#65e9ff","#ad8bff","#69e8c1","#f48cdd","#80aaff","#74e7f2"];
-const depth=12.8,stand=8.9,TAU=Math.PI*2;
+const depth=9.6,stand=7.8,TAU=Math.PI*2;
 const v=(x,y,z)=>new T.Vector3(x,y,z);
 const clamp=T.MathUtils.clamp;
 function random(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
@@ -50,127 +49,259 @@ function shield(group,color){
  const inner=outer.map(p=>v(p.x*.90,p.y*.90,.81));line(group,inner,"#e1faff",.35,true);
  return mesh;
 }
-function network(group,color){
- const rng=random(914),pts=[],colors=[],connections=[],c1=new T.Color(color),c2=new T.Color("#b98bff");
- for(let i=0;i<180;i++){
-  const side=i%2===0?-1:1,phi=Math.acos(2*rng()-1),theta=TAU*rng(),r=.68+.12*rng();
-  const p=v(side*.36+Math.sin(phi)*Math.cos(theta)*r*.77,Math.cos(phi)*r*.95,Math.sin(phi)*Math.sin(theta)*r*.67-.13);
-  pts.push(p);const c=c1.clone().lerp(c2,side>0?.7:.06+rng()*.22);colors.push(c.r,c.g,c.b);
- }
- for(let i=0;i<pts.length;i++){const d=pts.map((p,j)=>({j,d:p.distanceToSquared(pts[i])})).filter(o=>o.j>i&&o.d<.19).sort((a,b)=>a.d-b.d).slice(0,3);for(const n of d)connections.push(...pts[i].toArray(),...pts[n.j].toArray());}
- const g=new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(pts.flatMap(p=>p.toArray()),3)).setAttribute("color",new T.Float32BufferAttribute(colors,3));
- group.add(new T.Points(g,new T.PointsMaterial({vertexColors:true,size:.041,transparent:true,opacity:.95,depthWrite:false,blending:T.AdditiveBlending})));
- const lg=new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(connections,3));group.add(new T.LineSegments(lg,new T.LineBasicMaterial({color,transparent:true,opacity:.47,depthWrite:false,blending:T.AdditiveBlending})));
+
+// Procedural, stylized cortical surface: real 3D geometry, not anatomical scan.
+// Bilateral folded hemispheres, a smaller cerebellum, a stem and a neural network.
+function corticalPoint(side,u,t){
+ const a=Math.sin(u)*Math.cos(t),b=Math.cos(u),c=Math.sin(u)*Math.sin(t);
+ const warp=.6*Math.sin(4*t+3*u)+.33*Math.sin(7*u-2*t);
+ const folds=Math.pow(.5+.5*Math.sin(13*t+9*u+warp*3.2),.38);
+ const secondary=.5+.5*Math.sin(22*u-5*t+1.4*Math.sin(5*t));
+ const relief=.925+.070*folds+.027*secondary;
+ const broad=1+.09*Math.sin(3*t+u)*Math.sin(u)**2;
+ const x=side*(.70+.65*a*relief*broad);
+ const y=.12+b*.91*relief*(1-.12*Math.max(0,-b))+.08*c;
+ const z=c*1.12*relief*(1-.11*Math.max(0,-b))+.035*Math.cos(4*t)*Math.sin(u);
+ return v(x,y,z);
 }
-function gateFrame(parent,z,color,index){
- const gate=new T.Group();gate.position.z=z;parent.add(gate);
- const m=metal(color);
+function corticalGeometry(side){
+ const cols=112,rows=76,positions=[],indices=[];
+ for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++)positions.push(...corticalPoint(side,.001+(Math.PI-.002)*i/rows,TAU*j/cols).toArray());
+ for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+   const k=i*(cols+1)+j,n=k+cols+1;
+   if(side>0)indices.push(k,n,k+1,k+1,n,n+1);
+   else indices.push(k,k+1,n,k+1,n+1,n);
+ }
+ const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();return g;
+}
+function haloTexture(){
+ const canvas=document.createElement("canvas");canvas.width=64;canvas.height=64;
+ const ctx=canvas.getContext("2d");const gradient=ctx.createRadialGradient(32,32,0,32,32,32);
+ gradient.addColorStop(0,"rgba(255,255,255,1)");gradient.addColorStop(.10,"rgba(255,255,255,.95)");gradient.addColorStop(.27,"rgba(255,255,255,.36)");gradient.addColorStop(.60,"rgba(255,255,255,.06)");gradient.addColorStop(1,"rgba(255,255,255,0)");
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);const tex=new T.CanvasTexture(canvas);return tex;
+}
+function brainRig(parent,texture){
+ const rig=new T.Group();parent.add(rig);
+ const brain=new T.Group();rig.add(brain);
+ const rng=random(91481),points=[],colors=[],nodes=[],connections=[],paths=[];
+ const colorA=new T.Color("#61dafa"),colorB=new T.Color("#b98bff");
  for(const side of [-1,1]){
-  block(gate,.25,4.6,.65,side*2.35,.20,0,m,color,.5);
-  block(gate,.055,4.05,.10,side*2.17,.20,.37,glow(color,.82),color,.3);
-  block(gate,.54,.17,.80,side*2.35,2.45,0,m,color);
-  block(gate,.54,.17,.80,side*2.35,-2.05,0,m,color);
-  for(let i=0;i<6;i++)block(gate,.13,.06,.025,side*2.35,-1.62+i*.59,.35,glow(color,.65),color,.2);
- }
- block(gate,4.9,.26,.65,0,2.48,0,m,color,.5);
- block(gate,4.45,.055,.12,0,2.29,.35,glow(color,.8),color);
- const hoop=ring(gate,2.02,.08,color,.16,0);
- const model=new T.Group();model.position.set(0,.12,-.2);gate.add(model);
- const rotators=[],scanners=[],packets=[];
- platform(model,color);
- if(index===0){
-   const disc=ring(model,1.36,-.13,color,.9);rotators.push({obj:disc,axis:"z",rate:.15});
-   torus(model,1.27,.018,v(0,.15,-.06),color);
-   for(let i=0;i<9;i++){const a=.5+i*.15;const pts=Array.from({length:55},(_,j)=>{const t=j/54;return v(Math.cos(t*Math.PI*1.6+.6)*a*.9,Math.sin(t*Math.PI*1.6+.6)*a*1.06,.12);});line(model,pts,color,.65);}
-   const l=lock(model,color,.88);l.position.z=.30;
-   for(let i=0;i<8;i++){const a=i*TAU/8;orb(model,.034,v(Math.cos(a)*1.48,Math.sin(a)*1.48,.08),color);}
- }else if(index===1){
-   for(let i=0;i<3;i++){const group=new T.Group();group.position.set((i-1)*1.13,0,(i%2)*-.34);model.add(group);const tint=i===1?"#c5edff":color;for(let j=0;j<3;j++){block(group,.89,.34,.86,0,-.75+j*.47,0,glass(tint,.25),tint);block(group,.70,.033,.035,0,-.75+j*.47,.45,glow(tint,.8),tint);}const r=ring(group,.59,0,tint,.48,Math.PI/2);r.position.y=-.99;rotators.push({obj:r,axis:"z",rate:(i%2?-.25:.25)});}
-   for(const x of [-.57,.57])block(model,.025,2.15,1.42,x,.12,0,glass(color,.12),color,.38);
- }else if(index===2){
-   const paper=new T.Group();model.add(paper);
-   for(let i=0;i<4;i++){const sheet=block(paper,1.55,2.12,.032,(i-1.5)*.045,(i-1.5)*.04,-i*.17,glass(color,.14),color,.78);if(i===0){for(let j=0;j<9;j++)line(sheet,[v(-.58,.65-j*.145,.03),v(.58-(j%3)*.10,.65-j*.145,.03)],"#c2fdf2",.55);}}
-   const beam=block(model,1.82,.028,.16,0,-.87,.20,glow(color,.86),color);scanners.push({obj:beam,from:-.92,to:.98});
-   for(const side of [-1,1]){block(model,.035,2.34,.035,side*.95,0,.20,glow(color,.6),color);for(let i=0;i<5;i++)orb(model,.032,v(side*1.12,-.82+i*.41,.24),color);}
- }else if(index===3){
-   const l=lock(model,color,1.22);l.position.y=.12;
-   const a=ring(model,1.47,0,color,.75,.70);rotators.push({obj:a,axis:"z",rate:.25});
-   const b=ring(model,1.64,.04,"#76deff",.45,-.66);rotators.push({obj:b,axis:"z",rate:-.18});
-   for(let i=0;i<6;i++){const z=-.35+i*.14;const packet=block(model,.15,.15,.15,0,0,z,glass(color,.35),color);packets.push({obj:packet,r:1.54,speed:.42,phase:i*TAU/6,height:.11});}
- }else if(index===4){
-   for(let i=0;i<3;i++){const rack=new T.Group();rack.position.set((i-1)*1.22,-.08,i===1?-.22:.14);model.add(rack);for(let j=0;j<5;j++){const y=-.82+j*.37;block(rack,1.0,.29,.88,0,y,0,metal(color),color,.55);block(rack,.66,.025,.025,-.04,y,.455,glow(color,.7),color);orb(rack,.027,v(.39,y,.46),j%2?"#74e7f2":"#b3a5ff");}}
-   const bus=ring(model,1.73,0,color,.8,Math.PI/2);bus.position.y=-1.08;rotators.push({obj:bus,axis:"z",rate:.27});
-   for(let i=0;i<8;i++){const packet=block(model,.115,.115,.115,0,0,0,glass(color,.4),color);packets.push({obj:packet,r:1.7,speed:.32,phase:i*TAU/8,height:-1.08});}
- }else{
-   const core=new T.Group();core.position.y=.12;core.scale.setScalar(.91);model.add(core);
-   shield(core,color);network(core,color);
-   const l=lock(core,"#a5f8ff",.47);l.position.set(0,-.05,.85);
-   const center=orb(core,.066,v(0,.1,.92),"#ffffff");
-   for(const [r,t,c] of [[1.75,.52,color],[1.92,-.72,"#c38bff"],[2.05,1.10,color]]){
-     const g=ring(core,r,0,c,.7,t);rotators.push({obj:g,axis:"z",rate:r*.12});
-     torus(g,r,.009,v(0,0,0),c,0,0,Math.PI*.82);
+   const tint=side<0?"#3bbbdc":"#a173ff";
+   const material=new T.MeshPhysicalMaterial({color:tint,emissive:tint,emissiveIntensity:.20,metalness:.22,roughness:.32,clearcoat:1,clearcoatRoughness:.26,transparent:true,opacity:.37,side:T.DoubleSide,depthWrite:false});
+   const geo=corticalGeometry(side);const hemisphere=new T.Mesh(geo,material);hemisphere.renderOrder=3;brain.add(hemisphere);
+   for(let i=0;i<2200;i++){
+      const u=Math.acos(1-2*rng()),t=rng()*TAU,p=corticalPoint(side,u,t);
+      p.x+=side*.009;p.y+=.006;points.push(...p.toArray());
+      const c=colorA.clone().lerp(colorB,side>0?.55+.4*rng():.05+.28*rng()).multiplyScalar(.65+.45*rng());colors.push(c.r,c.g,c.b);
+      if(i%24===0)nodes.push({p:p.clone(),side});
    }
-   for(let i=0;i<12;i++){const packet=block(core,.13,.13,.13,0,0,0,glass(i%2?color:"#bf83ff",.38),i%2?color:"#bf83ff");packets.push({obj:packet,r:1.80+(i%3)*.06,speed:i%2?.34:-.26,phase:i*TAU/12,height:(i%3-1)*.52});}
-   const beam=block(core,.018,3.55,.018,0,0,.02,glow(color,.52),color,.2);beam.rotation.z=.025;
+   for(let j=0;j<8;j++){
+     const u=.29+j*.35,curve=Array.from({length:100},(_,k)=>{const t=TAU*k/99;return corticalPoint(side,u+.04*Math.sin(t*5+j),t);});
+     line(brain,curve,tint,.19);
+   }
+   const cb=new T.Mesh(new T.SphereGeometry(.37,40,26),glass(tint,.30));cb.position.set(side*.36,-.65,-.70);cb.scale.set(1,.70,1.18);brain.add(cb);
+   for(let i=0;i<7;i++){const y=-.84+i*.065;line(brain,Array.from({length:50},(_,j)=>{const a=j*TAU/49;return v(side*.36+.35*Math.cos(a),y,-.70+.38*Math.sin(a));}),tint,.29);}
  }
- return {gate,model,rotators,scanners,packets,hoop};
+ tube(brain,[v(0,-.55,-.4),v(0,-.87,-.37),v(.02,-1.07,-.29)],.10,"#80c9f3",.43);
+ for(let i=0;i<nodes.length;i++){
+   const a=nodes[i];const near=nodes.map((b,j)=>({b,j,d:a.p.distanceToSquared(b.p)})).filter(x=>x.j>i&&x.d<.39).sort((a,b)=>a.d-b.d).slice(0,3);
+   for(const n of near){connections.push(...a.p.toArray(),...n.b.p.toArray());paths.push([a.p,n.b.p]);}
+ }
+ // A few conceptual inter-hemispheric links, not a medical model.
+ for(let i=0;i<12;i++){const a=nodes[i*4].p,b=nodes[92+i*3]?.p||nodes[nodes.length-1].p;connections.push(...a.toArray(),...b.toArray());paths.push([a,b]);}
+ const cloudG=new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(points,3)).setAttribute("color",new T.Float32BufferAttribute(colors,3));
+ const cloud=new T.Points(cloudG,new T.PointsMaterial({vertexColors:true,size:.029,map:texture,transparent:true,opacity:.92,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));cloud.renderOrder=5;brain.add(cloud);
+ const links=new T.LineSegments(new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(connections,3)),new T.LineBasicMaterial({color:0x9be5ff,transparent:true,opacity:.27,depthWrite:false,blending:T.AdditiveBlending}));links.renderOrder=4;brain.add(links);
+ const nodeG=new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(nodes.flatMap(x=>x.p.toArray()),3));
+ const dots=new T.Points(nodeG,new T.PointsMaterial({color:0xa9d9ff,map:texture,size:.080,transparent:true,opacity:.78,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));dots.renderOrder=6;brain.add(dots);
+ const pulseCount=82,pulseAttr=new T.BufferAttribute(new Float32Array(pulseCount*3),3);pulseAttr.setUsage(T.DynamicDrawUsage);
+ const pulseG=new T.BufferGeometry().setAttribute("position",pulseAttr);
+ const pulses=new T.Points(pulseG,new T.PointsMaterial({color:0xe6fcff,map:texture,size:.14,transparent:true,opacity:.90,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));pulses.frustumCulled=false;pulses.renderOrder=7;brain.add(pulses);
+ const orbit=new T.Group();rig.add(orbit);
+ const rings=[];
+ for(const [r,tilt,c] of [[1.82,.78,"#65e9ff"],[1.99,-.62,"#ad8bff"],[2.15,1.16,"#69e8c1"]]){
+   const g=ring(orbit,r,0,c,.45,tilt);torus(g,r,.009,v(0,0,0),c,0,0,Math.PI*.65);rings.push(g);
+ }
+ const layerNodes=[],layerLinks=[];
+ for(let i=0;i<12;i++){
+   const a=i*TAU/12,n=new T.Group();n.position.set(Math.cos(a)*2.1,Math.sin(a)*1.46,Math.sin(a*2)*.34);orbit.add(n);
+   const cube=block(n,.18,.18,.18,0,0,0,glass("#5089a1",.18),"#65e9ff",.45);
+   const h=new T.Sprite(new T.SpriteMaterial({map:texture,color:0x74e7ff,transparent:true,opacity:.25,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));h.scale.set(.45,.45,1);n.add(h);
+   const link=line(orbit,[v(0,0,0),n.position.clone()],"#82c9de",.12);
+   layerNodes.push({n,cube,h});layerLinks.push(link);
+ }
+ const finalShield=new T.Group();rig.add(finalShield);shield(finalShield,"#83efff");finalShield.scale.set(1.34,.86,1);finalShield.visible=false;
+ const plinth=new T.Group();rig.add(plinth);plinth.position.y=-1.05;plinth.scale.setScalar(.76);
+ platform(plinth,"#65e9ff");
+ const glowSprite=new T.Sprite(new T.SpriteMaterial({map:texture,color:0x3ecdf4,opacity:.30,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));glowSprite.scale.set(5.3,4.0,1);glowSprite.position.z=-1.6;rig.add(glowSprite);
+ return {rig,brain,orbit,rings,layerNodes,layerLinks,finalShield,pulses,pulseAttr,paths,glowSprite,plinth};
 }
-export function mountMatteoSecurityScene(canvas,{onReady}={}){
+function tagPlate(group,color,x,y,z,w=1.22){
+ return block(group,w,.70,.13,x,y,z,glass(color,.16),color,.85);
+}
+function checkmark(group,color,x,y,z,scale=1){
+ const g=new T.Group();group.add(g);g.position.set(x,y,z);g.scale.setScalar(scale);
+ tube(g,[v(-.22,0,0),v(-.05,-.16,0),v(.27,.20,0)],.034,color);return g;
+}
+// One separate model for each of the twelve original controls.
+function controlModel(parent,index,color){
+ const g=new T.Group();parent.add(g);const motion=[];
+ const m=metal(color),glassM=glass(color,.24),lit=glow(color,.82);
+ const box=(w,h,d,x,y,z,mat=m)=>block(g,w,h,d,x,y,z,mat,color,.7);
+ if(index===0){
+   const badge=box(1.4,1.55,.18,0,.03,0,glassM);
+   const portrait=new T.Mesh(new T.SphereGeometry(.22,22,14),lit);portrait.position.set(-.31,.27,.15);g.add(portrait);
+   torus(g,.29,.012,v(-.31,.27,.15),color);
+   for(let j=0;j<3;j++)box(.42,.035,.02,.28,.40-j*.19,.14,lit);
+   lock(g,color,.45).position.set(.25,-.40,.17);
+   checkmark(g,color,-.37,-.43,.17,.65);
+ }else if(index===1){
+   for(let r=0;r<3;r++)for(let c=0;c<3;c++){
+     const x=(c-1)*.52,y=(1-r)*.48;box(.45,.38,.16,x,y,0,glassM);
+     if((r+c)%3!==1)checkmark(g,color,x,y,.13,.42);
+     else{line(g,[v(x-.13,y,.13),v(x+.13,y,.13)],color,.5);}
+   }
+   box(1.72,.035,.035,0,.85,.07,lit);box(1.72,.035,.035,0,-.85,.07,lit);
+ }else if(index===2){
+   for(let i=0;i<3;i++){const x=(i-1)*.61;for(let j=0;j<3;j++){box(.49,.30,.67,x,-.48+j*.39,0,glassM);box(.35,.024,.025,x,-.48+j*.39,.36,lit);}lock(g,color,.25).position.set(x,.76,0);}
+   for(const x of [-.30,.30])box(.025,1.58,.85,x,0,0,glassM);
+ }else if(index===3){
+   for(let i=0;i<3;i++){const p=tagPlate(g,color,0,.56-i*.52,-i*.06,1.53);line(p,[v(-.54,.08,.08),v(.10,.08,.08)],color,.8);line(p,[v(-.54,-.08,.08),v(-.08,-.08,.08)],color,.5);checkmark(p,color,.49,0,.10,.55);}
+ }else if(index===4){
+   const body=box(.94,.94,.33,0,0,0,glassM);
+   for(let i=0;i<6;i++)for(let j=0;j<6;j++)if((i*3+j*5)%4!==0)box(.075,.075,.025,(j-2.5)*.13,(i-2.5)*.13,.185,lit);
+   const r=ring(g,1.02,0,color,.65,.52);motion.push({kind:"spin",obj:r,speed:.40});
+   const signed=lock(g,color,.37);signed.position.set(.66,-.50,.38);
+ }else if(index===5){
+   box(.42,1.60,.55,0,0,0,m);box(.10,1.38,.03,0,0,.30,lit);
+   for(let i=0;i<3;i++){const y=(i-1)*.50;for(const x of [-.78,.78])box(.37,.26,.38,x,y,0,glassM);line(g,[v(-.60,y,.10),v(-.22,y,.10),v(.22,y,.10),v(.60,y,.10)],color,.7);}
+   const packet=box(.13,.13,.13,0,0,.18,lit);motion.push({kind:"travel",obj:packet,axis:"x",from:-.95,to:.95,speed:.8});
+ }else if(index===6){
+   box(1.03,1.38,.06,0,0,0,glassM);for(let i=0;i<6;i++)line(g,[v(-.38,.50-i*.16,.05),v(.35-(i%3)*.10,.50-i*.16,.05)],color,.65);
+   const scan=box(1.21,.028,.14,0,.63,.12,lit);motion.push({kind:"travel",obj:scan,axis:"y",from:-.62,to:.62,speed:.65});
+   checkmark(g,color,.61,-.58,.16,.63);
+ }else if(index===7){
+   box(1.33,1.42,.78,0,0,0,m);box(1.13,1.19,.10,0,0,.45,glassM);
+   const dial=torus(g,.37,.036,v(0,.04,.55),color);motion.push({kind:"spin",obj:dial,speed:.22});
+   for(let i=0;i<8;i++){const a=i*TAU/8;line(g,[v(.27*Math.cos(a),.04+.27*Math.sin(a),.56),v(.33*Math.cos(a),.04+.33*Math.sin(a),.56)],color,.65);}
+   lock(g,color,.34).position.set(0,.04,.62);
+ }else if(index===8){
+   for(let i=0;i<3;i++)for(let j=0;j<4;j++){const x=(i-1)*.58,y=(j-1.5)*.33;box(.48,.25,.55,x,y,0,m);box(.28,.023,.02,x-.04,y,.29,lit);orb(g,.023,v(x+.16,y,.30),color);}
+   line(g,[v(-.62,-.80,.05),v(0,-.97,.05),v(.62,-.80,.05)],color,.8);
+ }else if(index===9){
+   for(let i=0;i<4;i++){const w=1.55-i*.31,y=.68-i*.40;box(w,.038,w*.65,0,y,0,glassM);for(let j=0;j<4;j++)line(g,[v(-w*.5,y,(j-1.5)*w*.16),v(w*.5,y,(j-1.5)*w*.16)],color,.55);}
+   const token=box(.15,.15,.15,0,.75,.10,lit);motion.push({kind:"travel",obj:token,axis:"y",from:-.84,to:.87,speed:.68});
+   checkmark(g,color,0,-.96,.14,.56);
+ }else if(index===10){
+   const shell=new T.Group();g.add(shell);shield(shell,color);shell.scale.setScalar(.48);
+   for(let i=0;i<8;i++){const a=i*TAU/8;const packet=box(.10,.10,.10,Math.cos(a)*.95,Math.sin(a)*.83,.45,glow(i%3?"#ff8b9b":color,.85));motion.push({kind:"pulse",obj:packet,phase:a});}
+ }else{
+   const pts=[v(0,0,.09),v(-.62,.65,0),v(.60,.62,0),v(-.76,-.22,.02),v(.77,-.16,.02),v(-.38,-.72,0),v(.45,-.68,0)];
+   pts.forEach((p,i)=>{const node=box(i?.24:.42,i?.24:.42,.24,p.x,p.y,p.z,glassM);if(i)line(g,[pts[0],p],color,.7);});
+   checkmark(g,color,0,0,.26,.52);const r=ring(g,1.0,0,color,.43,.27);motion.push({kind:"spin",obj:r,speed:.30});
+ }
+ return {g,motion};
+}
+function station(parent,index,color){
+ const g=new T.Group();parent.add(g);g.position.z=-index*depth;
+ const pillar=metal(color);
+ for(const side of [-1,1]){
+   block(g,.17,4.2,.36,side*3.4,.15,0,pillar,color,.40);
+   block(g,.045,3.8,.05,side*3.27,.15,.22,glow(color,.65),color,.2);
+ }
+ const gate=ring(g,3.1,-.12,color,.27,0,Math.PI*1.75);
+ const gate2=ring(g,3.35,-.3,color,.12,0,Math.PI*1.8);
+ const model=index>0&&index<13?controlModel(g,index-1,color):null;
+ if(model){model.g.position.set(1.60,-.76,1.1);model.g.scale.setScalar(.82);}
+ return {g,gate,gate2,model};
+}
+export function mountMatteoSecurityScene(canvas,{palette,onReady,onUnavailable}={}){
  const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:"low-power"});
- renderer.outputColorSpace=T.SRGBColorSpace;
- renderer.setClearColor(0x06121e,1);
- const scene=new T.Scene();scene.background=new T.Color(0x06121e);scene.fog=new T.FogExp2(0x06121e,.044);
- const camera=new T.PerspectiveCamera(45,1,.08,120);
- scene.add(new T.HemisphereLight(0xb8e9ff,0x15122a,2.15));
- const light=new T.PointLight(0x64dcff,18,22,2);scene.add(light);
- const rear=new T.PointLight(0xb078ff,13,16,2);scene.add(rear);
- const tunnel=new T.Group();scene.add(tunnel);
- const grid=[];
- for(let i=0;i<=36;i++){const z=9-i*2.5;grid.push(-2.78,-1.99,z,2.78,-1.99,z,-2.78,2.74,z,2.78,2.74,z);}
- for(let i=-5;i<=5;i++){const x=i*.55;grid.push(x,-1.99,10,x,-1.99,-77,x,2.74,10,x,2.74,-77);}
- for(const x of [-2.77,2.77])for(const y of [-1.97,-.6,.8,2.7])grid.push(x,y,10,x,y,-77);
- const gridGeometry=new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(grid,3));
- tunnel.add(new T.LineSegments(gridGeometry,new T.LineBasicMaterial({color:0x36758a,transparent:true,opacity:.3})));
- for(const x of [-2.66,2.66]){line(tunnel,[v(x,-1.93,10),v(x,-1.93,-77)],"#76d6ee",.57);line(tunnel,[v(x,2.66,10),v(x,2.66,-77)],"#9276ff",.31);}
- const gates=COL.map((c,i)=>gateFrame(tunnel,-i*depth,c,i));
+ renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor(0x050b16,1);
+ const scene=new T.Scene();scene.background=new T.Color(0x050b16);scene.fog=new T.FogExp2(0x050b16,.032);
+ const camera=new T.PerspectiveCamera(42,1,.08,180);
+ scene.add(new T.HemisphereLight(0xc0eaff,0x211831,2.25));
+ const front=new T.PointLight(0x65e9ff,25,24,2);scene.add(front);
+ const back=new T.PointLight(0xa982ff,20,20,2);scene.add(back);
+ const texture=haloTexture(),neural=brainRig(scene,texture);
+ const world=new T.Group();scene.add(world);
+ const far=-(palette.length-1)*depth-15,lines=[];
+ for(let z=12;z>far;z-=2.2)lines.push(-3.7,-2.16,z,3.7,-2.16,z,-3.7,3.3,z,3.7,3.3,z);
+ for(let i=-6;i<=6;i++){const x=i*.6;lines.push(x,-2.16,12,x,-2.16,far,x,3.3,12,x,3.3,far);}
+ for(const x of [-3.65,3.65])for(const y of [-2.16,-.7,.8,2.2,3.3])lines.push(x,y,12,x,y,far);
+ const grid=new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(lines,3));
+ world.add(new T.LineSegments(grid,new T.LineBasicMaterial({color:0x36758a,transparent:true,opacity:.25})));
+ for(const x of [-3.4,3.4]){line(world,[v(x,-2.06,12),v(x,-2.06,far)],"#5cd8ff",.64);line(world,[v(x,3.15,12),v(x,3.15,far)],"#9d80ff",.38);}
+ const stations=palette.map((color,i)=>station(world,i,color));
  const rng=random(39281),dust=[];
- for(let i=0;i<1250;i++)dust.push((rng()-.5)*5.5,(rng()-.5)*4.3+.3,10-rng()*87);
+ for(let i=0;i<2100;i++)dust.push((rng()-.5)*7.1,(rng()-.5)*5.1+.4,12-rng()*(12-far));
  const dustGeometry=new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(dust,3));
- scene.add(new T.Points(dustGeometry,new T.PointsMaterial({color:0x83cfe9,size:.022,transparent:true,opacity:.45,depthWrite:false,blending:T.AdditiveBlending})));
- let p=0,cursor={x:0,y:0},raf=0,visible=false,disposed=false,ready=false,lastFrame=0,time=0;
- const schedule=()=>{if(!disposed&&visible&&!document.hidden&&!raf)raf=requestAnimationFrame(draw);};
+ scene.add(new T.Points(dustGeometry,new T.PointsMaterial({color:0x85d7ff,map:texture,size:.07,transparent:true,opacity:.43,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false})));
+ // Persistent model + world-fixed stations. Camera actually travels in Z.
+ const channelGroup=new T.Group();scene.add(channelGroup);
+ const channel=ring(channelGroup,.80,0,"#a4e8ff",.42,0);
+ const channelLine=line(channelGroup,[v(-.85,.35,0),v(.65,-.54,0),v(1.28,-.85,0)],"#b6efff",.7);
+ const packet=new T.Mesh(new T.SphereGeometry(.055,12,8),glow("#d4ffff"));channelGroup.add(packet);
+ let p=0,cursor={x:0,y:0},raf=0,visible=false,disposed=false,ready=false,lastFrame=0,time=0,contextLost=false;
+ const total=palette.length-1,accent=new T.Color(),nextAccent=new T.Color();
+ const schedule=()=>{if(!disposed&&!contextLost&&visible&&!document.hidden&&!raf)raf=requestAnimationFrame(draw);};
  function draw(now){
-   raf=0;if(disposed||!visible||document.hidden)return;
-   const mobile=canvas.clientWidth<600;
+   raf=0;if(disposed||contextLost||!visible||document.hidden)return;
+   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h){schedule();return;}
+   const mobile=w<600;
    if(lastFrame&&now-lastFrame<(mobile?32:22)){schedule();return;}
    time+=lastFrame?Math.min(.06,(now-lastFrame)/1000):0;lastFrame=now;
-   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h){schedule();return;}
-   const dpr=Math.min(window.devicePixelRatio||1,mobile?1.2:1.65);
+   const dpr=Math.min(window.devicePixelRatio||1,mobile?1.15:1.60);
    if(renderer.getPixelRatio()!==dpr)renderer.setPixelRatio(dpr);
    if(canvas.width!==Math.floor(w*dpr)||canvas.height!==Math.floor(h*dpr))renderer.setSize(w,h,false);
-   camera.aspect=w/h;camera.fov=clamp(45/Math.max(.82,camera.aspect),43,56);camera.updateProjectionMatrix();
-   const step=clamp(p,0,1)*5,index=Math.min(4,Math.floor(step)),f=step-index;
-   const t=f*f*(3-2*f),z=stand-(index+t)*depth;
-   const sway=Math.sin(step*Math.PI)*.20;
-   camera.position.set(sway+cursor.x*.28,.20+cursor.y*.16,z);
-   camera.lookAt(cursor.x*.06,.04+cursor.y*.05,z-12);
-   light.position.set(camera.position.x-.4,1.6,z-3.8);rear.position.set(1.8,1.25,z-9);
-   light.color.set(COL[Math.min(5,Math.round(step))]);rear.color.set(COL[Math.min(5,Math.round(step)+1)]);
-   gates.forEach(({gate,model,rotators,scanners,packets,hoop},i)=>{
-     const dist=z-gate.position.z;
-     gate.visible=dist>-3&&dist<34;
-     model.visible=dist>1.7&&dist<29;
-     if(!gate.visible)return;
-     // Keep the passage open: the object retracts as the camera crosses its layer.
-     const depart=clamp((dist-1.7)/3.3,0,1),arrive=clamp((29-dist)/11,0,1);
-     model.scale.setScalar(Math.max(.02,depart*arrive));
-     model.rotation.y=Math.sin(time*.44+i)*.095+Math.sin(step*Math.PI)*.075;
-     model.position.y=.12+Math.sin(time*.85+i)*.035;
-     hoop.rotation.z=time*.10+i;
-     rotators.forEach(({obj,axis,rate})=>{obj.rotation[axis]=time*rate;});
-     scanners.forEach(({obj,from,to})=>{obj.position.y=T.MathUtils.lerp(from,to,.5+.5*Math.sin(time*1.5));});
-     packets.forEach(({obj,r,speed,phase,height})=>{const a=time*speed+phase;obj.position.set(Math.cos(a)*r,height+Math.sin(a*2)*.08,Math.sin(a)*r);obj.rotation.set(a*.4,a,.4);});
+   camera.aspect=w/h;camera.fov=clamp(42/Math.max(.82,camera.aspect),40,56);camera.updateProjectionMatrix();
+   const step=clamp(p,0,1)*total,index=Math.min(total-1,Math.floor(step)),f=step-index;
+   const t=f*f*(3-2*f),travel=index+t,z=stand-travel*depth;
+   const active=Math.round(step),blend=Math.sin(Math.PI*f)**2;
+   const overview=1-clamp(Math.min(step,total-step),0,1);
+   const aspectScale=clamp(camera.aspect/.90,.73,1);
+   camera.position.set(Math.sin(step*.85)*.16+cursor.x*.30,.16+cursor.y*.16,z);
+   camera.lookAt(cursor.x*.06,.10+cursor.y*.04,z-12);
+   accent.set(palette[index]);nextAccent.set(palette[index+1]);accent.lerp(nextAccent,t);
+   front.color.copy(accent);front.position.set(-1.6,2.3,z-3.7);back.position.set(2.4,.5,z-10);
+   const brainX=(-.63+.63*overview)*aspectScale;
+   neural.rig.position.set(brainX,.30+.12*overview+Math.sin(time*.85)*.035,z-stand-.20+blend*.34);
+   neural.rig.scale.setScalar((.89+.19*overview+.045*blend)*aspectScale);
+   neural.brain.rotation.set(-.075+cursor.y*.07,.23+Math.sin(step*.61)*.30+Math.sin(time*.35)*.085+cursor.x*.12,.02);
+   neural.orbit.rotation.y=Math.sin(step*.55)*.17;neural.orbit.rotation.z=time*.032;
+   neural.rings.forEach((g,i)=>{g.rotation.z=time*(i%2?.13:-.09)+i*.8;});
+   neural.glowSprite.material.color.copy(accent);neural.glowSprite.material.opacity=.19+.12*overview;
+   neural.finalShield.visible=step>total-.75;
+   neural.finalShield.scale.set(1.34*(.88+.12*overview),.86*(.88+.12*overview),1);
+   neural.layerNodes.forEach(({n,cube,h},i)=>{
+     const lit=step>=i+1-.32,selected=active===i+1;
+     const c=lit?palette[i+1]:"#467287";cube.material.color.set(c);h.material.color.set(c);h.material.opacity=selected?.93:lit?.44:.12;
+     n.scale.setScalar(selected?1.55+.10*Math.sin(time*3):1);cube.rotation.set(time*.4,time*.6,0);
+     neural.layerLinks[i].material.opacity=selected?.64:lit?.20:.045;
    });
+   const pos=neural.pulseAttr.array,paths=neural.paths;
+   for(let i=0;i<neural.pulseAttr.count;i++){const [a,b]=paths[(i*7+Math.floor(time*.24))%paths.length];const q=(time*(.21+(i%5)*.042)+i*.137)%1;pos[i*3]=T.MathUtils.lerp(a.x,b.x,q);pos[i*3+1]=T.MathUtils.lerp(a.y,b.y,q);pos[i*3+2]=T.MathUtils.lerp(a.z,b.z,q);}
+   neural.pulseAttr.needsUpdate=true;
+   stations.forEach(({g,gate,gate2,model},i)=>{
+     const dist=z-g.position.z;
+     g.visible=dist>-3&&dist<35;if(!g.visible)return;
+     gate.rotation.z=time*.07+i;gate2.rotation.z=-time*.05+i*.13;
+     if(!model)return;
+     const enter=clamp((21-dist)/9,0,1),leave=clamp((dist-2.2)/3.2,0,1);
+     model.g.visible=enter*leave>.025;
+     model.g.position.x=1.55*aspectScale;
+     model.g.position.y=-.72+Math.sin(time*.7+i)*.03;
+     model.g.scale.setScalar(Math.max(.02,enter*leave)*.90*aspectScale);
+     model.g.rotation.y=-.20+Math.sin(time*.65+i)*.15;
+     model.motion.forEach(m=>{
+       if(m.kind==="spin")m.obj.rotation.z=time*m.speed;
+       if(m.kind==="travel")m.obj.position[m.axis]=T.MathUtils.lerp(m.from,m.to,.5+.5*Math.sin(time*m.speed*2));
+       if(m.kind==="pulse")m.obj.scale.setScalar(.8+.24*Math.sin(time*2.4+m.phase));
+     });
+   });
+   channelGroup.visible=overview<.98;channelGroup.position.set(0,-.12,z-stand+.8);
+   channel.rotation.z=time*.24;channelLine.material.color.copy(accent);channelLine.material.opacity=.48*(1-overview);
+   packet.position.set(-.8+2.10*((time*.46)%1),.29-1.05*((time*.46)%1),0);
    renderer.render(scene,camera);
    if(!ready){ready=true;onReady?.();}
    schedule();
@@ -179,6 +310,8 @@ export function mountMatteoSecurityScene(canvas,{onReady}={}){
  observer.observe(canvas);
  const resize=new ResizeObserver(schedule);resize.observe(canvas);
  const visibility=()=>{lastFrame=0;if(document.hidden){cancelAnimationFrame(raf);raf=0;}else schedule();};
- document.addEventListener("visibilitychange",visibility);
- return {update(progress,point){p=progress;cursor={...point};schedule();},dispose(){disposed=true;cancelAnimationFrame(raf);observer.disconnect();resize.disconnect();document.removeEventListener("visibilitychange",visibility);const materials=new Set(),geometries=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());renderer.dispose();}};
+ const lost=e=>{e.preventDefault();contextLost=true;cancelAnimationFrame(raf);raf=0;onUnavailable?.();};
+ const restored=()=>{contextLost=false;ready=false;lastFrame=0;schedule();};
+ document.addEventListener("visibilitychange",visibility);canvas.addEventListener("webglcontextlost",lost);canvas.addEventListener("webglcontextrestored",restored);
+ return {update(progress,point){p=progress;cursor={...point};schedule();},dispose(){disposed=true;cancelAnimationFrame(raf);observer.disconnect();resize.disconnect();document.removeEventListener("visibilitychange",visibility);canvas.removeEventListener("webglcontextlost",lost);canvas.removeEventListener("webglcontextrestored",restored);const materials=new Set(),geometries=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());texture.dispose();renderer.dispose();}};
 }

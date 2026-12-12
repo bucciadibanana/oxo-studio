@@ -5,80 +5,72 @@ import "./matteo-security-journey.css";
 
 gsap.registerPlugin(ScrollTrigger);
 const chapters=[
-  {label:"IDENTITY / ACCESS",title:["IDENTITÀ.","PRIMA DI TUTTO."],copy:"L’identità dell’utente e l’autorizzazione dell’organizzazione precedono l’accesso alle risorse.",ids:[0,1],color:"#65e9ff",model:"ACCESS GATE"},
-  {label:"MULTI-TENANT / ISOLATION",title:["OGNI TENANT.","IL SUO SPAZIO."],copy:"Separare gli ambiti di accesso significa mantenere i dati e i permessi nel corretto contesto organizzativo.",ids:[2],color:"#ad8bff",model:"ISOLATED DATA VAULTS"},
-  {label:"INPUT / VALIDATION",title:["NESSUN DATO.","SENZA CONTROLLO."],copy:"Validazione degli schemi, dei caricamenti e dei dati prima che entrino nel flusso applicativo.",ids:[3,6,9],color:"#69e8c1",model:"INPUT SCANNER"},
-  {label:"API / SERVICE AUTH",title:["SERVIZI.","AUTENTICATI."],copy:"Le comunicazioni tra servizi richiedono controlli di accesso e autenticazione. HMAC-SHA256 è un meccanismo di autenticazione del messaggio.",ids:[4,5],color:"#f48cdd",model:"SIGNED SERVICE CHANNEL"},
-  {label:"INFRASTRUCTURE / SECRETS",title:["MODULI.","SEPARATI."],copy:"Configurazioni riservate e confini tra microservizi contribuiscono a limitare le conseguenze di un guasto o di una compromissione.",ids:[7,8],color:"#80aaff",model:"DISTRIBUTED SERVICES"},
-  {label:"DEFENSE IN DEPTH",title:["TRUST.","THE SYSTEM."],copy:"Protezione del perimetro e monitoraggio delle dipendenze completano una strategia di sicurezza a più livelli.",ids:[10,11],color:"#74e7f2",model:"SECURITY CORE"}
+  {label:"AI / SYSTEM CORE",title:["INTELLIGENZA.","PROTETTA."],copy:"L’intelligenza artificiale è parte di un’architettura applicativa. Dodici controlli contribuiscono a proteggere dati, accessi e servizi.",color:"#6ae9ff",model:"NEURAL CORE",id:-1},
+  {label:"CLERK / IDENTITY",title:["IDENTITÀ.","VERIFICATA."],copy:"Protezione delle route tramite autenticazione. L’identità è il primo controllo prima di raggiungere una risorsa riservata.",color:"#65e9ff",model:"IDENTITY GATE",id:0},
+  {label:"ORGANIZATION / ACCESS",title:["ACCESSI.","AUTORIZZATI."],copy:"L’autorizzazione dell’organizzazione verifica il contesto e i permessi dell’utente per l’operazione richiesta.",color:"#8ab9ff",model:"ACCESS MATRIX",id:1},
+  {label:"TENANT / ISOLATION",title:["DATI.","SEPARATI."],copy:"Isolamento logico delle risorse e dei dati appartenenti a organizzazioni differenti.",color:"#ad8bff",model:"ISOLATED VAULTS",id:2},
+  {label:"ZOD / PYDANTIC",title:["SCHEMI.","VALIDATI."],copy:"Validazione dei tipi, dei campi e delle strutture dei dati ai confini dei servizi.",color:"#69e8c1",model:"SCHEMA VALIDATOR",id:3},
+  {label:"HMAC / SHA-256",title:["MESSAGGI.","AUTENTICATI."],copy:"Autenticazione dei messaggi tramite HMAC-SHA256. Il controllo riguarda autenticità e integrità, non la cifratura del contenuto.",color:"#f48cdd",model:"MESSAGE AUTHENTICATOR",id:4},
+  {label:"API / ACCESS CONTROL",title:["ENDPOINT.","PROTETTI."],copy:"Controlli applicativi sulle richieste API e sull’accesso alle operazioni esposte.",color:"#79caff",model:"API GATEWAY",id:5},
+  {label:"UPLOAD / VALIDATION",title:["FILE.","CONTROLLATI."],copy:"Verifica dei file ricevuti prima di ammetterli alla pipeline di elaborazione.",color:"#85f2cf",model:"UPLOAD SCANNER",id:6},
+  {label:"ENVIRONMENT / SECRETS",title:["SEGRETI.","RISERVATI."],copy:"Gestione delle configurazioni e delle credenziali fuori dal codice pubblico e dalle interfacce utente.",color:"#d5a5ff",model:"SECRET VAULT",id:7},
+  {label:"MICROSERVICES / BOUNDARIES",title:["SERVIZI.","DISTINTI."],copy:"Separazione dei componenti applicativi e dei loro confini di responsabilità.",color:"#80aaff",model:"SERVICE FABRIC",id:8},
+  {label:"DATA / SANITIZATION",title:["INPUT.","NORMALIZZATI."],copy:"Trattamento dei dati in ingresso in funzione del contesto, in aggiunta alle verifiche di struttura e autorizzazione.",color:"#8de8b0",model:"DATA FILTER",id:9},
+  {label:"FIREWALL / BOT PROTECTION",title:["PERIMETRO.","DIFESO."],copy:"Controlli sul traffico e sulle richieste automatizzate a supporto della protezione del perimetro applicativo.",color:"#f6a0ad",model:"PERIMETER SHIELD",id:10},
+  {label:"DEPENDENCY / MONITORING",title:["DIPENDENZE.","MONITORATE."],copy:"Controllo delle librerie e delle dipendenze per individuare problemi noti e orientare gli aggiornamenti.",color:"#a1cfff",model:"DEPENDENCY GRAPH",id:11},
+  {label:"DEFENSE IN DEPTH",title:["TRUST.","THE SYSTEM."],copy:"I controlli lavorano su più livelli. La sicurezza dipende dalla progettazione, dall’implementazione e dalla verifica continua dell’intero sistema.",color:"#72e7f2",model:"PROTECTED AI CORE",id:-1}
 ];
-const positions=chapters.map((_,i)=>i/(chapters.length-1));
-const stageForControl=id=>chapters.findIndex(c=>c.ids.includes(id));
+const last=chapters.length-1;
+const num=n=>String(n).padStart(2,"0");
 const motionQuery="(prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 660px), (prefers-reduced-motion: no-preference) and (max-width: 899px) and (min-height: 680px)";
 
 function FallbackModel(){
+  const folds=["M160 75C120 51 84 80 93 118S63 151 81 181 65 235 99 251 130 285 160 261","M151 99C118 83 105 120 123 143S89 181 112 209 110 247 150 245","M146 124Q98 142 139 175T142 222","M200 75C240 51 276 80 267 118S297 151 279 181 295 235 261 251 230 285 200 261","M209 99C242 83 255 120 237 143S271 181 248 209 250 247 210 245","M214 124Q262 142 221 175T218 222"];
   return <svg viewBox="0 0 360 400" fill="none" aria-hidden="true">
     <g stroke="currentColor">
-      <ellipse cx="180" cy="317" rx="136" ry="38" opacity=".28"/>
-      <ellipse cx="180" cy="317" rx="104" ry="27" opacity=".6"/>
-      <ellipse cx="180" cy="86" rx="126" ry="28" opacity=".35"/>
-      <path d="M180 64 286 110V203Q280 274 180 317Q80 274 74 203V110Z" fill="#35d8ff" fillOpacity=".06" strokeWidth="2"/>
-      <path d="M180 82 266 122V201Q261 260 180 297Q99 260 94 201V122Z" opacity=".6"/>
-      <path d="M180 86V310M74 110l212 93M286 110 74 203M105 255 247 128M247 255 105 128" opacity=".25"/>
-      <rect x="151" y="169" width="58" height="48" rx="6" strokeWidth="2"/>
-      <path d="M163 169v-13a17 17 0 0 1 34 0v13M180 189v12" strokeWidth="2"/>
-      {[0,1,2,3,4,5,6,7].map(i=><circle key={i} cx={180+94*Math.cos(i*Math.PI/4)} cy={191+72*Math.sin(i*Math.PI/4)} r="3" fill="currentColor"/>)}
+      <ellipse cx="180" cy="320" rx="145" ry="36" opacity=".34"/><ellipse cx="180" cy="320" rx="115" ry="27" opacity=".55"/>
+      <ellipse cx="180" cy="173" rx="157" ry="102" transform="rotate(-25 180 173)" opacity=".34"/>
+      <ellipse cx="180" cy="173" rx="153" ry="96" transform="rotate(32 180 173)" opacity=".45"/>
+      <path d="M170 57C134 39 105 49 83 74 42 100 44 138 60 163 35 191 52 229 81 240 86 272 129 295 170 269ZM190 57C226 39 255 49 277 74 318 100 316 138 300 163 325 191 308 229 279 240 274 272 231 295 190 269Z" fill="#35d8ff" fillOpacity=".08" strokeWidth="2"/>
+      {folds.map(d=><path key={d} d={d} strokeWidth="1.5" opacity=".8"/>)}
+      <path d="M180 63V270M165 270v23q15 17 30 0v-23" opacity=".8"/>
+      {Array.from({length:18},(_,i)=><circle key={i} cx={180+94*Math.cos(i*2.399)} cy={170+99*Math.sin(i*2.399)} r={i%3===0?3:1.5} fill="currentColor" opacity=".8"/>)}
     </g>
   </svg>;
 }
+
 export default function MatteoSecurityJourney({controls}){
   const rootRef=useRef(null),triggerRef=useRef(null);
-  const [active,setActive]=useState(0);
-  const [interactive,setInteractive]=useState(false);
+  const [active,setActive]=useState(0),[interactive,setInteractive]=useState(false);
+  const chapter=chapters[active];
   useLayoutEffect(()=>{
     const root=rootRef.current,stage=root.querySelector(".msz-stage"),canvas=root.querySelector("canvas");
-    const mm=gsap.matchMedia();
-    let closed=false;
-    const init=()=>import("./matteoSecurityScene.js");
+    const mm=gsap.matchMedia();let closed=false;
     mm.add(motionQuery,()=>{
-      let dead=false,engine,current=0,last=-1,tl;
+      let dead=false,engine,current=0,previous=-1;
       const state={progress:0},cursor={x:0,y:0};
-      const titles=Array.from(root.querySelectorAll(".msz-caption"));
-      const lights=Array.from(root.querySelectorAll(".msz-light"));
-      const progress=root.querySelector(".msz-progress i");
       const update=()=>{
         current=state.progress;
-        const index=Math.max(0,Math.min(chapters.length-1,Math.round(current*(chapters.length-1))));
-        if(index!==last){last=index;setActive(index);}
+        const index=Math.max(0,Math.min(last,Math.round(current*last)));
+        if(index!==previous){previous=index;setActive(index);}
         engine?.update(current,cursor);
       };
-      init().then(({mountMatteoSecurityScene})=>{
+      root.dataset.active="true";setInteractive(true);
+      import("./matteoSecurityScene.js").then(({mountMatteoSecurityScene})=>{
         if(dead||closed)return;
         try{
-          engine=mountMatteoSecurityScene(canvas,{onReady:()=>{if(!dead)root.dataset.ready="true";}});
+          engine=mountMatteoSecurityScene(canvas,{palette:chapters.map(c=>c.color),onReady:()=>{if(!dead)root.dataset.ready="true";},onUnavailable:()=>{if(!dead)delete root.dataset.ready;}});
           engine.update(current,cursor);
-        }catch{/* Accessible content and diagram remain available without WebGL. */}
+        }catch{/* The vector diagram and all explanations remain available. */}
       }).catch(()=>{});
-      root.dataset.active="true";setInteractive(true);
-      gsap.set(titles.slice(1),{autoAlpha:0,y:-16});
-      gsap.set(lights.slice(1),{opacity:0});
-      gsap.set(progress,{scaleX:0});
-      tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{
+      const tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{
         trigger:root,pin:stage,start:"top top",
-        end:()=>"+="+Math.round(stage.offsetHeight*(window.innerWidth<900?6.6:7.6)),
-        scrub:1.04,anticipatePin:1,invalidateOnRefresh:true,refreshPriority:2
+        end:()=>"+="+Math.round(stage.offsetHeight*(window.innerWidth<900?10.6:12.4)),
+        scrub:1.12,anticipatePin:1,invalidateOnRefresh:true,refreshPriority:2
       }});
       triggerRef.current=tl.scrollTrigger;
       tl.to(state,{progress:1,duration:1,onUpdate:update},0)
-        .to(progress,{scaleX:1,duration:1},0);
-      chapters.slice(1).forEach((_,i)=>{
-        const at=(i+.5)/(chapters.length-1);
-        tl.to(titles[i],{autoAlpha:0,y:-15,duration:.035,ease:"sine.inOut"},at-.025)
-          .to(titles[i+1],{autoAlpha:1,y:0,duration:.048,ease:"sine.inOut"},at+.008)
-          .fromTo(titles[i+1].querySelectorAll(".msz-title-line span"),{yPercent:-115},{yPercent:0,duration:.048,stagger:.008,ease:"power3.out"},at+.009)
-          .to(lights[i],{opacity:0,duration:.12,ease:"sine.inOut"},at-.055)
-          .to(lights[i+1],{opacity:1,duration:.12,ease:"sine.inOut"},at-.055);
-      });
+        .fromTo(root.querySelector(".msz-progress i"),{scaleX:0},{scaleX:1,duration:1},0);
       const px=gsap.quickTo(cursor,"x",{duration:.6,ease:"power2.out",onUpdate:update});
       const py=gsap.quickTo(cursor,"y",{duration:.6,ease:"power2.out",onUpdate:update});
       const move=e=>{if(e.pointerType==="touch")return;const b=stage.getBoundingClientRect();px((e.clientX-b.left)/Math.max(1,b.width)-.5);py((e.clientY-b.top)/Math.max(1,b.height)-.5);};
@@ -97,42 +89,46 @@ export default function MatteoSecurityJourney({controls}){
   },[]);
   const jump=i=>{
     const t=triggerRef.current;
-    if(t){window.scrollTo({top:t.start+(t.end-t.start)*positions[i],behavior:"smooth"});}
-    else setActive(i);
+    if(t){window.scrollTo({top:t.start+(t.end-t.start)*i/last,behavior:"smooth"});}
+    else {setActive(i);rootRef.current?.querySelector('[data-msz-static="'+i+'"]')?.scrollIntoView({block:"start"});}
   };
-  return <div ref={rootRef} className="msz-journey" style={{"--msz-accent":chapters[active].color}} aria-label="Percorso illustrativo di sicurezza applicativa">
+  return <div ref={rootRef} className="msz-journey msz-neural" style={{"--msz-accent":chapter.color}} aria-label="Percorso illustrativo di sicurezza applicativa">
     <div className="msz-stage">
-      {chapters.map((c,i)=><div key={c.label} className={"msz-light"+(!i?" msz-light-first":"")} style={{"--msz-light":c.color}} aria-hidden="true"/>)}
-      <div className="msz-top"><span>OXO / SECURITY ARCHITECTURE</span><span>DEFENSE IN DEPTH / 0{active+1}—06</span></div>
+      <div className="msz-light msz-light-first" style={{"--msz-light":chapter.color}} aria-hidden="true"/>
+      <div className="msz-top"><span>OXO / AI &amp; SECURITY ARCHITECTURE</span><span>{num(active+1)} / {num(chapters.length)} · DEFENSE IN DEPTH</span></div>
       <div className="msz-visual" aria-hidden="true">
         <div className="msz-fallback"><FallbackModel/></div>
         <canvas/>
         <div className="msz-frame"><i/><i/><i/><i/></div>
-        <div className="msz-visual-meta"><span>0{active+1} / {chapters[active].model}</span><span>3D / CONCEPT</span></div>
+        <div className="msz-hud"><span>NEURAL CORE</span><small>AI / CONCEPT MODEL</small><div className="msz-hud-signal">{Array.from({length:12},(_,i)=><i key={i} data-lit={i<active?"true":"false"}/>)}</div></div>
+        <div className="msz-visual-meta"><span>{num(active+1)} / {chapter.model}</span><span>{active===last?"12 / 12 LIVELLI":"ASSE Z / 3D"}</span></div>
       </div>
       <div className="msz-panel">
         <div className="msz-captions">
-          {chapters.map((c,i)=><article className="msz-caption" key={c.label} aria-hidden={i!==active}>
-            <small>0{i+1} / {c.label}</small>
-            <h3>{c.title.map(line=><span className="msz-title-line" key={line}><span>{line}</span></span>)}</h3>
-            <p>{c.copy}</p>
-          </article>)}
+          <article className="msz-caption msz-caption-current" key={active}>
+            <small>{num(active+1)} / {chapter.label}</small>
+            <h3>{chapter.title.map((line,i)=><span className="msz-title-line" key={line}><span style={{"--msz-delay":i*55+"ms"}}>{line}</span></span>)}</h3>
+            <p>{chapter.copy}</p>
+          </article>
         </div>
-        <div className="msz-controls" aria-label="Livelli di protezione">
-          {controls.map((item,i)=><button type="button" className="msz-control" data-current={stageForControl(i)===active?"true":"false"} key={item} onClick={()=>jump(stageForControl(i))} aria-pressed={stageForControl(i)===active}>
-            <span>{String(i+1).padStart(2,"0")}</span><i aria-hidden="true"/><b>{item}</b><em aria-hidden="true">↗</em>
+        <div className="msz-controls" aria-label="Dodici controlli di sicurezza">
+          <div className="msz-control-heading"><span>12 CONTROLLI APPLICATIVI</span><span>ESPLORA ↘</span></div>
+          {controls.map((item,i)=><button type="button" className="msz-control" data-current={i===chapter.id?"true":"false"} data-passed={active>i+1?"true":"false"} key={item} onClick={()=>jump(i+1)} aria-pressed={i===chapter.id}>
+            <span>{num(i+1)}</span><i aria-hidden="true"/><b>{item}</b><em aria-hidden="true">↗</em>
           </button>)}
         </div>
+        <div className="msz-mobile-select"><label htmlFor="msz-chapter">Esplora i livelli di sicurezza</label><select id="msz-chapter" value={active} onChange={e=>jump(Number(e.target.value))}>{chapters.map((c,i)=><option key={i} value={i}>{c.id<0?c.model:num(c.id+1)+" / "+controls[c.id]}</option>)}</select></div>
       </div>
       <div className="msz-bottom">
         <div className="msz-progress" aria-hidden="true"><i/></div>
+        <button className="msz-jump" type="button" onClick={()=>jump(0)}>↖ AI CORE</button>
         <span className="msz-scroll-label">{interactive?"SCORRI / ASSE Z ↓":"ARCHITETTURA / CONCEPT"}</span>
-        <nav className="msz-steps" aria-label="Capitoli della sicurezza">{chapters.map((c,i)=><button key={c.label} type="button" onClick={()=>jump(i)} aria-label={c.label} aria-current={active===i?"step":undefined}>{String(i+1).padStart(2,"0")}</button>)}</nav>
+        <button className="msz-jump" type="button" onClick={()=>jump(last)}>DEFENSE IN DEPTH ↗</button>
         <span className="msz-note">SCHEMA ILLUSTRATIVO</span>
       </div>
     </div>
     <div className="msz-static">
-      {chapters.map((c,i)=><article key={c.label}><small>0{i+1} / {c.label}</small><h3>{c.title.join(" ")}</h3><p>{c.copy}</p><ul>{c.ids.map(id=><li key={id}>{controls[id]}</li>)}</ul></article>)}
+      {chapters.map((c,i)=><article key={c.label} data-msz-static={i}><small>{num(i+1)} / {c.label}</small><h3>{c.title.join(" ")}</h3><p>{c.copy}</p>{c.id>=0&&<p>{controls[c.id]}</p>}</article>)}
     </div>
   </div>;
 }

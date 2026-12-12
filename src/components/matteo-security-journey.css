@@ -89,3 +89,67 @@
  .msz-note{margin-left:auto}
 }
 @media(max-width:480px) and (max-height:679px),(max-width:480px) and (prefers-reduced-motion:reduce){.msz-controls{grid-template-columns:1fr}}
+
+/* Neural architecture: keep the full 3D scene, captions and controls separate. */
+.msz-neural .msz-light{transition:background .6s ease}
+.msz-neural .msz-visual{inset:15% 38% 11% 1%;background:radial-gradient(ellipse at 42% 45%,#152e45,#050b16 76%)}
+.msz-neural .msz-panel{top:16%;bottom:12%;width:34.5%;display:grid;grid-template-rows:minmax(132px,auto) minmax(0,1fr);align-content:center;gap:12px}
+.msz-neural .msz-captions{min-height:clamp(138px,21svh,200px)}
+.msz-neural .msz-caption-current{visibility:visible}
+.msz-neural .msz-caption h3{font-size:clamp(1.27rem,2.7vw,3.4rem);line-height:1.05}
+.msz-neural .msz-caption p{font-size:clamp(.73rem,.93vw,.96rem)}
+.msz-neural .msz-caption-current .msz-title-line>span{animation:msz-neural-enter .55s cubic-bezier(.18,.84,.22,1) both;animation-delay:var(--msz-delay,0ms)}
+.msz-neural .msz-caption-current p,.msz-neural .msz-caption-current small{animation:msz-neural-copy .45s ease both}
+@keyframes msz-neural-enter{from{transform:translateY(-110%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes msz-neural-copy{from{transform:translateY(-8px);opacity:0}to{transform:translateY(0);opacity:1}}
+.msz-neural .msz-controls{overflow:auto;scrollbar-width:thin;scrollbar-color:#456d86 transparent;overscroll-behavior:auto}
+.msz-neural .msz-control{min-height:clamp(26px,3.65svh,42px);gap:8px;padding:4px 6px}
+.msz-neural .msz-control-heading{display:flex;justify-content:space-between;gap:8px;font:8px/1.5 ui-monospace,monospace!important;letter-spacing:.07em;color:#9eb8c9;padding:7px 6px;border-bottom:1px solid #a8cfda30}
+.msz-neural .msz-control[data-passed=true] i{background:#75bac68a}
+.msz-neural .msz-control[data-current=true] i{background:var(--msz-accent)}
+.msz-neural .msz-control[data-current=true]{box-shadow:inset 2px 0 var(--msz-accent);background:linear-gradient(90deg,color-mix(in srgb,var(--msz-accent) 15%,transparent),transparent)}
+.msz-neural .msz-hud{position:absolute;top:24px;left:25px;z-index:3;pointer-events:none;display:grid;gap:5px;text-shadow:0 2px 8px #000;max-width:60%}
+.msz-neural .msz-hud>span{color:#d5faff;font:11px/1.4 ui-monospace,monospace!important;letter-spacing:.15em}
+.msz-neural .msz-hud>small{color:#a7d6e8;font:8px/1.4 ui-monospace,monospace!important;letter-spacing:.09em}
+.msz-neural .msz-hud-signal{display:flex;gap:3px;margin-top:3px}
+.msz-neural .msz-hud-signal i{width:7px;height:3px;background:#a0d4e329}
+.msz-neural .msz-hud-signal i[data-lit=true]{background:var(--msz-accent);box-shadow:0 0 7px var(--msz-accent)}
+.msz-neural .msz-jump{border:0;background:transparent;color:#d1e8f4;font:9px/1.4 ui-monospace,monospace!important;letter-spacing:.07em;cursor:pointer;padding:7px 0;min-height:32px}
+.msz-neural .msz-jump:hover{color:var(--msz-accent)}
+.msz-neural .msz-jump:focus-visible,.msz-neural select:focus-visible{outline:2px solid #a7ecff;outline-offset:3px}
+.msz-neural .msz-mobile-select{display:none}
+.msz-neural [data-msz-static]{scroll-margin-top:100px}
+@media(min-width:900px) and (max-height:780px){
+ .msz-neural .msz-panel{top:17%;bottom:12%;gap:8px}
+ .msz-neural .msz-captions{min-height:148px}
+ .msz-neural .msz-caption h3{font-size:clamp(1.2rem,2.2vw,2.6rem)}
+ .msz-neural .msz-caption p{font-size:.76rem;line-height:1.4}
+ .msz-neural .msz-control{min-height:26px}
+}
+@media(max-width:899px){
+ .msz-neural .msz-visual{inset:39% 0 18%}
+ .msz-neural .msz-panel{position:absolute;inset:14% 12px 10%;width:auto;display:block;pointer-events:none}
+ .msz-neural .msz-captions{min-height:0}
+ .msz-neural .msz-caption h3{font-size:clamp(1.27rem,5.4vw,2.5rem);line-height:1.02}
+ .msz-neural .msz-caption p{font-size:clamp(.72rem,3.2vw,.93rem);line-height:1.35}
+ .msz-neural .msz-controls{display:none}
+ .msz-neural .msz-mobile-select{display:grid;position:absolute;bottom:0;left:0;right:0;gap:4px;pointer-events:auto}
+ .msz-neural .msz-mobile-select label{font:8px/1.4 ui-monospace,monospace!important;color:#a7d6e8;letter-spacing:.05em}
+ .msz-neural .msz-mobile-select select{background:#0b1c2a;color:#e3f5ff;border:1px solid #83c7df66;border-radius:0;font:400 .78rem/1.2 var(--msz-font);min-height:36px;width:100%;padding:5px}
+ .msz-neural .msz-hud{top:16px;left:16px;gap:3px}
+ .msz-neural .msz-hud>span{font-size:8px!important}
+ .msz-neural .msz-hud>small{font-size:6px!important}
+ .msz-neural .msz-note{display:none}
+ .msz-neural .msz-jump{font-size:8px!important;letter-spacing:0}
+}
+@media(prefers-reduced-motion:reduce),(min-width:900px) and (max-height:659px),(max-width:899px) and (max-height:679px){
+ .msz-neural .msz-visual{position:relative;inset:auto}
+ .msz-neural .msz-panel{position:relative;inset:auto;width:auto;display:block;pointer-events:auto}
+ .msz-neural .msz-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+ .msz-neural .msz-control-heading{grid-column:1/-1}
+ .msz-neural .msz-mobile-select{display:none}
+ .msz-neural .msz-captions{display:none}
+ .msz-neural .msz-control{cursor:pointer}
+}
+@media(max-width:480px) and (max-height:679px),(max-width:480px) and (prefers-reduced-motion:reduce){.msz-neural .msz-controls{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.msz-neural .msz-caption-current .msz-title-line>span,.msz-neural .msz-caption-current p,.msz-neural .msz-caption-current small{animation:none}}
