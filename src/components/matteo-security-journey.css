@@ -73,3 +73,16 @@
  .msz-brain-only .msz-brain-stories{display:none!important}
  .msz-brain-only[data-active=true] .msz-reading-track{padding-top:0}
 }
+
+/* The physical scene is the hero. Muted type, real depth, fewer overlays. */
+.msz-brain-only .msz-visual{background:radial-gradient(ellipse at 50% 44%,#222c34,#0a1016 72%)}
+.msz-brain-only .msz-stage{background:#0a1016}
+.msz-brain-only .msz-vignette{background:radial-gradient(ellipse at 50% 46%,transparent 42%,#05090e12 72%,#05090e5c 100%)}
+.msz-brain-only .msz-story-label{color:#aac9d4;letter-spacing:.17em}
+.msz-brain-only .msz-story-copy{color:#d2dce0}
+.msz-brain-only .msz-brain-story h3{color:#f2f1ec;text-shadow:0 3px 25px #070d1573}
+.msz-brain-only .msz-reading-shade{background:linear-gradient(90deg,#05090edb 0%,#05090e9c 34%,#05090e15 73%,#05090e40 100%)}
+.matteo-aww .msz-brain-only[data-active=true] .matteo-pill{background:#09101972;border-color:#bac8cb36}
+@media(max-width:899px){
+ .msz-brain-only .msz-reading-shade{background:linear-gradient(90deg,#05090ee2,#05090e9c 68%,#05090e55)}
+}

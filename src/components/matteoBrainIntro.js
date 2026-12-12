@@ -17,7 +17,7 @@ void main(){
  vec3 p=mix(aOrigin,position,e);
  // The curved trajectory disappears exactly as each particle reaches its point.
  float arc=sin(t*3.14159265);
- float twist=(aSeed-.5)*1.8*arc;
+ float twist=(aSeed-.5)*.70*arc;
  float c=cos(twist),s=sin(twist);
  p.xz=mat2(c,-s,s,c)*p.xz;
  p.y+=arc*.38*sin(aSeed*18.0);
@@ -27,8 +27,8 @@ void main(){
  gl_PointSize=clamp((1.1+2.6*aSeed)*uPixel*6.0/max(1.0,-mv.z),1.0,5.5);
  float birth=smoothstep(0.0,.13,uIntro);
  float handoff=1.0-smoothstep(.72,1.0,uIntro);
- vAlpha=birth*handoff*(.55+.45*shimmer);
- vTint=mix(aTint,vec3(.86,.95,1.0),aSeed*.28);
+ vAlpha=birth*handoff*(.25+.42*shimmer);
+ vTint=mix(vec3(.37,.54,.65),vec3(.86,.89,.87),aSeed*.72);
 }
 `;
 const fragmentShader=`

@@ -8,42 +8,63 @@ function seeded(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;r
 // Preserve the MRI mesh and its lighting model. A local-space field creates
 // fine optical variations and travelling light within the anatomical folds.
 export function finishCortex(material,uniforms){
- material.metalness=.53;material.roughness=.28;
- if("clearcoat" in material){material.clearcoat=.92;material.clearcoatRoughness=.19;}
- if("iridescence" in material){material.iridescence=.18;material.iridescenceIOR=1.38;}
+ material.color.set("#b6c0c2");material.vertexColors=false;
+ material.metalness=.13;material.roughness=.43;
+ material.emissive.set("#07111b");material.emissiveIntensity=.09;
+ if("clearcoat" in material){material.clearcoat=.24;material.clearcoatRoughness=.46;}
+ if("iridescence" in material){material.iridescence=.055;material.iridescenceIOR=1.33;}
+ if("sheen" in material){material.sheen=.16;material.sheenColor.set("#bcc5c4");material.sheenRoughness=.76;}
  material.onBeforeCompile=shader=>{
    shader.uniforms.uOxoTime=uniforms.time;
    shader.uniforms.uOxoEnergy=uniforms.energy;
    shader.uniforms.uOxoScan=uniforms.scan;
    shader.uniforms.uOxoMode=uniforms.mode;
+   shader.uniforms.uOxoDissolve=uniforms.dissolve;
    shader.vertexShader="varying vec3 vOxoCortex;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvOxoCortex=position;");
-   shader.fragmentShader="varying vec3 vOxoCortex;\nuniform float uOxoTime;\nuniform float uOxoEnergy;\nuniform float uOxoScan;\nuniform float uOxoMode;\n"+shader.fragmentShader;
+   shader.fragmentShader=`
+varying vec3 vOxoCortex;
+uniform float uOxoTime;
+uniform float uOxoEnergy;
+uniform float uOxoScan;
+uniform float uOxoMode;
+uniform float uOxoDissolve;
+float oxoHash(vec3 p){
+ p=fract(p*.3183099+vec3(.11,.37,.73));p*=17.0;
+ return fract(p.x*p.y*p.z*(p.x+p.y+p.z));
+}
+float oxoNoise(vec3 x){
+ vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);
+ return mix(mix(mix(oxoHash(i),oxoHash(i+vec3(1,0,0)),f.x),mix(oxoHash(i+vec3(0,1,0)),oxoHash(i+vec3(1,1,0)),f.x),f.y),
+ mix(mix(oxoHash(i+vec3(0,0,1)),oxoHash(i+vec3(1,0,1)),f.x),mix(oxoHash(i+vec3(0,1,1)),oxoHash(i+vec3(1,1,1)),f.x),f.y),f.z);
+}
+`+shader.fragmentShader;
    shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",`
 #include <color_fragment>
 vec3 oxoP=vOxoCortex;
-float oxoWarp=sin(oxoP.x*9.1+sin(oxoP.z*6.2))*cos(oxoP.y*7.4-oxoP.z*4.1);
-float oxoField=sin(oxoP.z*16.0+oxoP.y*7.5+oxoWarp*2.7+sin(oxoP.x*14.0));
-float oxoDetail=.5+.5*sin(oxoP.x*72.0+oxoP.y*64.0+oxoP.z*42.0+oxoWarp*1.4);
-float oxoVeins=pow(.5+.5*oxoField,10.0);
-float oxoFront=exp(-abs(oxoP.y-uOxoScan)*18.0)*uOxoMode;
-float oxoWave=pow(.5+.5*sin(oxoP.y*5.6+oxoP.z*2.8-uOxoTime*.85+oxoWarp),5.0);
-float oxoTint=.5+.5*sin(oxoP.x*2.1+oxoP.z*2.4+oxoWarp*.55);
-vec3 oxoAlloy=mix(vec3(.12,.25,.34),vec3(.27,.19,.36),oxoTint);
-diffuseColor.rgb=mix(diffuseColor.rgb*.81,oxoAlloy,.42)*(.85+.15*oxoDetail);
-diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.62,.89),oxoFront*.74);
+float oxoGrain=oxoNoise(oxoP*83.0);
+float oxoBroad=oxoNoise(oxoP*4.5);
+float oxoRidge=oxoNoise(oxoP*16.0+oxoBroad*2.0);
+float oxoCut=.65*oxoNoise(oxoP*28.0)+.35*oxoNoise(oxoP*65.0);
+float oxoThreshold=mix(-.11,1.11,uOxoDissolve);
+if(oxoCut<oxoThreshold)discard;
+float oxoEdge=exp(-abs(oxoCut-oxoThreshold)*26.0)*sin(3.14159265*uOxoDissolve);
+float oxoFront=exp(-abs(oxoP.y-uOxoScan)*20.0)*uOxoMode;
+vec3 oxoStone=mix(vec3(.24,.28,.30),vec3(.58,.61,.59),oxoBroad);
+diffuseColor.rgb=oxoStone*(.78+.18*oxoRidge+.07*oxoGrain);
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.28,.39,.46),uOxoMode*.30);
 
 `);
    shader.fragmentShader=shader.fragmentShader.replace("#include <roughnessmap_fragment>",`
 #include <roughnessmap_fragment>
-roughnessFactor=clamp(roughnessFactor+oxoDetail*.095-oxoVeins*.06,.17,.48);
+roughnessFactor=clamp(roughnessFactor+(oxoGrain-.5)*.12+(oxoRidge-.5)*.10,.28,.61);
 `);
    shader.fragmentShader=shader.fragmentShader.replace("#include <emissivemap_fragment>",`
 #include <emissivemap_fragment>
-vec3 oxoSignal=mix(vec3(.10,.62,.91),vec3(.50,.26,.92),oxoTint);
-totalEmissiveRadiance+=oxoSignal*(oxoVeins*(.045+oxoWave*.32)*uOxoEnergy+oxoFront*.65);
+float oxoPulse=pow(.5+.5*sin(oxoP.y*4.5+oxoP.z*2.0-uOxoTime*.56+oxoBroad*3.0),7.0);
+totalEmissiveRadiance+=vec3(.20,.47,.66)*(oxoEdge*.72+oxoFront*.23+oxoPulse*.025*uOxoEnergy);
 `);
  };
- material.customProgramCacheKey=()=>"oxo-cortex-alloy-v1";
+ material.customProgramCacheKey=()=>"oxo-cortex-mineral-v2";
  material.needsUpdate=true;
 }
 
@@ -150,16 +171,16 @@ void main(){
  float t=clamp((uProgress-aDelay)/.77,0.0,1.0);
  float e=t*t*(3.0-2.0*t);
  vec3 from=(uBrain*vec4(position,1.0)).xyz;
- float angle=aSeed*6.2831853+e*5.8;
- float r=(1.15+.7*aSeed)*sin(e*3.14159265);
+ float angle=aSeed*6.2831853+e*1.85;
+ float r=(.32+.52*aSeed)*sin(e*3.14159265);
  vec3 to=vec3(.24*cos(angle),uMouthY-2.4-.8*aSeed,.24*sin(angle));
  vec3 p=mix(from,to,e);
  p.x+=r*cos(angle);p.z+=r*sin(angle);
  vec4 mv=viewMatrix*vec4(p,1.0);
  gl_Position=projectionMatrix*mv;
  gl_PointSize=clamp((1.3+2.2*aSeed)*uPixel*6.0/max(1.0,-mv.z),1.0,5.0);
- vAlpha=smoothstep(.0,.11,uProgress)*(1.0-smoothstep(.77,1.0,uProgress))*(.30+.7*sin(3.14159265*t));
- vColor=mix(vec3(.18,.67,.95),vec3(.67,.37,.99),aSeed);
+ vAlpha=smoothstep(.0,.11,uProgress)*(1.0-smoothstep(.77,1.0,uProgress))*(.20+.48*sin(3.14159265*t));
+ vColor=mix(vec3(.32,.54,.67),vec3(.78,.82,.84),aSeed);
 }
 `;
 const transferFragment=`
@@ -174,7 +195,7 @@ void main(){
 `;
 export function createNeuralTransfer(parent,source){
  const src=source.geometry.getAttribute("position"),rng=seeded(86571);
- const count=Math.min(2100,src.count),positions=[],delays=[],seeds=[];
+ const count=Math.min(960,src.count),positions=[],delays=[],seeds=[];
  for(let i=0;i<count;i++){
    const j=Math.floor(i*src.count/count);
    positions.push(src.getX(j),src.getY(j),src.getZ(j));delays.push(rng()*.23);seeds.push(rng());

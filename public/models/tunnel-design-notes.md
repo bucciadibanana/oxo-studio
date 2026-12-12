@@ -19,3 +19,7 @@ The previous folded cylindrical tunnel and separate mouth have been replaced by 
 ## Synaptic Flux revision
 
 The solid prismatic shell has been replaced by 80 continuous spatial ribbons (12 broad, 28 middle, 40 fine) and 2,700 animated points. The entrance curls into a fibre vortex; its centreline, camera trajectory, and all geometry share one coordinate system. Original GLSL handles moving light packets, depth attenuation and colour, with no imported shader or remote assets. The MRI-based cortex retains the licensed source geometry; 15 actual cross-sections, surface point scan and conceptual interior arcs animate as artistic effects, not medical measurements. The original typographic sequence, stack content and scroll linkage are retained.
+
+## Physical neural interior revision
+
+The open fibre vortex is replaced by a single organic folded 3D cavity. The 160×416 sampled shell uses a seamless procedural bump texture, restrained mineral/ceramic PBR materials, curvature-dependent vertex colours, sparse round surface fibres and real moving point lights. The camera travels the shell centreline and tracks its bends. On the brain, the three editorial shots use actual camera trucking and orbit with a stable world-space model. The MRI geometry is unchanged; the material uses fine grain and a noise-based progressive dissolve, with lower-intensity artistic scan overlays. No additional third-party assets or shaders. The title and stack reading track are unchanged.

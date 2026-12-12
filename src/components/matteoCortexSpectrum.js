@@ -21,8 +21,8 @@ void main(){
  vec4 mv=modelViewMatrix*vec4(p,1.0);
  gl_Position=projectionMatrix*mv;
  gl_PointSize=clamp((1.3+1.75*aSeed+front*2.3)*uPixel*5.0/max(1.0,-mv.z),1.0,7.0);
- vColor=mix(aTint,vec3(.78,.93,1.12),front*.70);
- vAlpha=uAlpha*(.025+uDigital*(.17+.28*wave)+uSpread*.16+front*.71);
+ vColor=mix(vec3(.24,.46,.59),vec3(.86,.93,.95),front*.70);
+ vAlpha=uAlpha*(.015+uDigital*(.08+.22*wave)+uSpread*.11+front*.58);
 }
 `;
 const pointFragment=`
@@ -59,8 +59,8 @@ varying float vAlpha;
 varying vec3 vColor;
 void main(){
  float pulse=pow(.5+.5*cos(aT*10.0-uTime*2.2+aPhase),8.0);
- vAlpha=uAlpha*max(uDigital,uSpread*.9)*(.085+.71*pulse);
- vColor=mix(vec3(.13,.60,1.0),vec3(.76,.36,1.0),.5+.5*sin(aPhase));
+ vAlpha=uAlpha*max(uDigital,uSpread*.9)*(.045+.48*pulse);
+ vColor=mix(vec3(.22,.49,.63),vec3(.57,.65,.71),.5+.5*sin(aPhase));
  gl_Position=projectionMatrix*modelViewMatrix*vec4(position*(1.0+.12*uSpread),1.0);
 }
 `;
