@@ -1,4 +1,6 @@
 import * as T from "three";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 const depth=9.6,stand=7.8,TAU=Math.PI*2;
 const v=(x,y,z)=>new T.Vector3(x,y,z);
@@ -80,11 +82,61 @@ function haloTexture(){
  gradient.addColorStop(0,"rgba(255,255,255,1)");gradient.addColorStop(.10,"rgba(255,255,255,.95)");gradient.addColorStop(.27,"rgba(255,255,255,.36)");gradient.addColorStop(.60,"rgba(255,255,255,.06)");gradient.addColorStop(1,"rgba(255,255,255,0)");
  ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);const tex=new T.CanvasTexture(canvas);return tex;
 }
-function brainRig(parent,texture){
+
+// MRI-derived surface, original STL distributed separately under CC BY-SA 3.0.
+// The thin brainstem identifies the inferior axis; rotations preserve handedness.
+async function loadMRI(){
+ const res=await fetch("/models/nevit-brain.stl",{signal:AbortSignal.timeout(16000)});
+ if(!res.ok)throw Error("MRI model unavailable");
+ const bytes=await res.arrayBuffer();
+ if(bytes.byteLength!==4121984)throw Error("MRI model length mismatch");
+ let geo=new STLLoader().parse(bytes);
+ geo.computeBoundingBox();
+ const pos=geo.attributes.position,box=geo.boundingBox,center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());
+ const dims=[size.x,size.y,size.z],lo=box.min.toArray(),hi=box.max.toArray();
+ let up=2,sign=1,best=Infinity;
+ // Compare the narrow terminal sections to the central width.
+ for(let axis=0;axis<3;axis++)for(const side of [-1,1]){
+   const other=[0,1,2].filter(x=>x!==axis),mins=[Infinity,Infinity],maxs=[-Infinity,-Infinity];let n=0;
+   for(let i=0;i<pos.count;i+=3){const q=[pos.getX(i),pos.getY(i),pos.getZ(i)];const f=(q[axis]-lo[axis])/Math.max(1e-8,dims[axis]);if(side<0?f>.13:f<.87)continue;n++;other.forEach((k,j)=>{mins[j]=Math.min(mins[j],q[k]);maxs[j]=Math.max(maxs[j],q[k]);});}
+   if(n<15)continue;
+   const score=other.reduce((s,k,j)=>s*Math.max(.001,(maxs[j]-mins[j])/dims[k]),1);
+   if(score<best){best=score;up=axis;sign=side===-1?1:-1;}
+ }
+ const remaining=[0,1,2].filter(x=>x!==up).sort((a,b)=>dims[b]-dims[a]);
+ const y=new T.Vector3().setComponent(up,sign),z=new T.Vector3().setComponent(remaining[0],1),x=new T.Vector3().crossVectors(y,z);
+ const matrix=new T.Matrix4().set(x.x,x.y,x.z,0,y.x,y.y,y.z,0,z.x,z.y,z.z,0,0,0,0,1);
+ geo.translate(-center.x,-center.y,-center.z);geo.applyMatrix4(matrix);geo.scale(2.85/Math.max(...dims),2.85/Math.max(...dims),2.85/Math.max(...dims));geo.computeBoundingBox();
+ const shifted=geo.boundingBox.getCenter(new T.Vector3());geo.translate(-shifted.x,-shifted.y,-shifted.z);
+ geo.deleteAttribute("normal");const indexed=mergeVertices(geo,1e-4);geo.dispose();geo=indexed;geo.computeVertexNormals();
+ const p=geo.attributes.position,color=new Float32Array(p.count*3),ca=new T.Color("#48cde8"),cb=new T.Color("#ad8dff"),mix=new T.Color();
+ for(let i=0;i<p.count;i++){mix.copy(ca).lerp(cb,clamp(.5+p.getX(i)*.45,0,1));color.set([mix.r,mix.g,mix.b],i*3);}
+ geo.setAttribute("color",new T.BufferAttribute(color,3));geo.computeBoundingSphere();
+ return geo;
+}
+function sampledSurface(geo,count,rng){
+ const p=geo.attributes.position,idx=geo.index,triangles=idx.count/3,cumulative=new Float64Array(triangles);
+ const a=v(0,0,0),b=v(0,0,0),c=v(0,0,0),u=v(0,0,0),w=v(0,0,0);let sum=0;
+ for(let i=0;i<triangles;i++){a.fromBufferAttribute(p,idx.getX(i*3));b.fromBufferAttribute(p,idx.getX(i*3+1));c.fromBufferAttribute(p,idx.getX(i*3+2));sum+=u.subVectors(b,a).cross(w.subVectors(c,a)).length();cumulative[i]=sum;}
+ const out=[];
+ for(let i=0;i<count;i++){const value=rng()*sum;let l=0,h=triangles-1;while(l<h){const mid=(l+h)>>1;if(cumulative[mid]<value)l=mid+1;else h=mid;}a.fromBufferAttribute(p,idx.getX(l*3));b.fromBufferAttribute(p,idx.getX(l*3+1));c.fromBufferAttribute(p,idx.getX(l*3+2));let q=rng(),s=rng();if(q+s>1){q=1-q;s=1-s;}out.push(a.clone().addScaledVector(u.subVectors(b,a),q).addScaledVector(w.subVectors(c,a),s));}
+ return out;
+}
+
+function brainRig(parent,texture,mri){
  const rig=new T.Group();parent.add(rig);
  const brain=new T.Group();rig.add(brain);
  const rng=random(91481),points=[],colors=[],nodes=[],connections=[],paths=[];
  const colorA=new T.Color("#61dafa"),colorB=new T.Color("#b98bff");
+ if(mri){
+   const mat=new T.MeshPhysicalMaterial({vertexColors:true,color:0xffffff,emissive:0x0b4162,emissiveIntensity:.42,metalness:.18,roughness:.36,clearcoat:.65,clearcoatRoughness:.32,transparent:true,opacity:.73,depthWrite:true,side:T.DoubleSide});
+   const mesh=new T.Mesh(mri,mat);mesh.renderOrder=2;brain.add(mesh);
+   const sampled=sampledSurface(mri,7200,rng);
+   for(let i=0;i<sampled.length;i++){
+     const p=sampled[i];points.push(...p.toArray());const c=colorA.clone().lerp(colorB,clamp(.5+p.x*.45,0,1)).multiplyScalar(.85+.3*rng());colors.push(c.r,c.g,c.b);
+     if(i%36===0)nodes.push({p:p.clone(),side:p.x<0?-1:1});
+   }
+ }else{
  for(const side of [-1,1]){
    const tint=side<0?"#3bbbdc":"#a173ff";
    const material=new T.MeshPhysicalMaterial({color:tint,emissive:tint,emissiveIntensity:.20,metalness:.22,roughness:.32,clearcoat:1,clearcoatRoughness:.26,transparent:true,opacity:.37,side:T.DoubleSide,depthWrite:false});
@@ -103,6 +155,7 @@ function brainRig(parent,texture){
    for(let i=0;i<7;i++){const y=-.84+i*.065;line(brain,Array.from({length:50},(_,j)=>{const a=j*TAU/49;return v(side*.36+.35*Math.cos(a),y,-.70+.38*Math.sin(a));}),tint,.29);}
  }
  tube(brain,[v(0,-.55,-.4),v(0,-.87,-.37),v(.02,-1.07,-.29)],.10,"#80c9f3",.43);
+ }
  for(let i=0;i<nodes.length;i++){
    const a=nodes[i];const near=nodes.map((b,j)=>({b,j,d:a.p.distanceToSquared(b.p)})).filter(x=>x.j>i&&x.d<.39).sort((a,b)=>a.d-b.d).slice(0,3);
    for(const n of near){connections.push(...a.p.toArray(),...n.b.p.toArray());paths.push([a.p,n.b.p]);}
@@ -215,7 +268,8 @@ function station(parent,index,color){
  if(model){model.g.position.set(1.60,-.76,1.1);model.g.scale.setScalar(.82);}
  return {g,gate,gate2,model};
 }
-export function mountMatteoSecurityScene(canvas,{palette,onReady,onUnavailable}={}){
+export async function mountMatteoSecurityScene(canvas,{palette,onReady,onUnavailable,onModel,onProject}={}){
+ let mri=null;try{mri=await loadMRI();}catch(e){console.warn("OXO MRI model fallback:",e.message);}onModel?.(mri?"mri":"procedural");
  const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:"low-power"});
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor(0x050b16,1);
  const scene=new T.Scene();scene.background=new T.Color(0x050b16);scene.fog=new T.FogExp2(0x050b16,.032);
@@ -223,7 +277,7 @@ export function mountMatteoSecurityScene(canvas,{palette,onReady,onUnavailable}=
  scene.add(new T.HemisphereLight(0xc0eaff,0x211831,2.25));
  const front=new T.PointLight(0x65e9ff,25,24,2);scene.add(front);
  const back=new T.PointLight(0xa982ff,20,20,2);scene.add(back);
- const texture=haloTexture(),neural=brainRig(scene,texture);
+ const texture=haloTexture(),neural=brainRig(scene,texture,mri);
  const world=new T.Group();scene.add(world);
  const far=-(palette.length-1)*depth-15,lines=[];
  for(let z=12;z>far;z-=2.2)lines.push(-3.7,-2.16,z,3.7,-2.16,z,-3.7,3.3,z,3.7,3.3,z);
@@ -259,15 +313,15 @@ export function mountMatteoSecurityScene(canvas,{palette,onReady,onUnavailable}=
    const t=f*f*(3-2*f),travel=index+t,z=stand-travel*depth;
    const active=Math.round(step),blend=Math.sin(Math.PI*f)**2;
    const overview=1-clamp(Math.min(step,total-step),0,1);
-   const aspectScale=clamp(camera.aspect/.90,.73,1);
+   const aspectScale=clamp(camera.aspect/.90,.58,1);
    camera.position.set(Math.sin(step*.85)*.16+cursor.x*.30,.16+cursor.y*.16,z);
    camera.lookAt(cursor.x*.06,.10+cursor.y*.04,z-12);
    accent.set(palette[index]);nextAccent.set(palette[index+1]);accent.lerp(nextAccent,t);
    front.color.copy(accent);front.position.set(-1.6,2.3,z-3.7);back.position.set(2.4,.5,z-10);
-   const brainX=(-.63+.63*overview)*aspectScale;
-   neural.rig.position.set(brainX,.30+.12*overview+Math.sin(time*.85)*.035,z-stand-.20+blend*.34);
-   neural.rig.scale.setScalar((.89+.19*overview+.045*blend)*aspectScale);
-   neural.brain.rotation.set(-.075+cursor.y*.07,.23+Math.sin(step*.61)*.30+Math.sin(time*.35)*.085+cursor.x*.12,.02);
+   const brainX=(-.85+.85*overview)*aspectScale;
+   neural.rig.position.set(brainX,.50+.12*overview+Math.sin(time*.85)*.035,z-stand-.20+blend*.65);
+   neural.rig.scale.setScalar((1.12+.27*overview+.075*blend)*aspectScale);
+   neural.brain.rotation.set(-.08+cursor.y*.20,.65+Math.sin(step*.61)*.45+Math.sin(time*.32)*.12+cursor.x*.52,.015);
    neural.orbit.rotation.y=Math.sin(step*.55)*.17;neural.orbit.rotation.z=time*.032;
    neural.rings.forEach((g,i)=>{g.rotation.z=time*(i%2?.13:-.09)+i*.8;});
    neural.glowSprite.material.color.copy(accent);neural.glowSprite.material.opacity=.19+.12*overview;
@@ -289,9 +343,9 @@ export function mountMatteoSecurityScene(canvas,{palette,onReady,onUnavailable}=
      if(!model)return;
      const enter=clamp((21-dist)/9,0,1),leave=clamp((dist-2.2)/3.2,0,1);
      model.g.visible=enter*leave>.025;
-     model.g.position.x=1.55*aspectScale;
-     model.g.position.y=-.72+Math.sin(time*.7+i)*.03;
-     model.g.scale.setScalar(Math.max(.02,enter*leave)*.90*aspectScale);
+     model.g.position.x=2.05*aspectScale;
+     model.g.position.y=-.12+Math.sin(time*.7+i)*.05;
+     model.g.scale.setScalar(Math.max(.02,enter*leave)*1.12*aspectScale);
      model.g.rotation.y=-.20+Math.sin(time*.65+i)*.15;
      model.motion.forEach(m=>{
        if(m.kind==="spin")m.obj.rotation.z=time*m.speed;
@@ -303,6 +357,7 @@ export function mountMatteoSecurityScene(canvas,{palette,onReady,onUnavailable}=
    channel.rotation.z=time*.24;channelLine.material.color.copy(accent);channelLine.material.opacity=.48*(1-overview);
    packet.position.set(-.8+2.10*((time*.46)%1),.29-1.05*((time*.46)%1),0);
    renderer.render(scene,camera);
+   if(onProject){const result=neural.layerNodes.map(({n})=>{const p=n.getWorldPosition(new T.Vector3()).project(camera);return {x:(p.x*.5+.5)*100,y:(.5-p.y*.5)*100,visible:p.z>-1&&p.z<1&&Math.abs(p.x)<.94&&Math.abs(p.y)<.89};});onProject(result);}
    if(!ready){ready=true;onReady?.();}
    schedule();
  }

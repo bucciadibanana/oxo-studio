@@ -41,11 +41,12 @@ function FallbackModel(){
 
 export default function MatteoSecurityJourney({controls}){
   const rootRef=useRef(null),triggerRef=useRef(null);
-  const [active,setActive]=useState(0),[interactive,setInteractive]=useState(false);
+  const [active,setActive]=useState(0),[interactive,setInteractive]=useState(false),[modelSource,setModelSource]=useState("loading");
   const chapter=chapters[active];
   useLayoutEffect(()=>{
     const root=rootRef.current,stage=root.querySelector(".msz-stage"),canvas=root.querySelector("canvas");
     const mm=gsap.matchMedia();let closed=false;
+    const hotspots=Array.from(root.querySelectorAll(".msz-hotspot"));
     mm.add(motionQuery,()=>{
       let dead=false,engine,current=0,previous=-1;
       const state={progress:0},cursor={x:0,y:0};
@@ -56,11 +57,11 @@ export default function MatteoSecurityJourney({controls}){
         engine?.update(current,cursor);
       };
       root.dataset.active="true";setInteractive(true);
-      import("./matteoSecurityScene.js").then(({mountMatteoSecurityScene})=>{
+      import("./matteoSecurityScene.js").then(async ({mountMatteoSecurityScene})=>{
         if(dead||closed)return;
         try{
-          engine=mountMatteoSecurityScene(canvas,{palette:chapters.map(c=>c.color),onReady:()=>{if(!dead)root.dataset.ready="true";},onUnavailable:()=>{if(!dead)delete root.dataset.ready;}});
-          engine.update(current,cursor);
+          const mounted=await mountMatteoSecurityScene(canvas,{palette:chapters.map(c=>c.color),onReady:()=>{if(!dead)root.dataset.ready="true";},onUnavailable:()=>{if(!dead)delete root.dataset.ready;},onModel:source=>{if(!dead)setModelSource(source);},onProject:points=>{if(dead)return;points.forEach((point,i)=>{const el=hotspots[i];if(!el)return;el.style.left=point.x+"%";el.style.top=point.y+"%";el.dataset.visible=point.visible?"true":"false";});}});
+          if(dead||closed){mounted.dispose();return;}engine=mounted;engine.update(current,cursor);
         }catch{/* The vector diagram and all explanations remain available. */}
       }).catch(()=>{});
       const tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{
@@ -69,7 +70,8 @@ export default function MatteoSecurityJourney({controls}){
         scrub:1.12,anticipatePin:1,invalidateOnRefresh:true,refreshPriority:2
       }});
       triggerRef.current=tl.scrollTrigger;
-      tl.to(state,{progress:1,duration:1,onUpdate:update},0)
+      tl.fromTo(root.querySelector(".msz-visual"),{clipPath:"inset(5% 10% 8% 10%)",scale:.94},{clipPath:"inset(0% 0% 0% 0%)",scale:1,duration:.055,ease:"sine.inOut"},0)
+        .to(state,{progress:1,duration:.945,onUpdate:update},.055)
         .fromTo(root.querySelector(".msz-progress i"),{scaleX:0},{scaleX:1,duration:1},0);
       const px=gsap.quickTo(cursor,"x",{duration:.6,ease:"power2.out",onUpdate:update});
       const py=gsap.quickTo(cursor,"y",{duration:.6,ease:"power2.out",onUpdate:update});
@@ -87,38 +89,34 @@ export default function MatteoSecurityJourney({controls}){
     },root);
     return()=>{closed=true;mm.revert();};
   },[]);
+  const leaveJourney=()=>{const t=triggerRef.current;if(t)window.scrollTo({top:t.end+24,behavior:"smooth"});else rootRef.current?.nextElementSibling?.scrollIntoView();};
   const jump=i=>{
     const t=triggerRef.current;
-    if(t){window.scrollTo({top:t.start+(t.end-t.start)*i/last,behavior:"smooth"});}
+    if(t){window.scrollTo({top:t.start+(t.end-t.start)*(.055+.945*i/last),behavior:"smooth"});}
     else {setActive(i);rootRef.current?.querySelector('[data-msz-static="'+i+'"]')?.scrollIntoView({block:"start"});}
   };
-  return <div ref={rootRef} className="msz-journey msz-neural" style={{"--msz-accent":chapter.color}} aria-label="Percorso illustrativo di sicurezza applicativa">
+  return <div ref={rootRef} className="msz-journey msz-neural msz-immersive" style={{"--msz-accent":chapter.color}} aria-label="Percorso illustrativo di sicurezza applicativa">
     <div className="msz-stage">
       <div className="msz-light msz-light-first" style={{"--msz-light":chapter.color}} aria-hidden="true"/>
-      <div className="msz-top"><span>OXO / AI &amp; SECURITY ARCHITECTURE</span><span>{num(active+1)} / {num(chapters.length)} · DEFENSE IN DEPTH</span></div>
+      <div className="msz-top"><span>OXO / AI &amp; SECURITY ARCHITECTURE</span><span>{num(active+1)} / {num(chapters.length)} · DEFENSE IN DEPTH</span><button type="button" className="msz-exit" onClick={leaveJourney}>ESCI ↘</button></div>
       <div className="msz-visual" aria-hidden="true">
         <div className="msz-fallback"><FallbackModel/></div>
         <canvas/>
         <div className="msz-frame"><i/><i/><i/><i/></div>
-        <div className="msz-hud"><span>NEURAL CORE</span><small>AI / CONCEPT MODEL</small><div className="msz-hud-signal">{Array.from({length:12},(_,i)=><i key={i} data-lit={i<active?"true":"false"}/>)}</div></div>
+        <div className="msz-hud"><span>NEURAL CORE</span><small>{modelSource==="mri"?"MRI GEOMETRY / AI CONCEPT":"AI / CONCEPT MODEL"}</small><div className="msz-hud-signal">{Array.from({length:12},(_,i)=><i key={i} data-lit={i<active?"true":"false"}/>)}</div></div>
         <div className="msz-visual-meta"><span>{num(active+1)} / {chapter.model}</span><span>{active===last?"12 / 12 LIVELLI":"ASSE Z / 3D"}</span></div>
       </div>
-      <div className="msz-panel">
-        <div className="msz-captions">
-          <article className="msz-caption msz-caption-current" key={active}>
-            <small>{num(active+1)} / {chapter.label}</small>
-            <h3>{chapter.title.map((line,i)=><span className="msz-title-line" key={line}><span style={{"--msz-delay":i*55+"ms"}}>{line}</span></span>)}</h3>
-            <p>{chapter.copy}</p>
-          </article>
-        </div>
-        <div className="msz-controls" aria-label="Dodici controlli di sicurezza">
-          <div className="msz-control-heading"><span>12 CONTROLLI APPLICATIVI</span><span>ESPLORA ↘</span></div>
-          {controls.map((item,i)=><button type="button" className="msz-control" data-current={i===chapter.id?"true":"false"} data-passed={active>i+1?"true":"false"} key={item} onClick={()=>jump(i+1)} aria-pressed={i===chapter.id}>
-            <span>{num(i+1)}</span><i aria-hidden="true"/><b>{item}</b><em aria-hidden="true">↗</em>
-          </button>)}
-        </div>
-        <div className="msz-mobile-select"><label htmlFor="msz-chapter">Esplora i livelli di sicurezza</label><select id="msz-chapter" value={active} onChange={e=>jump(Number(e.target.value))}>{chapters.map((c,i)=><option key={i} value={i}>{c.id<0?c.model:num(c.id+1)+" / "+controls[c.id]}</option>)}</select></div>
+      <div className="msz-hotspots" aria-label="Esplora i dodici livelli di sicurezza">
+        {controls.map((item,i)=><button type="button" key={item} className="msz-hotspot" data-current={i===chapter.id?"true":"false"} data-passed={active>i+1?"true":"false"} aria-label={item} aria-pressed={i===chapter.id} style={{"--hot-x":(50+27*Math.cos(i*Math.PI/6))+"%","--hot-y":(45+27*Math.sin(i*Math.PI/6))+"%"}} onClick={()=>jump(i+1)}><span>{num(i+1)}</span><strong>{item}</strong></button>)}
       </div>
+      <div className="msz-immersive-copy">
+        <article className="msz-caption msz-caption-current" key={active}>
+          <small>{num(active+1)} / {chapter.label}</small>
+          <h3>{chapter.title.map((line,i)=><span className="msz-title-line" key={line}><span style={{"--msz-delay":i*55+"ms"}}>{line}</span></span>)}</h3>
+          <p>{chapter.copy}</p>
+        </article>
+      </div>
+      <div className="msz-nav-select"><label htmlFor="msz-chapter">LIVELLI</label><select id="msz-chapter" value={active} onChange={e=>jump(Number(e.target.value))}>{chapters.map((c,i)=><option key={i} value={i}>{c.id<0?c.model:num(c.id+1)+" / "+controls[c.id]}</option>)}</select></div>
       <div className="msz-bottom">
         <div className="msz-progress" aria-hidden="true"><i/></div>
         <button className="msz-jump" type="button" onClick={()=>jump(0)}>↖ AI CORE</button>
@@ -127,6 +125,7 @@ export default function MatteoSecurityJourney({controls}){
         <span className="msz-note">SCHEMA ILLUSTRATIVO</span>
       </div>
     </div>
+    <div className="msz-credit">Modello anatomico MRI: <a href="https://commons.wikimedia.org/wiki/File:3DPX-003765_3DModel_of_Brain_Nevit_Dilmen.stl" target="_blank" rel="noreferrer">© Nevit Dilmen</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>. Geometria originale, orientata e visualizzata con colori, particelle e animazioni illustrative. <a href="/models/nevit-brain.stl" download>STL originale</a>.</div>
     <div className="msz-static">
       {chapters.map((c,i)=><article key={c.label} data-msz-static={i}><small>{num(i+1)} / {c.label}</small><h3>{c.title.join(" ")}</h3><p>{c.copy}</p>{c.id>=0&&<p>{controls[c.id]}</p>}</article>)}
     </div>
