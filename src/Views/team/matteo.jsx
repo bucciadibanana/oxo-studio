@@ -603,6 +603,9 @@ projectRows.forEach((row, index) => {
 const lanes = gsap.utils.toArray(
   stack.querySelectorAll("[data-stack-lane]")
 );
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  gsap.fromTo(stack.querySelectorAll("[data-stack-heading]"), { yPercent: -112, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.02, stagger: .11, ease: "power4.out", scrollTrigger: { trigger: stack, start: "top 94%", toggleActions: "play none none reverse" } });
+}
 
 lanes.forEach((lane, index) => {
   gsap.fromTo(
@@ -1676,6 +1679,7 @@ lanes.forEach((lane, index) => {
         ====================================================== */}
         <section
           ref={stackRef}
+          id="matteo-technical-infrastructure"
           className="matteo-cinema-stack relative overflow-hidden bg-[#020203] px-6 py-24 md:px-10 md:py-32 lg:px-[5vw] lg:py-[14vh]"
         >
           <div className="matteo-grid pointer-events-none absolute inset-0 opacity-42" />
@@ -1686,9 +1690,8 @@ lanes.forEach((lane, index) => {
             </p>
 
             <h2 className="avant-legato-font ombra2 text-[12.2vw] uppercase leading-[.7] tracking-[-.075em] md:text-[9vw] lg:text-[6.8vw]">
-              STACK
-              <br />
-              IN MOTION.
+              <span className="matteo-stack-title-line"><span data-stack-heading>STACK</span></span>
+              <span className="matteo-stack-title-line"><span data-stack-heading>IN MOTION.</span></span>
             </h2>
           </div>
 
