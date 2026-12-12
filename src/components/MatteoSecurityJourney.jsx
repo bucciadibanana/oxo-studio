@@ -8,7 +8,7 @@ const unit=x=>Math.max(0,Math.min(1,x));
 // Scroll-normalized editorial beats. Camera framing in the renderer uses
 // the same windows, leaving the brain in its own portion of the image.
 const BRAIN_STORIES=[
- {label:"01 / DOCUMENT INTELLIGENCE",lines:["AI.","CONOSCENZA."],copy:"Dalle immagini alle informazioni strutturate. OCR, intelligenza artificiale e normalizzazione.",side:"left",enter:.16,exit:.35},
+ {label:"01",lines:["AI.","CONOSCENZA."],copy:"Dalle immagini alle informazioni strutturate. OCR, intelligenza artificiale e normalizzazione.",side:"left",enter:.16,exit:.35},
  {label:"02 / SECURITY BY DESIGN",lines:["DATI.","PROTETTI."],copy:"Identità, autorizzazioni e isolamento delle organizzazioni.",side:"right",enter:.43,exit:.62},
  {label:"03 / SOFTWARE ARCHITECTURE",lines:["SERVIZI.","CONNESSI."],copy:"Microservizi distinti e comunicazioni autenticate. Un'architettura costruita per livelli.",side:"left",enter:.72,exit:.91}
 ];
