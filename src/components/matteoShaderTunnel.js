@@ -1,137 +1,157 @@
 import * as T from "three";
-// OXO STUDIO — original GLSL and geometry. No third-party shader code.
- // Visual research: procedural/deformed tunnels (iq), luminous depth layers
- // (mrange). The actual wall and optical material are authored for this scene.
-export const SHAFT_LENGTH=72;
-const TAU=Math.PI*2;
-const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+// OXO / PRISM DESCENT — original spatial architecture, no imported shaders.
+// One continuous folded shell, with an open flared throat and five vaulted
+// chambers. The same geometry function drives both the walls and the camera.
+export const SHAFT_LENGTH=84;
+const ENTRY=-2.65,TAU=Math.PI*2;
+const unit=x=>Math.max(0,Math.min(1,x));
+const smooth=x=>{x=unit(x);return x*x*(3-2*x);};
+const mix=T.MathUtils.lerp;
 export function shaftCenter(d){
-  const k=smooth(d/7);
-  return new T.Vector3(k*(.62*Math.sin(d*.115)+.26*Math.sin(d*.27)), -1.99-d, k*.57*Math.sin(d*.09+Math.sin(d*.16)*.5));
+  const k=smooth(d/11);
+  return new T.Vector3(k*(1.12*Math.sin(d*.105)+.30*Math.sin(d*.23)),-1.99-d,k*(.91*Math.sin(d*.092+.45)+.20*Math.sin(d*.19)));
 }
-function radius(d,a){
-  const growth=smooth(d/4.5);
-  const twist=a+d*.115+.18*Math.sin(d*.17);
-  const flute=.5+.5*Math.cos(twist*6);
-  const band=.5+.5*Math.cos(d*3.15+.6*Math.sin(twist*3.));
-  return 2.10+growth*(.25+.36*flute+.12*flute*flute-.065*band*band);
+// d / outer radius / polygon sides. The narrow necks are kept above 1.8
+// world units of clear radial space even after inserting the metal frames.
+const PROFILE=[
+ [ENTRY,4.85,8],[-1.40,3.95,8],[0,2.10,0],
+ [4,2.76,6],[9,4.38,6],[15,3.90,6],[18,2.62,6],
+ [24,4.60,4],[30,4.38,4],[34,2.72,6],
+ [40,4.64,8],[46,4.10,8],[51,2.66,6],
+ [56,4.40,5],[63,4.72,5],[67,2.72,6],
+ [72,4.46,6],[78,3.96,6],[81,2.75,6],[84,2.35,6]
+];
+function rotation(d){return d*.078+.24*Math.sin(d*.135);}
+function polygon(a,n){
+ if(n===0)return 1;
+ const step=TAU/n,x=((a+Math.PI/n)%step+step)%step-Math.PI/n;
+ return mix(1,Math.cos(Math.PI/n)/Math.cos(x),.87);
 }
-function wallPoint(d,a){
-  const c=shaftCenter(d),r=radius(d,a);
-  return c.add(new T.Vector3(Math.cos(a)*r,0,Math.sin(a)*r));
+function profile(d){
+ let i=0;
+ while(i<PROFILE.length-2&&d>PROFILE[i+1][0])i++;
+ const a=PROFILE[i],b=PROFILE[i+1],f=smooth((d-a[0])/(b[0]-a[0]));
+ return {r:mix(a[1],b[1],f),n0:a[2],n1:b[2],f,theta:rotation(d)};
 }
-function buildWall(){
-  const around=128,along=360;
-  const vertices=[],uv=[],indices=[];
-  for(let i=0;i<=along;i++){
-    const d=SHAFT_LENGTH*i/along,c=shaftCenter(d);
-    for(let j=0;j<=around;j++){
-      const a=j/around*TAU,r=radius(d,a);
-      vertices.push(c.x+r*Math.cos(a),c.y,c.z+r*Math.sin(a));
-      uv.push(j/around,i/along);
-    }
-  }
-  for(let i=0;i<along;i++)for(let j=0;j<around;j++){
-    const a=i*(around+1)+j,b=a+1,c=a+around+1,e=c+1;
-    indices.push(a,b,c,b,e,c);
-  }
-  const geo=new T.BufferGeometry();
-  geo.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
-  geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
-  geo.setIndex(indices);geo.computeVertexNormals();
-  // Weld the normals of the UV seam without welding the UV coordinates.
-  const n=geo.attributes.normal;
-  const average=new T.Vector3(),other=new T.Vector3();
-  for(let i=0;i<=along;i++){
-    const a=i*(around+1),b=a+around;
-    average.fromBufferAttribute(n,a).add(other.fromBufferAttribute(n,b)).normalize();
-    n.setXYZ(a,average.x,average.y,average.z);n.setXYZ(b,average.x,average.y,average.z);
-  }
-  n.needsUpdate=true;geo.computeBoundingSphere();return geo;
+function radius(p,a){
+ const shape=mix(polygon(a-p.theta,p.n0),polygon(a-p.theta,p.n1),p.f);
+ return p.r*shape;
 }
-const vertexShader=`
-varying vec2 vShaftUv;
-varying vec3 vShaftWorld;
-varying vec3 vShaftNormal;
-void main(){
- vShaftUv=uv;
- vec4 world=modelMatrix*vec4(position,1.0);
- vShaftWorld=world.xyz;
- vShaftNormal=normalize(mat3(modelMatrix)*normal);
- gl_Position=projectionMatrix*viewMatrix*world;
+function wallPoint(d,a,inset=0,p=profile(d),c=shaftCenter(d)){
+ const r=radius(p,a)-inset;
+ return new T.Vector3(c.x+Math.cos(a)*r,c.y,c.z+Math.sin(a)*r);
 }
-`;
-const fragmentShader=`
-uniform float uTime;
-uniform float uTravel;
-varying vec2 vShaftUv;
-varying vec3 vShaftWorld;
-varying vec3 vShaftNormal;
-void main(){
- float a=vShaftUv.x*6.28318530718;
- float d=vShaftUv.y*72.0;
- float helix=a+d*.115+.18*sin(d*.17);
- float flute=.5+.5*cos(helix*6.0);
- float ridge=pow(flute,2.4);
- float rings=.5+.5*cos(d*3.15+.6*sin(helix*3.0));
- float collar=pow(rings,18.0);
- float filaments=pow(.5+.5*cos(helix*3.0-.12*sin(d*.24)),40.0);
- float fine=.5+.5*sin(d*105.0+.7*sin(helix*12.0));
- float weave=.5+.5*sin(helix*26.0+d*1.1);
- float wave=.5+.5*sin(d*.42-uTime*.62+sin(helix*2.0));
- // The entrance carries the same finer branching energy as the aperture.
- float entrance=exp(-d*.13);
- float warped=helix*7.0+.65*sin(d*.83+helix*3.0);
- float weaveLight=pow(.5+.5*cos(warped),28.0);
- float flow=pow(.5+.5*sin(d*.58-uTime*.83+.9*sin(helix*4.0)),7.0);
- vec3 viewDir=normalize(cameraPosition-vShaftWorld);
- vec3 n=normalize(-vShaftNormal);
- vec3 key=normalize(vec3(.48,.75,-.38));
- vec3 rim=normalize(vec3(-.72,.30,.42));
- float nl=max(0.0,dot(n,key));
- float highlight=pow(max(0.0,dot(n,normalize(key+viewDir))),24.0);
- float second=pow(max(0.0,dot(n,normalize(rim+viewDir))),14.0);
- float fresnel=pow(1.0-clamp(abs(dot(n,viewDir)),0.0,1.0),2.1);
- float tone=.5+.5*sin(d*.13+helix*1.0+uTime*.12);
- vec3 steel=mix(vec3(.025,.037,.057),vec3(.17,.22,.28),ridge*.65+collar*.30);
- steel*=.79+.18*nl+.11*fine+.06*weave;
- vec3 cyan=vec3(.20,.72,.95),violet=vec3(.48,.25,.78);
- vec3 tint=mix(cyan,violet,tone);
- vec3 color=steel+(highlight*.46+second*.16)*mix(vec3(.66,.79,.90),tint,.48);
- color+=tint*(fresnel*.06+collar*.11+filaments*(.26+.26*wave));
- float sweep=exp(-abs(d-uTravel-9.0)*.24);
- color+=tint*sweep*(.06+.16*ridge);
- color+=tint*entrance*(weaveLight*(.12+.30*flow)+.045*ridge);
- float dist=length(cameraPosition-vShaftWorld);
- float atmosphere=exp(-dist*.043);
- color=mix(vec3(.010,.018,.032),color,atmosphere);
- color*=1.0-smoothstep(64.0,72.0,d)*.58;
- gl_FragColor=vec4(color,1.0);
- #include <tonemapping_fragment>
- #include <colorspace_fragment>
+// Build indexed geometry with consistent outward winding. The visible faces
+// are the inner faces, including the entrance's upward-facing flare.
+function buildSurface(rows,around){
+ const positions=[],uv=[],indices=[];
+ rows.forEach(({d,inset})=>{
+   const p=profile(d),c=shaftCenter(d);
+   for(let j=0;j<=around;j++){
+     const a=j/around*TAU;
+     positions.push(...wallPoint(d,a,inset,p,c).toArray());
+     uv.push(j/around,(d-ENTRY)/(SHAFT_LENGTH-ENTRY));
+   }
+ });
+ for(let i=0;i<rows.length-1;i++)for(let j=0;j<around;j++){
+   const a=i*(around+1)+j,b=a+1,c=a+around+1,e=c+1;
+   indices.push(a,b,c,b,e,c);
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+ g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+ g.setIndex(indices);g.computeVertexNormals();
+ // Smooth the periodic angular seam, retaining the actual polygon folds.
+ const normal=g.attributes.normal,p=new T.Vector3(),q=new T.Vector3();
+ for(let i=0;i<rows.length;i++){
+   const a=i*(around+1),b=a+around;
+   p.fromBufferAttribute(normal,a).add(q.fromBufferAttribute(normal,b)).normalize();
+   normal.setXYZ(a,p.x,p.y,p.z);normal.setXYZ(b,p.x,p.y,p.z);
+ }
+ normal.needsUpdate=true;g.computeBoundingSphere();return g;
 }
-`;
+function makeShell(){
+ // More samples near the mouth for smooth flare-to-throat transition.
+ const rows=Array.from({length:29},(_,i)=>({d:ENTRY*(1-i/28),inset:0}));
+ for(let i=1;i<=360;i++)rows.push({d:SHAFT_LENGTH*i/360,inset:0});
+ return buildSurface(rows,120);
+}
+function band(d,w,inset){
+ return buildSurface([
+   {d:d-w,inset:.008},{d:d-w*.69,inset},
+   {d:d+w*.69,inset},{d:d+w,inset:.008}
+ ],120);
+}
+function inlay(d,w,inset){
+ return buildSurface([{d:d-w,inset},{d:d+w,inset}],120);
+}
+// Real PBR lighting/environment reflections, with a small original GLSL
+// extension for the anodized facets and integrated optical inlays.
+function vaultMaterial(uniforms){
+ const mat=new T.MeshPhysicalMaterial({
+   color:0x66707c,metalness:.90,roughness:.27,clearcoat:.65,
+   clearcoatRoughness:.23,iridescence:.12,iridescenceIOR:1.42,
+   emissive:0x04070c,emissiveIntensity:1,side:T.BackSide
+ });
+ mat.onBeforeCompile=shader=>{
+   shader.uniforms.uVaultTime=uniforms.time;
+   shader.uniforms.uVaultTravel=uniforms.travel;
+   shader.uniforms.uVaultOpen=uniforms.open;
+   shader.vertexShader="varying vec2 vOxoVaultUv;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvOxoVaultUv=uv;");
+   shader.fragmentShader="varying vec2 vOxoVaultUv;\nuniform float uVaultTime;\nuniform float uVaultTravel;\nuniform float uVaultOpen;\n"+shader.fragmentShader;
+   shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",`
+#include <color_fragment>
+float oxoDepth=-2.65+vOxoVaultUv.y*86.65;
+float oxoA=vOxoVaultUv.x*6.28318530718;
+float oxoPhi=oxoA-oxoDepth*.078-.24*sin(oxoDepth*.135);
+float oxoTint=.5+.5*sin(oxoDepth*.093+.65*cos(oxoPhi*2.0));
+float oxoPanel=.5+.5*cos(oxoPhi*6.0+.33*sin(oxoDepth*.6));
+float oxoFold=pow(oxoPanel,2.0);
+float oxoBrush=.5+.5*sin(oxoDepth*58.0+.3*sin(oxoPhi*6.0));
+float oxoSeam=pow(.5+.5*cos(oxoDepth*1.38+1.25*sin(oxoPhi*3.0)),36.0);
+float oxoLong=pow(.5+.5*cos(oxoPhi*2.0+.20*sin(oxoDepth*.17)),62.0);
+float oxoShort=pow(.5+.5*cos(oxoPhi*6.0),85.0)*smoothstep(.72,.93,.5+.5*cos(oxoDepth*.76));
+float oxoPulse=pow(.5+.5*sin(oxoDepth*.52-uVaultTime*.74),6.0);
+vec3 oxoSteel=mix(vec3(.055,.078,.115),vec3(.11,.12,.17),oxoTint);
+diffuseColor.rgb=oxoSteel*(.69+.66*oxoFold+.05*oxoBrush)*(1.0-.33*oxoSeam);
+
+`);
+   shader.fragmentShader=shader.fragmentShader.replace("#include <roughnessmap_fragment>",`
+#include <roughnessmap_fragment>
+roughnessFactor=clamp(roughnessFactor+.11*(1.0-oxoFold)+.03*oxoBrush-.035*oxoLong,.20,.43);
+
+`);
+   shader.fragmentShader=shader.fragmentShader.replace("#include <emissivemap_fragment>",`
+#include <emissivemap_fragment>
+vec3 oxoIce=mix(vec3(.12,.52,.86),vec3(.40,.27,.76),oxoTint);
+float oxoSweep=exp(-abs(oxoDepth-uVaultTravel-7.5)*.19);
+float oxoMouth=1.0-smoothstep(-1.7,4.0,oxoDepth);
+float oxoGlow=(oxoLong*(.20+.34*oxoPulse)+oxoShort*.14+oxoSeam*.012+oxoMouth*.06+oxoSweep*.065)*uVaultOpen;
+totalEmissiveRadiance+=oxoIce*oxoGlow;
+
+`);
+ };
+ mat.customProgramCacheKey=()=>"oxo-prismatic-vault-v1";
+ return mat;
+}
 export function createMatteoShaderTunnel(parent){
-  const group=new T.Group();parent.add(group);
-  const uniforms={uTime:{value:0},uTravel:{value:0}};
-  const material=new T.ShaderMaterial({uniforms,vertexShader,fragmentShader,side:T.BackSide,depthWrite:true});
-  group.add(new T.Mesh(buildWall(),material));
-  // These thin physical light rails follow the actual folded shell in space.
-  const railMaterial=new T.MeshStandardMaterial({color:0x78b9df,metalness:.25,roughness:.27,emissive:0x4c9bd4,emissiveIntensity:1.55});
-  for(let i=0;i<3;i++){
-    const points=[];
-    for(let j=0;j<=240;j++){
-      const d=.12+(SHAFT_LENGTH-.4)*j/240;
-      const a=i*TAU/3+.22-d*.115-.18*Math.sin(d*.17);
-      const c=shaftCenter(d),pt=wallPoint(d,a);
-      pt.x=c.x+(pt.x-c.x)*.982;pt.z=c.z+(pt.z-c.z)*.982;
-      points.push(pt);
-    }
-    const curve=new T.CatmullRomCurve3(points);
-    group.add(new T.Mesh(new T.TubeGeometry(curve,256,.018,6,false),railMaterial));
-  }
-  const cap=shaftCenter(SHAFT_LENGTH);
-  const end=new T.Mesh(new T.CircleGeometry(3.2,96),new T.MeshBasicMaterial({color:0x05090e,side:T.DoubleSide}));
-  end.rotation.x=Math.PI/2;end.position.copy(cap);group.add(end);
-  return {group,update(time,travel){uniforms.uTime.value=time;uniforms.uTravel.value=travel;}};
+ const group=new T.Group();parent.add(group);
+ const uniforms={time:{value:0},travel:{value:0},open:{value:0}};
+ group.add(new T.Mesh(makeShell(),vaultMaterial(uniforms)));
+ const frameMat=new T.MeshStandardMaterial({color:0x394550,metalness:.92,roughness:.26,side:T.DoubleSide});
+ const lightMat=new T.MeshStandardMaterial({color:0xb5dce7,metalness:.32,roughness:.22,emissive:0x77b7df,emissiveIntensity:.75,side:T.DoubleSide});
+ // Architectural ribs mark chamber thresholds, not a row of repetitive
+ // floating rings. The metal frame follows the exact wall and has depth.
+ const frames=[[-1.86,.24,.13],[2.25,.25,.16],[18,.40,.19],[34,.42,.19],[51,.40,.19],[67,.42,.19],[81,.32,.16]];
+ for(const [d,w,h] of frames){
+   group.add(new T.Mesh(band(d,w,h),frameMat));
+   group.add(new T.Mesh(inlay(d,w*.065,h+.012),lightMat));
+ }
+ // A dark endcap is beyond the final camera mark.
+ const end=new T.Mesh(new T.CircleGeometry(5.1,64),new T.MeshBasicMaterial({color:0x05090e,side:T.DoubleSide}));
+ end.rotation.x=Math.PI/2;end.position.copy(shaftCenter(SHAFT_LENGTH));group.add(end);
+ return {group,update(time,travel,open=1){
+   uniforms.time.value=time;uniforms.travel.value=travel;uniforms.open.value=open;
+   lightMat.emissiveIntensity=.08+open*(.66+.07*Math.sin(time*.6));
+ }};
 }

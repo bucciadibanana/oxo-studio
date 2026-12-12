@@ -1,5 +1,5 @@
 import * as T from "three";
-import { finishCortex, createNeuralMouth, createNeuralTransfer } from "./matteoNeuralMatter.js";
+import { finishCortex, createNeuralTransfer } from "./matteoNeuralMatter.js";
 import { createMatteoBrainIntro } from "./matteoBrainIntro.js";
 import { createMatteoShaderTunnel, shaftCenter, SHAFT_LENGTH } from "./matteoShaderTunnel.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -259,9 +259,8 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
  const revealNormal=new T.Vector3(),revealPoint=new T.Vector3(),frameRight=new T.Vector3(),frameUp=new T.Vector3();
 
  const world=new T.Group();scene.add(world);
- // The sculpted aperture shares the exact mouth of the existing 3D shaft.
+ // One continuous sculpted aperture and prismatic vault, no separate collar.
  const tubeGroup=new T.Group();world.add(tubeGroup);
- const mouth=createNeuralMouth(tubeGroup);
  const tunnel=createMatteoShaderTunnel(tubeGroup);
  tubeGroup.visible=false;
  let p=0,intro=0,cursor={x:0,y:0},raf=0,visible=false,disposed=false,ready=false,lastFrame=0,time=0,contextLost=false;
@@ -316,10 +315,9 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
      cx=lerp(0,inner.x,enter);cz=lerp(.15,inner.z,enter);
      cy=inner.y+5.24*(1-enter);
    }
-   tunnel.update(time,travel);
    camera.up.set(0,Math.cos(tip*Math.PI/2),-Math.sin(tip*Math.PI/2));
    camera.position.set(cx,cy,cz);camera.aspect=aspect;
-   camera.fov=lerp((compact?44:38)+shotA*1.5-shotB*2.5+shotC*3.0-macro*5.5,65,tip)-5*drop;camera.updateProjectionMatrix();camera.lookAt(target);camera.rotateZ(Math.sin(drop*Math.PI)*.085+(!compact?-.025*shotA+.023*shotB-.012*shotC:0));
+   camera.fov=lerp((compact?44:38)+shotA*1.5-shotB*2.5+shotC*3.0-macro*5.5,65,tip)-5*drop;camera.updateProjectionMatrix();camera.lookAt(target);camera.rotateZ(Math.sin(drop*Math.PI)*.075+enter*Math.sin(travel*.135)*(compact?.065:.14)+(!compact?-.025*shotA+.023*shotB-.012*shotC:0));
    bg.copy(entryBg).lerp(exitBg,soft((progress-.33)/.67));scene.background.copy(bg);scene.fog.color.copy(bg);scene.fog.density=.018+.023*approach;
    key.position.set(cx-3.1+introRemainder*2.1,cy+4.0,cz+1.6);key.target.position.copy(target);
    key.intensity=2.4*(.15+.85*soft((intro-.36)/.64))*(1+.18*macro);
@@ -328,7 +326,7 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    fill.position.set(cx,cy+.3,cz-.7);fill.intensity=18+12*drop;fill.color.set("#c8dce8");
    const shaftReveal=soft((progress-.255)/.245);
    tubeGroup.visible=shaftReveal>.002;tubeGroup.position.y=-3.4*(1-shaftReveal);
-   mouth.update(time,shaftReveal);
+   tunnel.update(time,travel,shaftReveal);
    const departure=1-soft((progress-.27)/.25);
    neural.rig.visible=departure>.008;
    if(neural.rig.visible||(progress>.22&&progress<.57)){
