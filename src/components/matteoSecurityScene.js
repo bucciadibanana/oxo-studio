@@ -1,4 +1,5 @@
 import * as T from "three";
+import { createMatteoBrainIntro } from "./matteoBrainIntro.js";
 import { createMatteoShaderTunnel, shaftCenter, SHAFT_LENGTH } from "./matteoShaderTunnel.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -231,7 +232,7 @@ function buildPalette(accent){
 export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onModel}={}){
  let mri=null;try{mri=await loadMRI();}catch(e){console.warn("OXO MRI model fallback:",e.message);}onModel?.(mri?"mri":"procedural");
  const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:"high-performance"});
- renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
+ renderer.localClippingEnabled=true;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
  const scene=new T.Scene();scene.background=new T.Color("#0a121b");scene.fog=new T.FogExp2("#0a121b",.025);
  const pmrem=new T.PMREMGenerator(renderer),room=new RoomEnvironment();const env=pmrem.fromScene(room,.06);
  scene.environment=env.texture;scene.environmentIntensity=.82;room.dispose();pmrem.dispose();
@@ -244,8 +245,15 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
  scene.add(key,key.target,rim,rim.target,fill);
  const texture=haloTexture(),neural=brainRig(scene,texture,mri);
  neural.orbit.visible=false;neural.plinth.visible=false;neural.finalShield.visible=false;neural.glowSprite.material.opacity=.06;
- const brainMaterials=new Map();
- neural.brain.traverse(o=>{if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats)if(m.transparent){if(o.isMesh&&mri&&o.geometry===mri){m.opacity=.94;m.roughness=.31;m.metalness=.31;m.emissiveIntensity=.20;}else if(o.isPoints){m.opacity*=.57;}brainMaterials.set(m,m.opacity);}}});
+ const brainMaterials=new Map(),brainSurfaceMaterials=new Set(),revealPlane=new T.Plane();
+ neural.brain.traverse(o=>{if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats)if(m.transparent){
+   if(o.isMesh&&mri&&o.geometry===mri){m.opacity=.94;m.roughness=.31;m.metalness=.31;m.emissiveIntensity=.20;}
+   else if(o.isPoints){m.opacity*=.57;}
+   if(o.isMesh){brainSurfaceMaterials.add(m);m.clippingPlanes=[revealPlane];}
+   brainMaterials.set(m,m.opacity);
+ }}});
+ const introCloud=createMatteoBrainIntro(neural.brain,neural.cloud);
+ const revealNormal=new T.Vector3(),revealPoint=new T.Vector3();
 
  const world=new T.Group();scene.add(world);
  const m=buildPalette("#87c9de");
@@ -255,7 +263,7 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
  trim(tubeGroup,2.20,.043,m.dim,0,-1.96,0,Math.PI/2);
  const tunnel=createMatteoShaderTunnel(tubeGroup);
  tubeGroup.visible=false;
- let p=0,cursor={x:0,y:0},raf=0,visible=false,disposed=false,ready=false,lastFrame=0,time=0,contextLost=false;
+ let p=0,intro=0,cursor={x:0,y:0},raf=0,visible=false,disposed=false,ready=false,lastFrame=0,time=0,contextLost=false;
  const bg=new T.Color(),entryBg=new T.Color("#080f18"),exitBg=new T.Color("#05090e"),target=v(0,0,0);
  let renderW=0,renderH=0,renderDpr=0;
  const schedule=()=>{if(!disposed&&!contextLost&&visible&&!document.hidden&&!raf)raf=requestAnimationFrame(draw);};
@@ -272,10 +280,12 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    // 55–100%: descend along -Y, while the actual next DOM section enters.
    const progress=clamp(p,0,1),orbit=soft(progress/.22),approach=soft((progress-.22)/.33),drop=soft((progress-.55)/.45);
    const fit=clamp(aspect/.91,.54,1);
-   const pointerStrength=1-approach;
-   let cx=lerp(compact?.65:1.20,compact?-.52:-1.85,orbit)+cursor.x*.30*pointerStrength;
-   let cy=lerp(.60,1.05,orbit)+cursor.y*.16*pointerStrength;
-   let cz=lerp(8.7,8.1,orbit);
+   const opening=soft(intro),introRemainder=(1-opening)*(1-orbit);
+   const pointerStrength=(1-approach)*(.30+.70*opening);
+   // Gentle oblique-to-frontal dolly during the introductory assembly.
+   let cx=lerp(compact?.65:1.20,compact?-.52:-1.85,orbit)+cursor.x*.30*pointerStrength+introRemainder*(compact?.7:1.9);
+   let cy=lerp(.60,1.05,orbit)+cursor.y*.16*pointerStrength+introRemainder*.65;
+   let cz=lerp(8.7,8.1,orbit)+introRemainder*2.7;
    cx=lerp(cx,0,approach);cy=lerp(cy,3.25,approach);cz=lerp(cz,.15,approach);
    const travel=drop*(SHAFT_LENGTH-4.0);
    const inner=shaftCenter(travel),ahead=shaftCenter(Math.min(SHAFT_LENGTH,travel+6.6));
@@ -294,8 +304,9 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
    camera.position.set(cx,cy,cz);camera.aspect=aspect;
    camera.fov=lerp(compact?44:38,65,approach)-5*drop;camera.updateProjectionMatrix();camera.lookAt(target);camera.rotateZ(Math.sin(drop*Math.PI)*.085);
    bg.copy(entryBg).lerp(exitBg,soft((progress-.33)/.67));scene.background.copy(bg);scene.fog.color.copy(bg);scene.fog.density=.018+.023*approach;
-   key.position.set(cx-3.1,cy+4.0,cz+1.6);key.target.position.copy(target);
-   rim.position.set(3.0,2.4,-3.6);rim.target.position.set(0,0,0);rim.color.set("#85cfe7");
+   key.position.set(cx-3.1+introRemainder*2.1,cy+4.0,cz+1.6);key.target.position.copy(target);
+   key.intensity=2.4*(.15+.85*soft((intro-.36)/.64));
+   rim.position.set(3.0,2.4,-3.6);rim.target.position.set(0,0,0);rim.color.set("#85cfe7");rim.intensity=2.6*(.45+.55*opening);
    fill.position.set(cx,cy+.3,cz-.7);fill.intensity=18+12*drop;fill.color.set("#c8dce8");
    const shaftReveal=soft((progress-.21)/.25);
    tubeGroup.visible=shaftReveal>.002;tubeGroup.position.y=-4.5*(1-shaftReveal);
@@ -305,9 +316,18 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
      // No peripheral rings or plinths — just the licensed anatomical surface.
      neural.rig.position.set(0,.15+(1-departure)*2.1+Math.sin(time*.58)*.035,-(1-departure)*1.3);
      neural.rig.scale.setScalar(1.70*fit*(.48+.52*departure));
-     neural.brain.rotation.set(-.06+cursor.y*.14,.55+Math.sin(time*.25)*.21+orbit*.62+cursor.x*.37,0);
+     neural.brain.rotation.set(-.06+cursor.y*.14+introRemainder*.11,.55+Math.sin(time*.25)*.21+orbit*.62+cursor.x*.37-introRemainder*.65,0);
      neural.cloud.scale.setScalar(1+(1-departure)*.26);
-     brainMaterials.forEach((opacity,material)=>{material.opacity=opacity*departure;});
+     // A real clipping plane scans across the physical cortical surface.
+     // At completion the plane lies below all anatomy; no persistent slicing.
+     const shell=soft((intro-.40)/.56),network=soft((intro-.56)/.42);
+     neural.brain.updateWorldMatrix(true,false);
+     revealNormal.set(0,1,0).transformDirection(neural.brain.matrixWorld);
+     revealPoint.set(0,lerp(1.65,-1.65,shell),0).applyMatrix4(neural.brain.matrixWorld);
+     revealPlane.setFromNormalAndCoplanarPoint(revealNormal,revealPoint);
+     brainMaterials.forEach((opacity,material)=>{material.opacity=opacity*departure*(brainSurfaceMaterials.has(material)?shell:network);});
+     neural.glowSprite.material.opacity=.06*opening*departure;
+     introCloud.update(intro,dpr);
      const pos=neural.pulseAttr.array,paths=neural.paths;
      if(paths.length)for(let i=0;i<neural.pulseAttr.count;i++){const [a,b]=paths[(i*7+Math.floor(time*.24))%paths.length];const q=(time*(.17+(i%5)*.042)+i*.137)%1;pos[i*3]=lerp(a.x,b.x,q);pos[i*3+1]=lerp(a.y,b.y,q);pos[i*3+2]=lerp(a.z,b.z,q);}
      neural.pulseAttr.needsUpdate=true;
@@ -322,5 +342,5 @@ export async function mountMatteoSecurityScene(canvas,{onReady,onUnavailable,onM
  const lost=e=>{e.preventDefault();contextLost=true;cancelAnimationFrame(raf);raf=0;onUnavailable?.();};
  const restored=()=>{contextLost=false;ready=false;lastFrame=0;renderW=0;releasePost();schedule();};
  document.addEventListener("visibilitychange",visibility);canvas.addEventListener("webglcontextlost",lost);canvas.addEventListener("webglcontextrestored",restored);
- return {update(progress,point){p=progress;cursor={...point};schedule();},dispose(){disposed=true;cancelAnimationFrame(raf);observer.disconnect();resize.disconnect();document.removeEventListener("visibilitychange",visibility);canvas.removeEventListener("webglcontextlost",lost);canvas.removeEventListener("webglcontextrestored",restored);const materials=new Set(),geometries=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());texture.dispose();env.dispose();releasePost();renderer.dispose();}};
+ return {update(progress,point,introProgress=1){p=progress;intro=clamp(introProgress,0,1);cursor={...point};schedule();},dispose(){disposed=true;cancelAnimationFrame(raf);observer.disconnect();resize.disconnect();document.removeEventListener("visibilitychange",visibility);canvas.removeEventListener("webglcontextlost",lost);canvas.removeEventListener("webglcontextrestored",restored);const materials=new Set(),geometries=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());texture.dispose();env.dispose();releasePost();renderer.dispose();}};
 }

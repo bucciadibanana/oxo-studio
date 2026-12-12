@@ -40,3 +40,8 @@
  .msz-brain-only .msz-stage{height:clamp(280px,54vw,570px)}
  .msz-brain-only .msz-fallback{inset:7% 15%}
 }
+
+/* A restrained loading silhouette; the real particle reveal begins on entry.
+   If WebGL fails, keep the full static outline instead of a dim placeholder. */
+.msz-brain-only[data-active=true]:not([data-ready=true]):not([data-model-failed=true]) .msz-fallback{opacity:calc(var(--msz-fallback-alpha)*.14)}
+.msz-brain-only[data-ready=true] .msz-visual canvas{transition:opacity .28s ease}

@@ -30,8 +30,8 @@ export default function MatteoSecurityJourney({children}){
    const label=stack?.querySelector("[data-stack-intro]");
    const mm=gsap.matchMedia();let closed=false;
    mm.add(motionQuery,()=>{
-     let dead=false,engine,current=0,st;
-     const state={fraction:0},cursor={x:0,y:0};
+     let dead=false,engine,current=0,st,introTween=null,entered=false,renderReady=false,introStarted=false;
+     const state={fraction:0},cursor={x:0,y:0},intro={progress:0};
      const update=()=>{
        const vh=stage.offsetHeight||window.innerHeight;
        const distance=state.fraction*Math.max(1,(st?.end||vh)-(st?.start||0));
@@ -45,16 +45,32 @@ export default function MatteoSecurityJourney({children}){
        root.style.setProperty("--msz-text-shade",String(unit((current-.56)/.15)));
        root.style.setProperty("--msz-black",String(unit((state.fraction-.92)/.08)));
        root.style.setProperty("--msz-fallback-alpha",String(1-unit((current-.22)/.30)));
-       engine?.update(current,cursor);
+       // Scrolling can advance the intro but never locks the page.
+       if(current>=.22&&intro.progress<1){introTween?.kill();introTween=null;intro.progress=1;introStarted=true;}
+       engine?.update(current,cursor,Math.max(intro.progress,unit(current/.22)));
      };
+     const startIntro=()=>{
+       if(dead||introStarted||!entered||!renderReady)return;
+       introStarted=true;
+       introTween=gsap.to(intro,{progress:1,duration:2.65,ease:"none",onUpdate:update,onComplete:()=>{introTween=null;}});
+     };
+     const introObserver=new IntersectionObserver(([entry])=>{
+       entered=entry.isIntersecting&&entry.intersectionRatio>=.38;
+       startIntro();
+     },{threshold:[0,.38]});
+     introObserver.observe(stage);
      root.dataset.active="true";
      import("./matteoSecurityScene.js").then(async ({mountMatteoSecurityScene})=>{
        if(dead||closed)return;
        try{
-         const mounted=await mountMatteoSecurityScene(canvas,{onReady:()=>{if(!dead)root.dataset.ready="true";},onUnavailable:()=>{if(!dead)delete root.dataset.ready;}});
-         if(dead||closed){mounted.dispose();return;}engine=mounted;engine.update(current,cursor);
-       }catch{/* Original content remains in the reading track. */}
-     }).catch(()=>{});
+         const mounted=await mountMatteoSecurityScene(canvas,{onReady:()=>{
+           if(!dead){root.dataset.ready="true";delete root.dataset.modelFailed;renderReady=true;startIntro();}
+         },onUnavailable:()=>{
+           if(!dead){delete root.dataset.ready;root.dataset.modelFailed="true";renderReady=false;}
+         }});
+         if(dead||closed){mounted.dispose();return;}engine=mounted;update();
+       }catch{if(!dead)root.dataset.modelFailed="true";}
+     }).catch(()=>{if(!dead)root.dataset.modelFailed="true";});
      const tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{
        trigger:root,pin:stage,pinSpacing:false,start:"top top",end:"bottom bottom",
        scrub:.75,anticipatePin:1,invalidateOnRefresh:true,refreshPriority:2
@@ -79,10 +95,10 @@ export default function MatteoSecurityJourney({children}){
      if(matchMedia("(hover:hover) and (pointer:fine)").matches){root.addEventListener("pointermove",move,{passive:true});root.addEventListener("pointerleave",leave);}
      const frame=requestAnimationFrame(()=>{ScrollTrigger.sort();ScrollTrigger.refresh();update();});
      return()=>{
-       dead=true;cancelAnimationFrame(frame);engine?.dispose();
+       dead=true;cancelAnimationFrame(frame);introObserver.disconnect();introTween?.kill();engine?.dispose();
        root.removeEventListener("pointermove",move);root.removeEventListener("pointerleave",leave);
        px.tween.kill();py.tween.kill();
-       delete root.dataset.ready;delete root.dataset.active;
+       delete root.dataset.ready;delete root.dataset.active;delete root.dataset.modelFailed;
        ["--msz-text-shade","--msz-black","--msz-fallback-alpha"].forEach(k=>root.style.removeProperty(k));
      };
    },root);
