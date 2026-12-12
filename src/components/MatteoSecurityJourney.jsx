@@ -43,6 +43,7 @@ export default function MatteoSecurityJourney({controls}){
   const rootRef=useRef(null),triggerRef=useRef(null);
   const [active,setActive]=useState(0),[interactive,setInteractive]=useState(false),[modelSource,setModelSource]=useState("loading");
   const chapter=chapters[active];
+  const environments=["NEURAL OBSERVATORY","IDENTITY PORTAL","ACCESS MATRIX","ISOLATED VAULTS","VALIDATION LAB","SIGNATURE CHAMBER","API TRANSIT","UPLOAD SCANNER","SECRET VAULT","SERVER FABRIC","DATA FILTRATION","PERIMETER FIELD","DEPENDENCY CONSTELLATION","NEURAL CITADEL"];
   useLayoutEffect(()=>{
     const root=rootRef.current,stage=root.querySelector(".msz-stage"),canvas=root.querySelector("canvas");
     const mm=gsap.matchMedia();let closed=false;
@@ -66,7 +67,7 @@ export default function MatteoSecurityJourney({controls}){
       }).catch(()=>{});
       const tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{
         trigger:root,pin:stage,start:"top top",
-        end:()=>"+="+Math.round(stage.offsetHeight*(window.innerWidth<900?10.6:12.4)),
+        end:()=>"+="+Math.round(stage.offsetHeight*(window.innerWidth<900?10.6:13.6)),
         scrub:1.12,anticipatePin:1,invalidateOnRefresh:true,refreshPriority:2
       }});
       triggerRef.current=tl.scrollTrigger;
@@ -95,33 +96,35 @@ export default function MatteoSecurityJourney({controls}){
     if(t){window.scrollTo({top:t.start+(t.end-t.start)*(.055+.945*i/last),behavior:"smooth"});}
     else {setActive(i);rootRef.current?.querySelector('[data-msz-static="'+i+'"]')?.scrollIntoView({block:"start"});}
   };
-  return <div ref={rootRef} className="msz-journey msz-neural msz-immersive" style={{"--msz-accent":chapter.color}} aria-label="Percorso illustrativo di sicurezza applicativa">
+  return <div ref={rootRef} className="msz-journey msz-neural msz-immersive msz-cinema" data-scene={active} style={{"--msz-accent":chapter.color}} aria-label="Percorso illustrativo di sicurezza applicativa">
     <div className="msz-stage">
       <div className="msz-light msz-light-first" style={{"--msz-light":chapter.color}} aria-hidden="true"/>
       <div className="msz-top"><span>OXO / AI &amp; SECURITY ARCHITECTURE</span><span>{num(active+1)} / {num(chapters.length)} · DEFENSE IN DEPTH</span><button type="button" className="msz-exit" onClick={leaveJourney}>ESCI ↘</button></div>
       <div className="msz-visual" aria-hidden="true">
         <div className="msz-fallback"><FallbackModel/></div>
         <canvas/>
-        <div className="msz-frame"><i/><i/><i/><i/></div>
-        <div className="msz-hud"><span>NEURAL CORE</span><small>{modelSource==="mri"?"MRI GEOMETRY / AI CONCEPT":"AI / CONCEPT MODEL"}</small><div className="msz-hud-signal">{Array.from({length:12},(_,i)=><i key={i} data-lit={i<active?"true":"false"}/>)}</div></div>
+        <div className="msz-vignette"/><div className="msz-frame"><i/><i/><i/><i/></div>
+        <div className="msz-hud"><span>{environments[active]}</span><small>{active===0||active===last?(modelSource==="mri"?"MRI GEOMETRY / AI CONCEPT":"AI / CONCEPT MODEL"):"SECURITY ARCHITECTURE / 3D"}</small><div className="msz-hud-signal">{Array.from({length:12},(_,i)=><i key={i} data-lit={i<active?"true":"false"}/>)}</div></div>
         <div className="msz-visual-meta"><span>{num(active+1)} / {chapter.model}</span><span>{active===last?"12 / 12 LIVELLI":"ASSE Z / 3D"}</span></div>
       </div>
-      <div className="msz-hotspots" aria-label="Esplora i dodici livelli di sicurezza">
+      <div className="msz-hotspots" data-overview={active===0||active===last?"true":"false"} aria-label="Esplora i dodici livelli di sicurezza">
         {controls.map((item,i)=><button type="button" key={item} className="msz-hotspot" data-current={i===chapter.id?"true":"false"} data-passed={active>i+1?"true":"false"} aria-label={item} aria-pressed={i===chapter.id} style={{"--hot-x":(50+27*Math.cos(i*Math.PI/6))+"%","--hot-y":(45+27*Math.sin(i*Math.PI/6))+"%"}} onClick={()=>jump(i+1)}><span>{num(i+1)}</span><strong>{item}</strong></button>)}
       </div>
       <div className="msz-immersive-copy">
         <article className="msz-caption msz-caption-current" key={active}>
+          <span className="msz-scene-number" aria-hidden="true">{num(active+1)}</span>
           <small>{num(active+1)} / {chapter.label}</small>
           <h3>{chapter.title.map((line,i)=><span className="msz-title-line" key={line}><span style={{"--msz-delay":i*55+"ms"}}>{line}</span></span>)}</h3>
           <p>{chapter.copy}</p>
         </article>
       </div>
-      <div className="msz-nav-select"><label htmlFor="msz-chapter">LIVELLI</label><select id="msz-chapter" value={active} onChange={e=>jump(Number(e.target.value))}>{chapters.map((c,i)=><option key={i} value={i}>{c.id<0?c.model:num(c.id+1)+" / "+controls[c.id]}</option>)}</select></div>
+      <div className="msz-nav-select"><label htmlFor="msz-chapter">ESPLORA</label><select id="msz-chapter" value={active} onChange={e=>jump(Number(e.target.value))}>{chapters.map((c,i)=><option key={i} value={i}>{c.id<0?c.model:num(c.id+1)+" / "+controls[c.id]}</option>)}</select></div>
       <div className="msz-bottom">
         <div className="msz-progress" aria-hidden="true"><i/></div>
-        <button className="msz-jump" type="button" onClick={()=>jump(0)}>↖ AI CORE</button>
+        <button className="msz-jump msz-prev" type="button" disabled={active===0} onClick={()=>jump(Math.max(0,active-1))}>← PRECEDENTE</button>
         <span className="msz-scroll-label">{interactive?"SCORRI / ASSE Z ↓":"ARCHITETTURA / CONCEPT"}</span>
-        <button className="msz-jump" type="button" onClick={()=>jump(last)}>DEFENSE IN DEPTH ↗</button>
+        <div className="msz-chapter-dots" aria-label="Capitoli">{chapters.map((c,i)=><button type="button" key={c.label} aria-label={c.label} aria-current={i===active?"step":undefined} onClick={()=>jump(i)}/>)}</div>
+        <button className="msz-jump msz-next" type="button" onClick={()=>active===last?leaveJourney():jump(active+1)}>{active===last?"ESCI DALLA SCENA":"SUCCESSIVO"} →</button>
         <span className="msz-note">SCHEMA ILLUSTRATIVO</span>
       </div>
     </div>
